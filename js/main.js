@@ -18,6 +18,21 @@ nav.querySelectorAll("a").forEach((link) => {
   });
 });
 
+// Desplegable de herramientas (pizarra y scouting)
+const toolsBtn = document.getElementById("toolsBtn");
+const toolsPanel = document.getElementById("toolsPanel");
+if (toolsBtn && toolsPanel) {
+  const setTools = (open) => {
+    toolsPanel.hidden = !open;
+    toolsBtn.setAttribute("aria-expanded", String(open));
+    if (open && nav) { nav.classList.remove("is-open"); navToggle.setAttribute("aria-expanded", "false"); }
+  };
+  toolsBtn.addEventListener("click", (e) => { e.stopPropagation(); setTools(toolsPanel.hidden); });
+  document.addEventListener("click", (e) => { if (!toolsPanel.hidden && !e.target.closest("#toolsMenu")) setTools(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !toolsPanel.hidden) { setTools(false); toolsBtn.focus(); } });
+  navToggle.addEventListener("click", () => setTools(false));
+}
+
 // Back to top (logo/brand link) — anchoring to the sticky header itself doesn't
 // reliably scroll in every browser, so force it via JS instead
 // Defensivo: si matchMedia no existe, damos por hecho que no hay preferencia y
@@ -351,9 +366,36 @@ document.querySelectorAll(".yt-lite[data-yt-id]").forEach((box) => {
     iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    // Solo un vídeo a la vez: el que estuviera sonando vuelve a su miniatura
+    document.querySelectorAll(".yt-lite.is-playing").forEach((other) => {
+      if (other._thumb) { other.replaceChildren(...other._thumb); other.classList.remove("is-playing"); }
+    });
+    box._thumb = [...box.childNodes];
     box.classList.add("is-playing");
     box.replaceChildren(iframe);
     iframe.focus();
   }
   box.addEventListener("click", play);
+});
+
+// Carrusel de clips: las flechas avanzan una "página" y se apagan en los extremos
+document.querySelectorAll(".clips").forEach((wrap) => {
+  const track = wrap.querySelector(".clips-track");
+  const arrows = wrap.querySelectorAll(".clips-arrow");
+  if (!track) return;
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth - 2;
+    arrows.forEach((b) => {
+      b.disabled = b.dataset.dir === "-1" ? track.scrollLeft <= 2 : track.scrollLeft >= max;
+    });
+  };
+  arrows.forEach((b) => b.addEventListener("click", () => {
+    const card = track.querySelector(".clip-card");
+    const step = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth;
+    const n = Math.max(1, Math.floor((track.clientWidth + 1) / step));
+    track.scrollBy({ left: Number(b.dataset.dir) * n * step, behavior: reducedMotion.matches ? "auto" : "smooth" });
+  }));
+  track.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
 });
