@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizarra táctica de LoL | GRX</title>
+<meta name="description" content="Pizarra táctica de League of Legends de GRX: coloca campeones, dibuja rotaciones, marca visión y explica jugadas paso a paso sobre la Grieta del Invocador.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#090d14">
+<link rel="icon" type="image/svg+xml" href="../assets/tools/pizarra.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mapa.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../" aria-label="GRX Coaching, inicio"><img src="../assets/tools/pizarra.svg" alt="" width="32" height="32"><span>Pizarra táctica</span></a>
+  <input id="title" class="title" value="Jugada sin título" aria-label="Nombre de la jugada" maxlength="60">
+  <div class="acts">
+    <button class="btn" id="b-undo" type="button" title="Deshacer (Ctrl+Z)">Deshacer</button>
+    <button class="btn" id="b-redo" type="button" title="Rehacer (Ctrl+Y)">Rehacer</button>
+    <button class="btn" id="b-lib" type="button">Mis jugadas</button>
+    <button class="btn" id="b-share" type="button">Copiar enlace</button>
+    <button class="btn" id="b-png" type="button">Exportar PNG</button>
+    <button class="btn pri" id="b-pres" type="button">Presentar</button>
+  </div>
+</header>
+<main class="app">
+  <nav class="tools" id="tools" aria-label="Herramientas"></nav>
+  <section class="stage" id="stage">
+    <svg id="map" viewBox="0 0 1000 1000" aria-label="Mapa de la Grieta del Invocador">
+      <defs>
+        <marker id="ah-b" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4f8fe8"/></marker>
+        <marker id="ah-r" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#e8544e"/></marker>
+        <marker id="ah-g" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f0d896"/></marker>
+        <marker id="ah-w" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#e9edf3"/></marker>
+        <marker id="ah-t" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#0ac8b9"/></marker>
+        <clipPath id="tokclip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>
+      </defs>
+      <image href="../assets/lol/map/rift-tactico.webp" x="0" y="0" width="1000" height="1000"/>
+      <g id="l-towers"></g><g id="l-camps"></g><g id="l-obj"></g>
+      <g id="l-items"></g><g id="l-draft"></g><g id="l-tokens"></g>
+    </svg>
+    <button class="zoomb" id="zoomb" type="button" title="Volver al 100 % (tecla 0)" hidden>100 %</button>
+    <div class="caption" id="caption" hidden></div>
+    <input id="textin" class="textin" hidden aria-label="Texto">
+  </section>
+  <aside class="panel" id="panel">
+    <div class="box">
+      <h2>Escenas</h2>
+      <div class="scenes" id="scenes"></div>
+      <div class="row2"><button class="btn" id="b-sadd" type="button" title="Copia las posiciones, sin dibujos">+ Escena</button><button class="btn" id="b-sdup" type="button">Duplicar</button><button class="btn" id="b-sdel" type="button">Borrar</button></div>
+      <label class="lbl" for="note">Nota de la escena</label>
+      <textarea id="note" rows="3" placeholder="Qué pasa en este paso…"></textarea>
+    </div>
+    <div class="box">
+      <h2>Jugadores</h2>
+      <div class="roster" id="roster"></div>
+      <div class="row2"><button class="btn" id="p-lane" type="button">Fase de líneas</button><button class="btn" id="p-base" type="button">En base</button><button class="btn" id="p-hide" type="button">Quitar fichas</button></div>
+    </div>
+    <div class="box">
+      <h2>Capas</h2>
+      <div class="chk" id="layers"></div>
+      <button class="btn wide" id="b-clear" type="button">Borrar dibujos de esta escena</button>
+    </div>
+    <p class="hint">Zoom: Ctrl + rueda (o + y −), arrastra el fondo con Mover o la rueda pulsada para desplazarte, 0 vuelve al 100 %. Atajos: V mover · P lápiz · A flecha · C zona · T texto · W ward · Q control · E borrar · ← → escenas · Supr borra lo seleccionado. Doble clic en una ficha para elegir campeón.</p>
+  </aside>
+</main>
+<dialog id="picker" aria-label="Elegir campeón">
+  <form method="dialog" class="pk">
+    <div class="pkh"><b id="pk-t">Elegir campeón</b><button class="btn" value="cancel" type="submit">Cerrar</button></div>
+    <div class="pkf"><input id="pk-q" type="search" placeholder="Buscar…" autocomplete="off" aria-label="Buscar campeón"><button class="btn" id="pk-none" type="button">Sin campeón</button></div>
+    <div class="pkg" id="pk-g"></div>
+  </form>
+</dialog>
+<dialog id="lib" aria-label="Mis jugadas">
+  <form method="dialog" class="pk">
+    <div class="pkh"><b>Mis jugadas</b><button class="btn" value="cancel" type="submit">Cerrar</button></div>
+    <div class="pkf"><button class="btn pri" id="lib-save" type="button">Guardar la jugada actual</button><button class="btn" id="lib-new" type="button">Jugada nueva</button></div>
+    <ul class="libl" id="lib-l"></ul>
+    <p class="hint">Se guardan en este navegador. Para pasar una jugada a alguien, usa Copiar enlace.</p>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/lol/champs.js"></script>
+<script src="mapa.js"></script>
+</body>
+</html>

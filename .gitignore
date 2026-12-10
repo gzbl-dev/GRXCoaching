@@ -1,3 +1,7 @@
 .claude/
 .DS_Store
 Thumbs.db
+
+# Código fuente del scouting con datos sin cifrar: NUNCA subir (el repo es público).
+# Lo publicable es scouting/ (cifrado), que genera scouting-src/_build/preparar_web.js.
+scouting-src/

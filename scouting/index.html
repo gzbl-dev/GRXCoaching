@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scouting EIC 2026</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" type="image/svg+xml" href="../assets/tools/scouting.svg">
+<style>
+.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:radial-gradient(700px 420px at 20% 0%,rgba(200,164,92,.14),transparent 65%),radial-gradient(700px 500px at 90% 20%,rgba(10,200,185,.08),transparent 60%),var(--bg)}
+.gate form{width:min(100%,400px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;display:grid;gap:14px}
+.gate .glogo{width:52px;height:52px;display:block}
+.gate h1{font-size:28px;color:var(--gold2)}
+.gate p{margin:0}
+.gate #gp{min-height:48px;font-size:16px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:0 14px;color:var(--ink)}
+.gate #gp:focus{border-color:var(--gold)}
+.gate .err{color:var(--red);font-weight:700;min-height:1.4em}
+.gate button{min-height:48px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#14100a;font-weight:800;font-size:16px;cursor:pointer}
+.gate button:disabled{opacity:.6;cursor:wait}
+.gate .gpw{position:relative}.gate .gpw #gp{width:100%;padding-right:96px}
+.gate .gpw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:13px}
+.gate .gpw button:hover{border-color:var(--gold)}
+.gate label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);cursor:pointer}
+.gate label input{width:18px;height:18px;accent-color:var(--teal)}
+body.locked>:not(.gate){display:none}
+.forget{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:13px;padding:0;margin-left:6px}
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate"><form id="gf" autocomplete="on">
+ <img class="glogo" src="../assets/tools/scouting.svg" alt="" width="52" height="52">
+ <h1>Scouting privado</h1>
+ <p>Solo para el equipo. Escribe la contraseña que te ha pasado GRX.</p>
+ <input type="text" name="username" value="equipo" autocomplete="username" hidden>
+ <div class="gpw"><input type="password" id="gp" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Contraseña" placeholder="Contraseña" required><button type="button" id="gs" aria-label="Mostrar la contraseña">Mostrar</button></div>
+ <label><input type="checkbox" id="gr" checked>Recordar en este dispositivo</label>
+ <div class="err" id="ge" role="alert"></div>
+ <button id="gb" type="submit">Entrar</button>
+</form></div>
+
+<div class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="#sakura" aria-label="GRX scouting, inicio"><img src="../assets/tools/scouting.svg" alt="" width="32" height="32">Scouting <small>ElmiilloR Invitational Cup 2026 · Pilates &amp; Matcha</small></a>
+      <nav class="views" aria-label="Secciones"><a href="#sakura" id="v-scout">Equipos</a><a href="#draft" id="v-draft">Simulador de draft</a><a href="#normas" id="v-norm">Normas</a></nav>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Equipos"></nav>
+  </div>
+</div>
+<main id="app"><div class="wrap" id="load">Cargando partidas…</div></main>
+<footer class="wrap" id="foot"></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="datos.js"></script>
+<script>
+{
+const KEY='grx-scout-k',b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),E=window.ENC;
+const te=new TextEncoder(),td=new TextDecoder();
+const norm=x=>String(x||'').normalize('NFC').trim().toLowerCase();
+async function derive(p){const base=await crypto.subtle.importKey('raw',te.encode(norm(p)),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(E.s),iterations:E.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt'])}
+async function open(key,remember){
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(E.i)},key,b64(E.c));
+ const P=JSON.parse(td.decode(plain));
+ if(remember){try{const raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));localStorage.setItem(KEY,JSON.stringify({s:E.s,k:btoa(String.fromCharCode(...raw))}))}catch(e){}}
+ window.CHAMP_DIR='../assets/lol/champ/';
+ document.getElementById('gate').remove();document.body.classList.remove('locked');
+ for(const k of ['data','app','draft']){const s=document.createElement('script');s.textContent=P[k];document.body.appendChild(s)}
+ const f=document.getElementById('foot');if(f){const b=document.createElement('button');b.className='forget';b.type='button';b.textContent='Olvidar la contraseña en este dispositivo';
+  b.onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()};f.append(' ',b)}
+}
+(async()=>{
+ try{const st=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(st&&st.s===E.s){const key=await crypto.subtle.importKey('raw',b64(st.k),{name:'AES-GCM'},true,['decrypt']);await open(key,false);return}}catch(e){try{localStorage.removeItem(KEY)}catch(_){}}
+ const gp=document.getElementById('gp');gp.focus();
+ const gs=document.getElementById('gs');gs.onclick=()=>{const v=gp.type==='password';gp.type=v?'text':'password';gs.textContent=v?'Ocultar':'Mostrar';gs.setAttribute('aria-label',v?'Ocultar la contraseña':'Mostrar la contraseña');gp.focus()};
+ if(!window.crypto||!crypto.subtle){document.getElementById('ge').textContent='Este navegador no permite descifrar aquí. Ábrelo desde https://grx.coach/scouting/.';return}
+ document.getElementById('gf').addEventListener('submit',async ev=>{ev.preventDefault();
+  const gb=document.getElementById('gb'),ge=document.getElementById('ge');gb.disabled=true;gb.textContent='Comprobando…';ge.textContent='';
+  try{await open(await derive(gp.value),document.getElementById('gr').checked)}
+  catch(e){ge.textContent=e&&e.name==='OperationError'?'Contraseña incorrecta. Revisa que esté bien escrita (pulsa Mostrar).':'No se pudo abrir el scouting: '+(e&&e.message||e)+'. Recarga la página.';gb.disabled=false;gb.textContent='Entrar';gp.select()}});
+})();
+}
+</script>
+</body>
+</html>
