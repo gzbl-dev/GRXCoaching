@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="hexBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#121a27"/>
-      <stop offset="1" stop-color="#090d14"/>
+      <stop offset="0" stop-color="#191013"/>
+      <stop offset="1" stop-color="#0b0708"/>
     </linearGradient>
     <linearGradient id="goldGrad" x1="5" y1="8" x2="59" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f0d896"/>
-      <stop offset="1" stop-color="#c8a45c"/>
+      <stop offset="0" stop-color="#dcb46a"/>
+      <stop offset="1" stop-color="#8f1d2e"/>
     </linearGradient>
   </defs>
   <polygon points="59,32 45.5,55.38 18.5,55.38 5,32 18.5,8.62 45.5,8.62"

@@ -21,7 +21,7 @@
   inset: -20% -10% auto auto;
   width: 60vw;
   height: 60vw;
-  background: radial-gradient(closest-side, rgba(200,164,92,0.10), transparent);
+  background: radial-gradient(closest-side, rgb(var(--gold-rgb) / 0.10), transparent);
   pointer-events: none;
 }
 .jh-inner {
@@ -36,7 +36,7 @@
   letter-spacing: -0.5px;
   margin-bottom: 20px;
 }
-.jh h1 .accent { color: var(--gold-bright); }
+.jh h1 .accent { color: var(--accent-word); }
 .jh-lead { font-size: 1.15rem; max-width: 44ch; margin-bottom: 0; }
 .jh .hero-actions { margin-top: 32px; }
 
@@ -113,7 +113,7 @@
 .jh-frame {
   position: absolute;
   inset: 2% 3% 12% 14%;
-  border: 1.5px solid rgba(200,164,92,0.55);
+  border: 1.5px solid rgb(var(--gold-rgb) / 0.55);
   border-radius: 24px;
   transform: translateZ(-30px);
 }
@@ -151,11 +151,11 @@
   gap: 2px;
   padding: 12px 18px;
   border-radius: 14px;
-  background: rgba(13, 19, 29, 0.86);
+  background: rgb(var(--bgalt-rgb) / 0.86);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(240,216,150,0.22);
-  box-shadow: 0 16px 40px rgba(3, 6, 12, 0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+  border: 1px solid rgb(var(--goldhi-rgb) / 0.22);
+  box-shadow: 0 16px 40px rgba(3, 6, 12, 0.5), inset 0 1px 0 rgb(var(--hl-rgb) / 0.06);
   animation: float 6s ease-in-out infinite;
 }
 .jh-badge-a { left: -6%; bottom: 13%; }
@@ -250,7 +250,7 @@
   overflow: hidden;
   border: 1px solid var(--panel-border);
   background: #0b1210;
-  box-shadow: 0 40px 90px rgba(3, 6, 12, 0.55), 0 0 0 1px rgba(200, 164, 92, 0.06);
+  box-shadow: 0 40px 90px rgba(3, 6, 12, 0.55), 0 0 0 1px rgb(var(--gold-rgb) / 0.06);
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -292,7 +292,7 @@
   padding: 5px 12px 5px 6px;
   border-radius: 999px;
   background: rgba(5, 8, 12, 0.82);
-  border: 1px solid rgba(240, 216, 150, 0.28);
+  border: 1px solid rgb(var(--goldhi-rgb) / 0.28);
   font-size: 0.82rem;
   color: var(--muted);
   pointer-events: none;
@@ -324,7 +324,7 @@
   padding: 9px 16px;
   border-radius: 999px;
   background: rgba(5, 8, 12, 0.85);
-  border: 1px solid rgba(10, 200, 185, 0.4);
+  border: 1px solid rgb(var(--teal-rgb) / 0.4);
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--text);
@@ -337,10 +337,10 @@
   height: 10px;
   border-radius: 50%;
   background: var(--teal);
-  box-shadow: 0 0 0 0 rgba(10, 200, 185, 0.6);
+  box-shadow: 0 0 0 0 rgb(var(--teal-rgb) / 0.6);
   animation: hintPing 1.6s ease-out infinite;
 }
-@keyframes hintPing { to { box-shadow: 0 0 0 10px rgba(10, 200, 185, 0); } }
+@keyframes hintPing { to { box-shadow: 0 0 0 10px rgb(var(--teal-rgb) / 0); } }
 .rift-plane.is-touched .rift-hint { opacity: 0; transform: translateY(10px); }
 
 .rift-legend {
@@ -357,14 +357,14 @@
 .rift-key { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid; }
 .rift-key.teal { border-color: var(--teal); }
 .rift-key.red { border-color: var(--rm-red); }
-.rift-key.neutral { border-color: rgba(240, 236, 226, 0.85); }
+.rift-key.neutral { border-color: rgb(var(--text-rgb) / 0.85); }
 
 /* --- Elementos del SVG (unidades del mapa: 1920 x 1080) --- */
 .rm-s { transform: scale(var(--ms, 1)); }
 .rm-ring { fill: #0a0f16; stroke-width: 3; transition: stroke 0.3s ease; }
 .rm-ring.blue { stroke: var(--teal); }
 .rm-ring.red { stroke: var(--rm-red); }
-.rm-ring.neutral { stroke: rgba(240, 236, 226, 0.85); }
+.rm-ring.neutral { stroke: rgb(var(--text-rgb) / 0.85); }
 
 .rp-camp { cursor: pointer; }
 .rp-camp .rm-s { transition: transform 0.2s ease; }
@@ -403,7 +403,7 @@
 
 .rp-path {
   fill: none;
-  stroke: rgba(10, 200, 185, 0.85);
+  stroke: rgb(var(--teal-rgb) / 0.85);
   stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -411,7 +411,7 @@
   pointer-events: none;
 }
 .rp-token { pointer-events: none; }
-.rp-token-ring { fill: #0b1018; stroke: var(--gold-bright); stroke-width: 5; }
+.rp-token-ring { fill: var(--on-primary); stroke: var(--gold-bright); stroke-width: 5; }
 .rp-token-pulse {
   fill: none;
   stroke: var(--gold-bright);
@@ -570,8 +570,8 @@
   grid-row: span 2;
   padding: 40px;
   justify-content: space-between;
-  background: linear-gradient(160deg, rgba(200,164,92,0.10), var(--panel) 55%);
-  border-color: rgba(200,164,92,0.45);
+  background: linear-gradient(160deg, rgb(var(--gold-rgb) / 0.10), var(--panel) 55%);
+  border-color: rgb(var(--gold-rgb) / 0.45);
 }
 .jrev-featured blockquote {
   font-family: var(--font-display);
@@ -601,9 +601,9 @@
   align-items: center;
   padding: 48px;
   border-radius: 22px;
-  border: 1px solid rgba(200,164,92,0.45);
+  border: 1px solid rgb(var(--gold-rgb) / 0.45);
   background:
-    radial-gradient(120% 140% at 100% 0%, rgba(200,164,92,0.16), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, rgb(var(--gold-rgb) / 0.16), transparent 55%),
     var(--panel);
 }
 .jcta h2 { margin-bottom: 10px; }
