@@ -46,7 +46,7 @@ body.locked>:not(.gate){display:none}
   <div class="wrap">
     <div class="bar">
       <a class="brand" href="#sakura" aria-label="GRX scouting, inicio"><img src="../assets/tools/scouting.svg" alt="" width="32" height="32">Scouting <small>ElmiilloR Invitational Cup 2026 · Pilates &amp; Matcha</small></a>
-      <nav class="views" aria-label="Secciones"><a href="#sakura" id="v-scout">Equipos</a><a href="#draft" id="v-draft">Simulador de draft</a><a href="#normas" id="v-norm">Normas</a></nav>
+      <nav class="views" aria-label="Secciones"><a href="#sakura" id="v-scout">Equipos</a><a href="#draft" id="v-draft">Simulador de draft</a><a href="#scrims" id="v-scrim">Scrims</a><a href="#normas" id="v-norm">Normas</a></nav>
       <nav class="jump" aria-label="Otras páginas"><a class="jmp" href="../mapa/" title="Abrir la pizarra táctica"><img src="../assets/tools/pizarra.svg" alt="" width="20" height="20">Pizarra</a><a class="jmp" href="../" title="Ir a grx.coach"><img src="../assets/favicon.svg" alt="" width="20" height="20">grx.coach</a></nav>
     </div>
     <nav class="tabs" id="tabs" aria-label="Equipos"></nav>
@@ -69,7 +69,7 @@ async function open(key,remember){
  if(remember){try{const raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));localStorage.setItem(KEY,JSON.stringify({s:E.s,k:btoa(String.fromCharCode(...raw))}))}catch(e){}}
  window.CHAMP_DIR='../assets/lol/champ/';
  document.getElementById('gate').remove();document.body.classList.remove('locked');
- for(const k of ['data','app','draft']){const s=document.createElement('script');s.textContent=P[k];document.body.appendChild(s)}
+ for(const k of ['data','scrims','app','draft']){const s=document.createElement('script');s.textContent=P[k];document.body.appendChild(s)}
  const f=document.getElementById('foot');if(f){const b=document.createElement('button');b.className='forget';b.type='button';b.textContent='Olvidar la contraseña en este dispositivo';
   b.onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()};f.append(' ',b)}
 }
