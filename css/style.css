@@ -1378,3 +1378,8 @@ html[data-lang="en"]:not([data-i18n-ready]) body {
   .live-card { width: 100%; }
   .live-frame { width: 100%; height: auto; aspect-ratio: 16 / 9; }
 }
+
+/* Botón de Twitch junto a las redes de clips */
+.clips-follow-sep { color: var(--panel-border); font-weight: 700; }
+.btn-twitch svg { color: #a970ff; }
+@media (max-width: 560px) { .clips-follow-sep { display: none; } }
