@@ -182,6 +182,13 @@ const translations = {
     "footer.scouting": "Scouting (privado)",
     "footer.legal": "GRX Coaching no está respaldado por Riot Games y no refleja la opinión de Riot Games ni de nadie implicado oficialmente en producir o gestionar League of Legends. League of Legends y Riot Games son marcas comerciales o registradas de Riot Games, Inc.",
     "reviews.dot": "Ir al grupo {n}",
+    "live.badge": "En directo",
+    "live.region": "Directo de GRX en Twitch",
+    "live.player": "Reproductor del directo de GRX en Twitch",
+    "live.open": "Ver el directo",
+    "live.twitch": "Abrir en Twitch",
+    "live.minimize": "Minimizar el directo",
+    "live.close": "Ocultar el aviso de directo",
   },
   en: {
     "meta.title": "LoL Coaching · Grandmaster Jungle Coach | GRX",
@@ -364,6 +371,13 @@ const translations = {
     "footer.scouting": "Scouting (private)",
     "footer.legal": "GRX Coaching isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing League of Legends. League of Legends and Riot Games are trademarks or registered trademarks of Riot Games, Inc.",
     "reviews.dot": "Go to group {n}",
+    "live.badge": "Live",
+    "live.region": "GRX live on Twitch",
+    "live.player": "GRX Twitch stream player",
+    "live.open": "Watch the stream",
+    "live.twitch": "Open on Twitch",
+    "live.minimize": "Minimize the stream",
+    "live.close": "Hide the live notice",
   },
 };
 

@@ -1274,3 +1274,107 @@ html[data-lang="en"]:not([data-i18n-ready]) body {
 
   .reviews-track { transition: none; }
 }
+
+/* Directo de Twitch (js/live.js): mini reproductor fijo abajo a la derecha */
+.live-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 55;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.live-dock.is-in { opacity: 1; transform: none; }
+.live-dock[hidden] { display: none; }
+
+.live-card,
+.live-pill {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 18px 40px rgb(0 0 0 / calc(0.5 * var(--shadow-k)));
+}
+.live-card { display: none; width: 400px; border-radius: var(--radius); overflow: hidden; }
+.live-pill { display: none; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; }
+.live-dock[data-state="open"] .live-card { display: block; }
+.live-dock[data-state="min"] .live-pill { display: flex; }
+
+.live-bar { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; }
+.live-chan {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+.live-chan:hover { color: var(--text); }
+
+/* Twitch pide al menos 400x300 para el autoplay (y para que cuente la view) */
+.live-frame { width: 400px; height: 300px; background: #000; }
+.live-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--danger);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  animation: live-pulse 1.4s ease-in-out infinite;
+}
+@keyframes live-pulse { 50% { opacity: 0.35; } }
+
+.live-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.live-icon-btn:hover,
+.live-icon-btn:focus-visible { background: rgb(var(--hl-rgb) / 0.08); color: var(--text); }
+
+.live-pill-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.live-pill-open:hover .live-pill-cta,
+.live-pill-open:focus-visible .live-pill-cta { color: var(--gold-bright); }
+
+@media (max-width: 719px) {
+  .live-dock { right: 12px; bottom: 12px; }
+  .live-dock[data-state="open"] { left: 12px; }
+  .live-card { width: 100%; }
+  .live-frame { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+}
