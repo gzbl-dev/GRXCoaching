@@ -384,3 +384,14 @@ table.mini td:last-child{text-align:right;font-weight:700;color:var(--gold2)}
 .lx{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
 .lx:hover{border-color:var(--scrim)}
 @media(max-width:600px){.views{max-width:100%;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}.views a{padding:0 11px;white-space:nowrap;font-size:13px}}
+
+/* Playoffs */
+.poh{margin:22px 0 0;font-size:18px}
+.pot td,.pot th,.pol td,.pol th{white-space:nowrap}
+.pot small,.pol small{color:var(--mute)}
+.pol .chip{display:inline-flex;align-items:center;gap:8px}
+.pol .chip>span{display:flex;flex-direction:column;line-height:1.25}
+.pomini{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.ponotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:18px}
+.pot td.b{box-shadow:inset 3px 0 0 var(--blue)}
+.pot td.r{box-shadow:inset 3px 0 0 var(--red)}
