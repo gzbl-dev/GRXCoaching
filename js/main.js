@@ -399,3 +399,110 @@ document.querySelectorAll(".clips").forEach((wrap) => {
   window.addEventListener("resize", update);
   update();
 });
+
+// Slider de coachings completos: un vídeo a la vez, flechas, puntos, swipe y filtro por rol.
+// Los filtros salen de los data-role de cada <article class="vslide">: si mañana hay uno de top, aparece su botón.
+document.querySelectorAll("[data-vslider]").forEach((root) => {
+  const ROLES = ["top", "jungla", "mid", "adc", "support"];
+  const tr = (key, vars) => (typeof t === "function" ? t(key, vars) : key);
+  const stage = root.querySelector(".vslider-stage");
+  const slides = [...root.querySelectorAll(".vslide")];
+  const filtersEl = root.querySelector(".vslider-filters");
+  const dotsEl = root.querySelector(".vslider-dots");
+  const countEl = root.querySelector(".vslider-count");
+  const arrows = root.querySelectorAll(".vslider-arrow");
+  const present = ROLES.filter((r) => slides.some((s) => s.dataset.role === r));
+  let role = "all";
+  let list = slides;
+  let index = 0;
+
+  // Si se oculta un vídeo que estaba sonando, vuelve a su miniatura
+  const stopVideo = (slide) => {
+    const box = slide.querySelector(".yt-lite.is-playing");
+    if (box && box._thumb) { box.replaceChildren(...box._thumb); box.classList.remove("is-playing"); }
+  };
+
+  const renderFilters = () => {
+    filtersEl.hidden = present.length < 2;
+    filtersEl.replaceChildren(...["all", ...present].map((r) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "vslider-filter";
+      b.dataset.role = r;
+      const n = r === "all" ? slides.length : slides.filter((s) => s.dataset.role === r).length;
+      b.innerHTML = `${tr("content.role." + r)} <span class="vslider-filter-n">${n}</span>`;
+      b.setAttribute("aria-pressed", String(r === role));
+      b.addEventListener("click", () => setRole(r));
+      return b;
+    }));
+  };
+
+  const renderDots = () => {
+    dotsEl.replaceChildren(...list.map((_, i) => {
+      const d = document.createElement("button");
+      d.type = "button";
+      d.className = "vslider-dot";
+      d.setAttribute("aria-label", tr("content.videos.go", { n: i + 1 }));
+      d.addEventListener("click", () => show(i));
+      return d;
+    }));
+    dotsEl.hidden = list.length < 2;
+  };
+
+  function show(i, dir) {
+    const prev = list[index];
+    index = Math.max(0, Math.min(list.length - 1, i));
+    const cur = list[index];
+    slides.forEach((s) => {
+      const on = s === cur;
+      if (!on) stopVideo(s);
+      s.classList.toggle("is-active", on);
+      s.toggleAttribute("inert", !on);
+      s.setAttribute("aria-hidden", String(!on));
+    });
+    if (cur && cur !== prev && !reducedMotion.matches) {
+      cur.style.setProperty("--vslide-from", `${(dir || 1) * 24}px`);
+      cur.classList.remove("is-entering"); void cur.offsetWidth; cur.classList.add("is-entering");
+    }
+    countEl.textContent = list.length > 1 ? `${index + 1} / ${list.length}` : "";
+    root.querySelector(".vslider-nav").classList.toggle("is-hidden", list.length < 2);
+    arrows.forEach((b) => { b.disabled = b.dataset.dir === "-1" ? index <= 0 : index >= list.length - 1; });
+    [...dotsEl.children].forEach((d, k) => d.setAttribute("aria-current", String(k === index)));
+  }
+
+  function setRole(r) {
+    role = r;
+    list = r === "all" ? slides : slides.filter((s) => s.dataset.role === r);
+    index = 0;
+    filtersEl.querySelectorAll(".vslider-filter").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === r)));
+    renderDots();
+    show(0);
+  }
+
+  arrows.forEach((b) => b.addEventListener("click", () => show(index + Number(b.dataset.dir), Number(b.dataset.dir))));
+
+  root.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea")) return;
+    if (e.key === "ArrowLeft") { show(index - 1, -1); }
+    else if (e.key === "ArrowRight") { show(index + 1, 1); }
+  });
+
+  // Swipe en móvil (solo horizontal; el scroll vertical sigue funcionando)
+  let x0 = null, y0 = null;
+  stage.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { const d = dx < 0 ? 1 : -1; show(index + d, d); }
+  }, { passive: true });
+
+  window.addEventListener("grx:langchange", () => {
+    renderFilters();
+    [...dotsEl.children].forEach((d, i) => d.setAttribute("aria-label", tr("content.videos.go", { n: i + 1 })));
+  });
+
+  root.classList.add("is-ready");
+  renderFilters();
+  setRole("all");
+});

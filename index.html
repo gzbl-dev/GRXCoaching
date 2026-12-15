@@ -436,32 +436,44 @@
         <p data-i18n="content.lead">Subo coachings íntegros a YouTube para que veas exactamente cómo trabajo antes de reservar. Gratis, y con claves que puedes aplicar en tu próxima partida.</p>
       </div>
 
-      <article class="video-feature">
-        <div class="yt-lite" data-yt-id="8huiJKIhYx8">
-          <img src="assets/video-graves-coaching.webp" srcset="assets/video-graves-coaching-640.webp 640w, assets/video-graves-coaching.webp 1280w" sizes="(max-width: 900px) 100vw, 640px" width="1280" height="720" loading="lazy" decoding="async" alt="Miniatura: coaching a un jungla Master con Graves" data-i18n="content.v1.thumbAlt" data-i18n-attr="alt">
+      <!-- Slider de coachings completos (el más nuevo primero). Para añadir uno: copia un <article class="vslide">
+           y ponle data-role (top, jungla, mid, adc o support). Los filtros por rol salen solos. -->
+      <div class="vslider" data-vslider>
+        <div class="vslider-bar">
+          <div class="vslider-filters" role="group" aria-label="Filtrar por rol" data-i18n="content.filter" data-i18n-attr="aria-label"></div>
+          <div class="vslider-nav">
+            <button type="button" class="carousel-arrow vslider-arrow" data-dir="-1" aria-label="Vídeo anterior" data-i18n="content.videos.prev" data-i18n-attr="aria-label">‹</button>
+            <span class="vslider-count" aria-live="polite"></span>
+            <button type="button" class="carousel-arrow vslider-arrow" data-dir="1" aria-label="Siguiente vídeo" data-i18n="content.videos.next" data-i18n-attr="aria-label">›</button>
+          </div>
+        </div>
+        <div class="vslider-stage">
+      <article class="video-feature vslide" data-role="mid">
+        <div class="yt-lite" data-yt-id="laAaEoVrtds">
+          <img src="assets/video-mid-coaching.webp" srcset="assets/video-mid-coaching-640.webp 640w, assets/video-mid-coaching.webp 1280w" sizes="(max-width: 900px) 100vw, 640px" width="1280" height="720" loading="lazy" decoding="async" alt="Miniatura: coaching de mid con Ekko, ventanas con asesinos" data-i18n="content.v3.thumbAlt" data-i18n-attr="alt">
           <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
             <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true"><path class="yt-lite-play-bg" d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3Z"/><path class="yt-lite-play-arrow" d="M45 24 27 14v20Z"/></svg>
           </button>
-          <span class="yt-lite-duration">1:15:32</span>
+          <span class="yt-lite-duration">57:47</span>
         </div>
 
         <div class="video-feature-body">
-          <p class="video-tags"><span class="video-tag video-tag-free" data-i18n="content.free">Gratis</span><span class="video-tag" data-i18n="content.v1.tag">Coaching completo · Jungla</span></p>
-          <h3 data-i18n="content.v1.title">Coaching a un jungla Master: análisis de scrim con Graves</h3>
-          <p data-i18n="content.v1.body">Analizo una scrim de Pangolin, jungla Master con peak de 1000 LP, jugando Graves. Nos centramos en cómo jugar el personaje y en cuándo aprovechar sus ventanas:</p>
+          <p class="video-tags"><span class="video-tag video-tag-free" data-i18n="content.free">Gratis</span><span class="video-tag" data-i18n="content.v3.tag">Coaching completo · Mid</span></p>
+          <h3 data-i18n="content.v3.title">Coaching de mid con Ekko: rotaciones y ventanas con asesinos</h3>
+          <p data-i18n="content.v3.body">Revisamos una partida de Ekko contra Yone, desde el plan de partida en el draft hasta el late game. Al final analizamos también una partida mía de Ekko:</p>
           <ul class="price-features">
-            <li data-i18n="content.v1.f1">Cuándo pelear y cuándo farmear</li>
-            <li data-i18n="content.v1.f2">Cómo convertir tu ventaja en objetivos</li>
-            <li data-i18n="content.v1.f3">Tips y básicos de Graves en la jungla</li>
+            <li data-i18n="content.v3.f1">Cómo trackear al jungla enemigo siendo mid</li>
+            <li data-i18n="content.v3.f2">Ventanas de roam y de trade contra Yone</li>
+            <li data-i18n="content.v3.f3">Orden de objetos y combos de Ekko</li>
           </ul>
           <div class="video-actions">
-            <a href="https://www.youtube.com/watch?v=8huiJKIhYx8" target="_blank" rel="noopener" class="btn btn-ghost" data-i18n="content.watchYt">Ver en YouTube ↗</a>
+            <a href="https://www.youtube.com/watch?v=laAaEoVrtds" target="_blank" rel="noopener" class="btn btn-ghost" data-i18n="content.watchYt">Ver en YouTube ↗</a>
             <a href="https://www.youtube.com/@gromixlol?sub_confirmation=1" target="_blank" rel="noopener" class="link-inline" data-i18n="content.subscribe">Suscríbete al canal ↗</a>
           </div>
         </div>
       </article>
 
-      <article class="video-feature video-feature-alt">
+      <article class="video-feature vslide" data-role="jungla">
         <div class="yt-lite" data-yt-id="8sR-mg5mt28">
           <img src="assets/video-belveth-coaching.webp" srcset="assets/video-belveth-coaching-640.webp 640w, assets/video-belveth-coaching.webp 1280w" sizes="(max-width: 900px) 100vw, 640px" width="1280" height="720" loading="lazy" decoding="async" alt="Miniatura: coaching a un jungla con Bel'Veth" data-i18n="content.v2.thumbAlt" data-i18n-attr="alt">
           <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -485,11 +497,39 @@
         </div>
       </article>
 
+      <article class="video-feature vslide" data-role="jungla">
+        <div class="yt-lite" data-yt-id="8huiJKIhYx8">
+          <img src="assets/video-graves-coaching.webp" srcset="assets/video-graves-coaching-640.webp 640w, assets/video-graves-coaching.webp 1280w" sizes="(max-width: 900px) 100vw, 640px" width="1280" height="720" loading="lazy" decoding="async" alt="Miniatura: coaching a un jungla Master con Graves" data-i18n="content.v1.thumbAlt" data-i18n-attr="alt">
+          <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
+            <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true"><path class="yt-lite-play-bg" d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3Z"/><path class="yt-lite-play-arrow" d="M45 24 27 14v20Z"/></svg>
+          </button>
+          <span class="yt-lite-duration">1:15:32</span>
+        </div>
+
+        <div class="video-feature-body">
+          <p class="video-tags"><span class="video-tag video-tag-free" data-i18n="content.free">Gratis</span><span class="video-tag" data-i18n="content.v1.tag">Coaching completo · Jungla</span></p>
+          <h3 data-i18n="content.v1.title">Coaching a un jungla Master: análisis de scrim con Graves</h3>
+          <p data-i18n="content.v1.body">Analizo una scrim de Pangolin, jungla Master con peak de 1000 LP, jugando Graves. Nos centramos en cómo jugar el personaje y en cuándo aprovechar sus ventanas:</p>
+          <ul class="price-features">
+            <li data-i18n="content.v1.f1">Cuándo pelear y cuándo farmear</li>
+            <li data-i18n="content.v1.f2">Cómo convertir tu ventaja en objetivos</li>
+            <li data-i18n="content.v1.f3">Tips y básicos de Graves en la jungla</li>
+          </ul>
+          <div class="video-actions">
+            <a href="https://www.youtube.com/watch?v=8huiJKIhYx8" target="_blank" rel="noopener" class="btn btn-ghost" data-i18n="content.watchYt">Ver en YouTube ↗</a>
+            <a href="https://www.youtube.com/@gromixlol?sub_confirmation=1" target="_blank" rel="noopener" class="link-inline" data-i18n="content.subscribe">Suscríbete al canal ↗</a>
+          </div>
+        </div>
+      </article>
+        </div>
+        <div class="vslider-dots"></div>
+      </div>
+
       <div class="clips">
         <div class="clips-head">
           <div>
             <h3 data-i18n="content.clips.title">Clips de un minuto</h3>
-            <p data-i18n="content.clips.lead">Consejos rápidos de jungla y momentos de mis coachings. Los subo a TikTok, Instagram Reels y YouTube Shorts.</p>
+            <p data-i18n="content.clips.lead">Consejos rápidos de LoL y momentos de mis coachings. Los subo a TikTok, Instagram Reels y YouTube Shorts.</p>
           </div>
           <div class="clips-nav">
             <button type="button" class="carousel-arrow clips-arrow" data-dir="-1" aria-label="Clips anteriores" data-i18n="content.clips.prev" data-i18n-attr="aria-label">‹</button>
@@ -497,6 +537,42 @@
           </div>
         </div>
         <div class="clips-track" role="list" tabindex="0" aria-label="Clips" >
+          <article class="clip-card" role="listitem">
+            <div class="yt-lite yt-lite-vertical" data-yt-id="39pggE3kbbs">
+              <img src="assets/clips/39pggE3kbbs.webp" width="360" height="640" loading="lazy" decoding="async" alt="LA IMPORTANCIA DE SCOUTEAR: Th3Antonio sabía dónde empezaba… y no le salió 👀" lang="es">
+              <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
+            <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true"><path class="yt-lite-play-bg" d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3Z"/><path class="yt-lite-play-arrow" d="M45 24 27 14v20Z"/></svg>
+          </button>
+            </div>
+            <a class="clip-title" href="https://www.youtube.com/shorts/39pggE3kbbs" target="_blank" rel="noopener" lang="es">LA IMPORTANCIA DE SCOUTEAR: Th3Antonio sabía dónde empezaba… y no le salió 👀</a>
+          </article>
+          <article class="clip-card" role="listitem">
+            <div class="yt-lite yt-lite-vertical" data-yt-id="ji6IBiBYr2g">
+              <img src="assets/clips/ji6IBiBYr2g.webp" width="360" height="640" loading="lazy" decoding="async" alt="Skipea el BUFFO, no el crab (y activa este ajuste)" lang="es">
+              <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
+            <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true"><path class="yt-lite-play-bg" d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3Z"/><path class="yt-lite-play-arrow" d="M45 24 27 14v20Z"/></svg>
+          </button>
+            </div>
+            <a class="clip-title" href="https://www.youtube.com/shorts/ji6IBiBYr2g" target="_blank" rel="noopener" lang="es">Skipea el BUFFO, no el crab (y activa este ajuste)</a>
+          </article>
+          <article class="clip-card" role="listitem">
+            <div class="yt-lite yt-lite-vertical" data-yt-id="dnrizH0Pv3U">
+              <img src="assets/clips/dnrizH0Pv3U.webp" width="360" height="640" loading="lazy" decoding="async" alt="Coacheando al EQUIPO DE WERLYB en el ElmiilloR Invitational" lang="es">
+              <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
+            <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true"><path class="yt-lite-play-bg" d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3Z"/><path class="yt-lite-play-arrow" d="M45 24 27 14v20Z"/></svg>
+          </button>
+            </div>
+            <a class="clip-title" href="https://www.youtube.com/shorts/dnrizH0Pv3U" target="_blank" rel="noopener" lang="es">Coacheando al EQUIPO DE WERLYB en el ElmiilloR Invitational</a>
+          </article>
+          <article class="clip-card" role="listitem">
+            <div class="yt-lite yt-lite-vertical" data-yt-id="W6d6l6J_ygM">
+              <img src="assets/clips/W6d6l6J_ygM.webp" width="360" height="640" loading="lazy" decoding="async" alt="Coacheando a AMPETER en ElmiilloR Invitational: ¿ADC sin oleada? ¡Haz esto!" lang="es">
+              <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
+            <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true"><path class="yt-lite-play-bg" d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3Z"/><path class="yt-lite-play-arrow" d="M45 24 27 14v20Z"/></svg>
+          </button>
+            </div>
+            <a class="clip-title" href="https://www.youtube.com/shorts/W6d6l6J_ygM" target="_blank" rel="noopener" lang="es">Coacheando a AMPETER en ElmiilloR Invitational: ¿ADC sin oleada? ¡Haz esto!</a>
+          </article>
           <article class="clip-card" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="UMhZIJCO76c">
               <img src="assets/clips/UMhZIJCO76c.webp" width="360" height="640" loading="lazy" decoding="async" alt="El truco de Jayce que casi nadie sabe! Coacheando al equipo de Werlyb en Elmillor Invitational Cup" lang="es">
@@ -970,6 +1046,25 @@
       "duration": "PT1H15M32S",
       "contentUrl": "https://www.youtube.com/watch?v=8huiJKIhYx8",
       "embedUrl": "https://www.youtube-nocookie.com/embed/8huiJKIhYx8",
+      "inLanguage": "es",
+      "isAccessibleForFree": true,
+      "creator": {
+        "@id": "https://grx.coach/#gonzalo"
+      }
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://grx.coach/#video-mid-coaching",
+      "name": "COACHING MID: rotaciones, ventanas con asesinos y tracking de jungla",
+      "description": "Coaching de mid con Ekko contra Yone: plan de partida desde el draft, cómo trackear al jungla enemigo, ventanas de roam y de trade, orden de objetos y combos de Ekko.",
+      "thumbnailUrl": [
+        "https://grx.coach/assets/video-mid-coaching.webp",
+        "https://i.ytimg.com/vi/laAaEoVrtds/maxresdefault.jpg"
+      ],
+      "uploadDate": "2026-12-15",
+      "duration": "PT57M47S",
+      "contentUrl": "https://www.youtube.com/watch?v=laAaEoVrtds",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/laAaEoVrtds",
       "inLanguage": "es",
       "isAccessibleForFree": true,
       "creator": {
