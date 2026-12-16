@@ -86,19 +86,42 @@
   $("#bSalir").addEventListener("click", () => { if (confirm("¿Cerrar la sesión en este dispositivo?")) salir(); });
 
   /* ---------- carga ---------- */
-  async function cargar() {
+  // Semanas ya pedidas, solo en memoria: al cambiar de semana se pinta al momento lo guardado
+  // y se actualiza por detrás. Tras cargar una semana se piden también la anterior y la siguiente.
+  const semanas = new Map(); // lunes → { datos, t }
+  let generacion = 0, ultima = 0;
+
+  async function pedirSemana(lunes) {
+    const gen = generacion;
+    const desde = R.enZona(lunes, "00:00", Z), hasta = R.enZona(R.sumarDias(lunes, 7), "00:00", Z);
+    const datos = await api({ a: "semana", desde: desde.toISOString(), hasta: hasta.toISOString() });
+    if (gen === generacion) semanas.set(lunes, { datos, t: Date.now() });
+    return datos;
+  }
+
+  function precargar() {
+    [-7, 7].forEach((d) => {
+      const l = R.sumarDias(st.lunes, d), g = semanas.get(l);
+      if (!g || Date.now() - g.t > 60000) pedirSemana(l).catch(() => {});
+    });
+  }
+
+  /** fresco: tras un cambio tuyo, olvida lo guardado (las pendientes y consultas son de todas las semanas). */
+  async function cargar(fresco) {
     if (!st.token) return pedirLogin();
+    if (fresco === true) { semanas.clear(); generacion++; }
+    const lunes = st.lunes, n = ++ultima;
+    const g = semanas.get(lunes);
+    if (g) { st.datos = g.datos; pintar(); }
     st.cargando = true;
-    $("#cal").classList.add("is-loading");
-    const desde = R.enZona(st.lunes, "00:00", Z), hasta = R.enZona(R.sumarDias(st.lunes, 7), "00:00", Z);
+    $("#cal").classList.toggle("is-loading", !g);
     try {
-      st.datos = await api({ a: "semana", desde: desde.toISOString(), hasta: hasta.toISOString() });
-      pintar();
+      const datos = await pedirSemana(lunes);
+      if (n === ultima) { st.datos = datos; pintar(); precargar(); }
     } catch (e) {
-      if (String(e.message) !== "token") toast("No he podido cargar la agenda: " + e.message, true);
+      if (n === ultima && String(e.message) !== "token") toast("No he podido cargar la agenda: " + e.message, true);
     } finally {
-      st.cargando = false;
-      $("#cal").classList.remove("is-loading");
+      if (n === ultima) { st.cargando = false; $("#cal").classList.remove("is-loading"); }
     }
   }
 
@@ -330,11 +353,12 @@
         const top = (Math.max(x.ini, hMin) - hMin) * px;
         const h = Math.max(22, (Math.min(x.fin, hMax) - Math.max(x.ini, hMin)) * px - 2);
         const w = 100 / x.lanes;
-        const cls = !e.coaching ? "busy" : e.estado === "pendiente" ? "pend" : "conf";
-        const titulo = !e.coaching ? e.titulo || "Ocupado" : e.estado === "pendiente" ? e.nombre || e.titulo.replace(/^⏳ Solicitud · /, "") : e.titulo.replace(/^✓ /, "");
+        const hold = e.estado === "sinconfirmar";
+        const cls = !e.coaching ? "busy" : hold ? "hold" : e.estado === "pendiente" ? "pend" : "conf";
+        const titulo = !e.coaching ? e.titulo || "Ocupado" : e.estado === "pendiente" || hold ? e.nombre || e.titulo.replace(/^(⏳ Solicitud|🔒 Sin confirmar) · /, "") : e.titulo.replace(/^✓ /, "");
         html += `<button type="button" class="ag-ev ${cls}${h < 44 ? " short" : ""}" data-id="${esc(e.id)}" style="top:${top}px;height:${h}px;left:calc(${x.lane * w}% + 2px);width:calc(${w}% - 4px)">
           <span class="ag-ev-t">${esc(hm(new Date(e.inicio)))}–${esc(hm(new Date(e.fin)))}</span>
-          <b>${e.estado === "pendiente" ? "Solicitud · " : ""}${esc(titulo)}</b></button>`;
+          <b>${e.estado === "pendiente" ? "Solicitud · " : hold ? "Sin confirmar · " : ""}${esc(titulo)}</b></button>`;
       });
       if (f === hoy) {
         const ahora = R.partes(new Date(), Z).minutos;
@@ -382,7 +406,7 @@
       cerrarModal();
       const msg = typeof ok === "function" ? ok(r) : ok;
       toast(msg, false, msg.length > 60 ? 9000 : 3200);
-      await cargar();
+      await cargar(true);
     } catch (e) {
       toast("Error: " + e.message, true);
       btn.disabled = false;
@@ -418,6 +442,22 @@
       ${e.estado === "confirmada" ? fila("Recordatorio", e.recordado === "no-hacia-falta" ? "No hace falta (confirmada con poca antelación)" : e.recordado ? "Enviado el " + e.recordado : e.email ? "Se le enviará el mismo día, unas 5 h antes" : "Sin correo: no se envía") : ""}
     </dl>`;
     const descripcion = !e.nombre && e.descripcion ? `<pre class="ag-desc">${esc(e.descripcion.replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, ""))}</pre>` : "";
+
+    if (e.estado === "sinconfirmar") {
+      modal("Sin confirmar · " + (e.nombre || "alumno"), `
+        <p class="ag-when">${esc(cuando)}</p>
+        <p class="ag-muted">Ha reservado desde la web, pero aún no ha confirmado su correo con el código.${e.caduca ? ` Si no lo hace antes de las <b>${esc(hm(new Date(e.caduca)))}</b>, se borra sola y el hueco vuelve a quedar libre.` : ""} Cuando confirme, te llega el aviso y pasa a «Solicitudes».</p>
+        ${datos}
+        <div class="ag-mact">
+          <button type="button" class="btn btn-ghost ag-danger" id="mQuitar">Quitar ya</button>
+          <button type="button" class="btn btn-primary" data-close>Cerrar</button>
+        </div>`);
+      $("#mQuitar").addEventListener("click", (ev) => {
+        if (!confirm(`¿Quitar la reserva sin confirmar de ${e.nombre || "este alumno"}? No se le avisa.`)) return;
+        accion(ev.currentTarget, { a: "cancelar", id: e.id, avisar: false }, "Reserva sin confirmar quitada.");
+      });
+      return;
+    }
 
     if (e.estado === "pendiente") {
       const sug = `${e.tipo === "equipo" ? "Coaching equipo · " : "Coaching · "}${e.nombre || ""}${SUFIJO[e.tipo] || ""}`;
@@ -628,7 +668,7 @@
 
   if (R.demo) {
     $("#demoBar").hidden = false;
-    $("#demoReset").addEventListener("click", () => { R.reiniciarDemo(); cargar(); });
+    $("#demoReset").addEventListener("click", () => { R.reiniciarDemo(); cargar(true); });
     if (!st.token) st.token = "demo";
   }
   cargar();

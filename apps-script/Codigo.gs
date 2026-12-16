@@ -2,10 +2,15 @@
  * GRX · Reservas de coaching (backend en Google Apps Script)
  *
  * Usa el calendario de Google como base de datos:
- *   - Las solicitudes de los alumnos se crean en "COACHING GRX" como «⏳ Solicitud · Nombre»
- *     (bloquean el hueco mientras decides).
+ *   - Al reservar se crea «🔒 Sin confirmar · Nombre» y al alumno le llega un código por correo.
+ *     Si lo confirma (código o enlace) pasa a «⏳ Solicitud · Nombre» y te llega el aviso; si no,
+ *     se borra sola a los CONFIRMAR_MIN minutos. Las solicitudes bloquean el hueco mientras decides.
  *   - Al aprobarlas pasan a «Coaching · Nombre (sesión 1/3)», como las que ya apuntas a mano.
  *   - Los huecos libres = tu horario semanal − eventos de los calendarios marcados como "ocupado".
+ *
+ * Velocidad: con el servicio avanzado «Google Calendar API» activado (ver LEEME.md), cada lectura
+ * del calendario es una sola llamada. Sin él funciona igual, pero más lento.
+ * Un activador cada 5 minutos (precalcular) deja los huecos públicos ya calculados.
  *
  * Nada secreto vive en este archivo (el repo es público). La contraseña del panel está en
  * Propiedades del script → ADMIN_TOKEN. Opcional: DISCORD_WEBHOOK para avisarte por Discord.
@@ -17,6 +22,14 @@ var ZONA = 'Europe/Madrid';
 var WEB = 'https://grx.coach';
 var DISCORD = 'https://discord.gg/baMFcSazEA';
 var RECORDATORIO_HORAS = 5;  // aviso al alumno el mismo día, X horas antes (ver recordatorios())
+
+/* Confirmación por correo: al reservar, el hueco queda guardado CONFIRMAR_MIN minutos y al alumno
+   le llega un código. Si no lo confirma, se libera solo (lo borra precalcular) y a ti no te llega nada. */
+var CONFIRMAR_MIN = 30;
+var MAX_SIN_CONFIRMAR = 5;   // reservas sin confirmar a la vez, entre todos (frena a quien se invente correos)
+var MAX_CODIGOS_DIA = 40;    // correos con código al día (Google deja ~100 correos diarios en total)
+var MAX_REENVIOS = 3;        // veces que el alumno puede pedir que se le reenvíe el código
+var MAX_INTENTOS = 5;        // códigos mal escritos antes de tener que pedir otro correo
 
 var TIPOS = {
   individual: { es: 'Sesión individual (15 €)', en: 'Single session (€15)', titulo: '' },
@@ -59,6 +72,10 @@ function doPost(e) {
     if (d.a === 'consulta') return interes_(d, 'consulta');
     if (d.a === 'espera') return interes_(d, 'espera');
     if (d.a === 'equipo') return equipo_(d);
+    if (d.a === 'confirmar') return confirmar_(d);
+    if (d.a === 'reenviar') return reenviar_(d);
+    if (d.a === 'anular') return anular_(d);
+    if (d.a === 'estado') return estadoReserva_(d);
     comprobarToken_(d.token);
     switch (d.a) {
       case 'semana':      return semana_(d);
@@ -102,7 +119,7 @@ function config_() {
     var g = JSON.parse(raw);
     for (var k in g) c[k] = g[k];
   }
-  if (!c.ocupado) c.ocupado = [cal_().getId(), CalendarApp.getDefaultCalendar().getId()];
+  if (!c.ocupado) c.ocupado = [calId_(), principalId_()];
   return c;
 }
 
@@ -144,22 +161,103 @@ function calendarios_() {
 
 /* ------------------------------------------------------------------ huecos */
 
+// Buscar un calendario por nombre recorre todos tus calendarios: el id se guarda la primera vez.
 function cal_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('CAL_ID');
+  var cal = id ? CalendarApp.getCalendarById(id) : null;
+  if (cal) return cal;
   var cals = CalendarApp.getCalendarsByName(CAL_NOMBRE);
   if (!cals.length) throw new Error('No encuentro el calendario ' + CAL_NOMBRE);
+  props.setProperty('CAL_ID', cals[0].getId());
   return cals[0];
+}
+
+function calId_() {
+  return PropertiesService.getScriptProperties().getProperty('CAL_ID') || cal_().getId();
+}
+
+function principalId_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('CAL_PRINCIPAL');
+  if (!id) { id = CalendarApp.getDefaultCalendar().getId(); props.setProperty('CAL_PRINCIPAL', id); }
+  return id;
+}
+
+/* ------------------------------------------------------------------ lectura rápida */
+
+function apiCalendario_() {
+  try { return typeof Calendar !== 'undefined' && !!Calendar.Events; } catch (x) { return false; }
+}
+
+/**
+ * Eventos de un calendario entre dos fechas, como objetos simples:
+ * { id, titulo, ini, fin (ms), diaEntero, rechazado, descripcion, tags }.
+ * Con la Calendar API es una llamada; si no está activada o falla, se lee con CalendarApp (lento).
+ */
+function leer_(calId, desde, hasta) {
+  if (apiCalendario_()) {
+    try { return leerApi_(calId, desde, hasta); } catch (x) { console.warn('Calendar API (' + calId + '): ' + x); }
+  }
+  return leerApp_(calId, desde, hasta);
+}
+
+function leerApi_(calId, desde, hasta) {
+  var out = [], token = null;
+  do {
+    var op = { timeMin: desde.toISOString(), timeMax: hasta.toISOString(), singleEvents: true, orderBy: 'startTime', maxResults: 2500 };
+    if (token) op.pageToken = token;
+    var r = Calendar.Events.list(calId, op);
+    (r.items || []).forEach(function (it) {
+      if (it.status === 'cancelled' || it.eventType === 'workingLocation' || it.eventType === 'birthday') return;
+      var diaEntero = !(it.start && it.start.dateTime);
+      var ini = diaEntero ? Utilities.parseDate(it.start.date + ' 00:00', ZONA, 'yyyy-MM-dd HH:mm').getTime() : Date.parse(it.start.dateTime);
+      var fin = diaEntero ? Utilities.parseDate(it.end.date + ' 00:00', ZONA, 'yyyy-MM-dd HH:mm').getTime() : Date.parse(it.end.dateTime);
+      var ext = it.extendedProperties || {}, tags = {}, k;
+      for (k in (ext.shared || {})) tags[k] = ext.shared[k];
+      for (k in (ext['private'] || {})) tags[k] = ext['private'][k];
+      out.push({
+        id: it.iCalUID || it.id, titulo: it.summary || '', ini: ini, fin: fin, diaEntero: diaEntero,
+        rechazado: (it.attendees || []).some(function (a) { return a.self && a.responseStatus === 'declined'; }),
+        descripcion: it.description || '', tags: tags
+      });
+    });
+    token = r.nextPageToken;
+  } while (token);
+  return out;
+}
+
+function leerApp_(calId, desde, hasta) {
+  var cal = CalendarApp.getCalendarById(calId);
+  if (!cal) return [];
+  return cal.getEvents(desde, hasta).map(function (ev) {
+    var tags = {};
+    try { ev.getAllTagKeys().forEach(function (k) { tags[k] = ev.getTag(k); }); } catch (x) {}
+    var rechazado = false;
+    try { rechazado = ev.getMyStatus() === CalendarApp.GuestStatus.NO; } catch (x) {}
+    return { id: ev.getId(), titulo: ev.getTitle(), ini: ev.getStartTime().getTime(), fin: ev.getEndTime().getTime(),
+             diaEntero: ev.isAllDayEvent(), rechazado: rechazado, descripcion: ev.getDescription(), tags: tags };
+  });
+}
+
+/** Los eventos leídos que se solapan con [desde, hasta). */
+function entre_(lista, desde, hasta) {
+  var a = desde.getTime(), b = hasta.getTime();
+  return lista.filter(function (e) { return e.fin > a && e.ini < b; });
+}
+
+function datosDe_(o) {
+  try { return JSON.parse(o.tags.grx_datos || '{}') || {}; } catch (x) { return {}; }
 }
 
 /** Intervalos ocupados [ini, fin] en ms entre dos fechas. */
 function ocupados_(c, desde, hasta) {
   var lista = [];
   c.ocupado.forEach(function (id) {
-    var cal = CalendarApp.getCalendarById(id);
-    if (!cal) return;
-    cal.getEvents(desde, hasta).forEach(function (ev) {
-      if (ev.isAllDayEvent()) return; // notas de día entero no bloquean
-      try { if (ev.getMyStatus() === CalendarApp.GuestStatus.NO) return; } catch (x) {}
-      lista.push([ev.getStartTime().getTime(), ev.getEndTime().getTime()]);
+    leer_(id, desde, hasta).forEach(function (e) {
+      if (e.diaEntero || e.rechazado) return; // notas de día entero y eventos rechazados no bloquean
+      if (caducada_(e)) return;               // reserva sin confirmar que ya pasó su plazo
+      lista.push([e.ini, e.fin]);
     });
   });
   return lista;
@@ -234,13 +332,27 @@ function diaUnico_(c, fecha) {
 function calcularHuecos_(c) { return calcularDias_(c).huecos; }
 
 function huecosPublicos_() {
-  var cache = CacheService.getScriptCache();
-  var guardado = cache.get('huecos');
+  var guardado = CacheService.getScriptCache().get('huecos');
   if (guardado) return JSON.parse(guardado);
+  return guardarHuecos_();
+}
+
+/**
+ * Calcula los huecos y los deja guardados 15 min. La ejecuta Google cada 5 minutos (se instala
+ * con probar()), así el alumno casi nunca espera al cálculo. Tus cambios desde el panel o una
+ * reserva borran lo guardado y se recalcula al momento; lo que apuntes en tu Google Calendar
+ * tarda como mucho 5 minutos en verse (al reservar siempre se comprueba ese día en directo).
+ */
+function precalcular() {
+  limpiarSinConfirmar_();
+  return guardarHuecos_();
+}
+
+function guardarHuecos_() {
   var c = config_();
   var dias = calcularDias_(c);
   var out = { ok: true, zona: ZONA, duracion: c.duracion, huecos: dias.huecos, completos: dias.completos, peticion: dias.peticion };
-  cache.put('huecos', JSON.stringify(out), 60);
+  CacheService.getScriptCache().put('huecos', JSON.stringify(out), 900);
   return out;
 }
 
@@ -282,6 +394,10 @@ function solicitar_(d) {
   var inicio = new Date(d.inicio);
   if (isNaN(inicio.getTime())) throw new Error('hora');
 
+  var codigo = ('00000' + Math.floor(Math.random() * 1000000)).slice(-6);
+  var clave = Utilities.getUuid().replace(/-/g, '');
+  var ref = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  var caduca = Date.now() + CONFIRMAR_MIN * 60000;
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -289,17 +405,22 @@ function solicitar_(d) {
     var libres = diaUnico_(c, Utilities.formatDate(inicio, ZONA, 'yyyy-MM-dd')).huecos;
     if (libres.indexOf(inicio.toISOString()) < 0) throw new Error('ocupado');
 
-    // Como mucho 2 solicitudes pendientes por correo, para que nadie llene la agenda.
-    var futuras = cal_().getEvents(new Date(), new Date(Date.now() + 120 * 86400 * 1000));
-    var pendientes = futuras.filter(function (ev) {
-      return ev.getTag('grx_estado') === 'pendiente' && (ev.getTag('grx_email') || '').toLowerCase() === email.toLowerCase();
+    var futuras = leer_(calId_(), new Date(), new Date(Date.now() + 120 * 86400 * 1000));
+    var vivas = futuras.filter(function (e) { return e.tags.grx_estado === 'sinconfirmar' && !caducada_(e); });
+    if (vivas.length >= MAX_SIN_CONFIRMAR) throw new Error('saturado');
+    // Como mucho 2 solicitudes abiertas (sin confirmar o pendientes) por correo.
+    var mias = futuras.filter(function (e) {
+      var st = e.tags.grx_estado;
+      return (st === 'pendiente' || (st === 'sinconfirmar' && !caducada_(e))) && (e.tags.grx_email || '').toLowerCase() === email.toLowerCase();
     });
-    if (pendientes.length >= 2) throw new Error('limite');
+    if (mias.length >= 2) throw new Error('limite');
+    if (!cupoCorreo_()) throw new Error('saturado');
 
     var fin = new Date(inicio.getTime() + c.duracion * 60000);
     var opgg = enlaceOpgg_(riot, servidor);
     var desc = [
-      'Solicitud desde grx.coach/reservar (pendiente de aprobar).',
+      'Reserva SIN CONFIRMAR desde grx.coach/reservar: el alumno tiene que confirmar su correo antes de las ' +
+        Utilities.formatDate(new Date(caduca), ZONA, 'HH:mm') + '. Si no, se borra sola.',
       'Tipo: ' + TIPOS[tipo].es,
       'Discord: ' + discord,
       'Correo: ' + email,
@@ -310,20 +431,155 @@ function solicitar_(d) {
       'Duración prevista: 60-90 min'
     ].filter(String).join('\n');
 
-    var ev = cal_().createEvent('⏳ Solicitud · ' + nombre + ' (' + TIPOS[tipo].es + ')', inicio, fin, { description: desc });
-    ev.setColor(CalendarApp.EventColor.YELLOW);
-    guardarDatos_(ev, { estado: 'pendiente', email: email, objetivo: objetivo.slice(0, 500), tipo: tipo, nombre: nombre, discord: discord,
-                        riot: riot, servidor: servidor, opgg: opgg, rol: rol, idioma: idioma, zona: zona });
+    var ev = cal_().createEvent('🔒 Sin confirmar · ' + nombre + ' (' + TIPOS[tipo].es + ')', inicio, fin, { description: desc });
+    ev.setColor(CalendarApp.EventColor.GRAY);
+    guardarDatos_(ev, { estado: 'sinconfirmar', email: email, objetivo: objetivo.slice(0, 500), tipo: tipo, nombre: nombre, discord: discord,
+                        riot: riot, servidor: servidor, opgg: opgg, rol: rol, idioma: idioma, zona: zona,
+                        codigo: codigo, clave: clave, ref: ref, caduca: String(caduca), envios: '1' });
   } finally {
     lock.releaseLock();
   }
   CacheService.getScriptCache().remove('huecos');
+  correoCodigo_(email, idioma, { nombre: nombre, inicio: inicio, zona: zona, codigo: codigo, clave: clave, caduca: caduca });
+  return { ok: true, ref: ref, caduca: new Date(caduca).toISOString() };
+}
 
-  var cuando = fechaLarga_(inicio, 'es');
-  avisarme_('Nueva solicitud de coaching: ' + nombre,
-    nombre + ' quiere una sesión el ' + cuando + ' (hora de España).\n\n' + desc + '\n\nAprobar o rechazar: ' + WEB + '/agenda/');
-  correoAlumno_(email, idioma, 'recibida', { nombre: nombre, inicio: inicio, zona: zona });
+/* ------------------------------------------------------------------ confirmación por correo */
+
+function caducada_(e) {
+  return e.tags.grx_estado === 'sinconfirmar' && Number(datosDe_(e).caduca || 0) < Date.now();
+}
+
+/** Cuenta un correo con código. false si ya se han mandado MAX_CODIGOS_DIA hoy o queda poca cuota de Google. */
+function cupoCorreo_() {
+  var props = PropertiesService.getScriptProperties();
+  var hoy = Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd');
+  var c = {};
+  try { c = JSON.parse(props.getProperty('CODIGOS') || '{}') || {}; } catch (x) {}
+  var n = c.f === hoy ? Number(c.n || 0) : 0;
+  if (n >= MAX_CODIGOS_DIA) return false;
+  try { if (MailApp.getRemainingDailyQuota() < 15) return false; } catch (x) {}
+  props.setProperty('CODIGOS', JSON.stringify({ f: hoy, n: n + 1 }));
+  return true;
+}
+
+function enlaceConfirmar_(clave, idioma) {
+  return WEB + '/reservar/?c=' + clave + (idioma === 'en' ? '&lang=en' : '');
+}
+
+function correoCodigo_(email, idioma, o) {
+  correoAlumno_(email, idioma, 'codigo', { nombre: o.nombre, inicio: o.inicio, zona: o.zona, codigo: o.codigo,
+    limite: limite_(new Date(o.caduca), idioma, o.zona), enlace: enlaceConfirmar_(o.clave, idioma) });
+}
+
+/** «18:30», o «11:30 en tu zona» si el alumno no está en hora de España. */
+function limite_(fecha, idioma, zona) {
+  var h = Utilities.formatDate(fecha, ZONA, 'HH:mm');
+  if (!zona || zona === ZONA || Utilities.formatDate(fecha, zona, 'HH:mm') === h) return h;
+  return Utilities.formatDate(fecha, zona, 'HH:mm') + (idioma === 'en' ? ' your time' : ' en tu zona');
+}
+
+/** Busca una reserva hecha desde la web por un dato suyo (ref o clave). */
+function buscarReserva_(campo, valor) {
+  var lista = leer_(calId_(), new Date(Date.now() - 86400 * 1000), new Date(Date.now() + 120 * 86400 * 1000));
+  for (var i = 0; i < lista.length; i++) if (datosDe_(lista[i])[campo] === valor) return lista[i];
+  return null;
+}
+
+function resumenReserva_(e) {
+  var j = datosDe_(e);
+  return { ok: true, estado: e.tags.grx_estado, nombre: j.nombre || '', inicio: new Date(e.ini).toISOString(), tipo: j.tipo || '' };
+}
+
+/** El alumno confirma con el código (ref + codigo, desde la web) o con el enlace del correo (clave). */
+function confirmar_(d) {
+  var porEnlace = /^[a-f0-9]{32}$/.test(String(d.clave || ''));
+  if (!porEnlace && !(/^[a-f0-9]{16}$/.test(String(d.ref || '')) && /^\d{6}$/.test(String(d.codigo || '').trim()))) throw new Error('codigo');
+  var cache = CacheService.getScriptCache();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  var e, j, ev;
+  try {
+    e = porEnlace ? buscarReserva_('clave', String(d.clave)) : buscarReserva_('ref', String(d.ref));
+    if (!e) throw new Error('caducada');
+    if (e.tags.grx_estado !== 'sinconfirmar') return Object.assign(resumenReserva_(e), { ya: true });
+    ev = cal_().getEventById(e.id);
+    if (!ev) throw new Error('caducada');
+    if (caducada_(e)) { ev.deleteEvent(); cache.remove('huecos'); throw new Error('caducada'); }
+    j = datosDe_(e);
+    if (!porEnlace) {
+      var clv = 'int_' + j.ref, n = Number(cache.get(clv) || 0);
+      if (n >= MAX_INTENTOS) throw new Error('intentos');
+      if (String(d.codigo).trim() !== j.codigo) { cache.put(clv, String(n + 1), 3600); throw new Error('codigo'); }
+    }
+    ev.setTitle('⏳ Solicitud · ' + j.nombre + ' (' + (TIPOS[j.tipo] || TIPOS.individual).es + ')');
+    ev.setColor(CalendarApp.EventColor.YELLOW);
+    ev.setTag('grx_estado', 'pendiente');
+    ev.setDescription(e.descripcion.replace(/^[^\n]*/, 'Solicitud desde grx.coach/reservar (pendiente de aprobar). Correo confirmado.'));
+    delete j.codigo; delete j.caduca; delete j.envios;
+    ev.setTag('grx_datos', JSON.stringify(j));
+  } finally {
+    lock.releaseLock();
+  }
+  var desc = ev.getDescription();
+  avisarme_('Nueva solicitud de coaching: ' + j.nombre,
+    j.nombre + ' quiere una sesión el ' + fechaLarga_(new Date(e.ini), 'es') + ' (hora de España).\n\n' + desc + '\n\nAprobar o rechazar: ' + WEB + '/agenda/');
+  return { ok: true, estado: 'pendiente', nombre: j.nombre, inicio: new Date(e.ini).toISOString(), tipo: j.tipo || '' };
+}
+
+function reenviar_(d) {
+  if (!/^[a-f0-9]{16}$/.test(String(d.ref || ''))) throw new Error('caducada');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  var e, j;
+  try {
+    e = buscarReserva_('ref', String(d.ref));
+    if (!e || caducada_(e)) throw new Error('caducada');
+    if (e.tags.grx_estado !== 'sinconfirmar') return Object.assign(resumenReserva_(e), { ya: true });
+    j = datosDe_(e);
+    if (Number(j.envios || 1) > MAX_REENVIOS) throw new Error('reenvios');
+    if (!cupoCorreo_()) throw new Error('saturado');
+    j.envios = String(Number(j.envios || 1) + 1);
+    var ev = cal_().getEventById(e.id);
+    if (!ev) throw new Error('caducada');
+    ev.setTag('grx_datos', JSON.stringify(j));
+  } finally {
+    lock.releaseLock();
+  }
+  CacheService.getScriptCache().remove('int_' + j.ref); // con el correo nuevo vuelve a tener intentos
+  correoCodigo_(e.tags.grx_email, j.idioma, { nombre: j.nombre, inicio: new Date(e.ini), zona: j.zona, codigo: j.codigo, clave: j.clave, caduca: Number(j.caduca) });
   return { ok: true };
+}
+
+/** «Cambiar correo»: borra la reserva sin confirmar para volver a enviarla con otro correo. */
+function anular_(d) {
+  if (!/^[a-f0-9]{16}$/.test(String(d.ref || ''))) return { ok: true };
+  var e = buscarReserva_('ref', String(d.ref));
+  if (e && e.tags.grx_estado === 'sinconfirmar') {
+    var ev = cal_().getEventById(e.id);
+    if (ev) ev.deleteEvent();
+    CacheService.getScriptCache().remove('huecos');
+  }
+  return { ok: true };
+}
+
+/** La web pregunta si ya se confirmó (por si el alumno pulsó el enlace del correo en otra pestaña). */
+function estadoReserva_(d) {
+  if (!/^[a-f0-9]{16}$/.test(String(d.ref || ''))) throw new Error('caducada');
+  var e = buscarReserva_('ref', String(d.ref));
+  if (!e || caducada_(e)) throw new Error('caducada');
+  return resumenReserva_(e);
+}
+
+/** Borra las reservas sin confirmar que ya pasaron su plazo. La llama precalcular cada 5 minutos. */
+function limpiarSinConfirmar_() {
+  var ahora = Date.now(), borradas = 0;
+  leer_(calId_(), new Date(ahora - 86400 * 1000), new Date(ahora + 120 * 86400 * 1000)).forEach(function (e) {
+    if (!caducada_(e)) return;
+    try { var ev = cal_().getEventById(e.id); if (ev) { ev.deleteEvent(); borradas++; } } catch (x) {}
+  });
+  if (borradas) CacheService.getScriptCache().remove('huecos');
+  return borradas;
 }
 
 /* ------------------------------------------------------------------ datos de cada evento */
@@ -360,9 +616,9 @@ var FRANJAS = {
 };
 
 function abiertasDe_(email) {
-  return cal_().getEvents(new Date(Date.now() - 86400 * 1000), new Date(Date.now() + 120 * 86400 * 1000)).filter(function (ev) {
-    var e = ev.getTag('grx_estado');
-    return (e === 'consulta' || e === 'espera') && (ev.getTag('grx_email') || '').toLowerCase() === email.toLowerCase();
+  return leer_(calId_(), new Date(Date.now() - 86400 * 1000), new Date(Date.now() + 120 * 86400 * 1000)).filter(function (o) {
+    var e = o.tags.grx_estado;
+    return (e === 'consulta' || e === 'espera') && (o.tags.grx_email || '').toLowerCase() === email.toLowerCase();
   });
 }
 
@@ -513,9 +769,9 @@ function esperaDelDia_(fecha) {
   var f = Utilities.formatDate(fecha, ZONA, 'yyyy-MM-dd');
   var ini = Utilities.parseDate(f + ' 00:00', ZONA, 'yyyy-MM-dd HH:mm');
   var fin = new Date(ini.getTime() + 86400 * 1000);
-  return cal_().getEvents(ini, fin).filter(function (ev) {
-    return ev.isAllDayEvent() && ev.getTag('grx_estado') === 'espera';
-  }).map(function (ev) { var j = juntos_(ev); return { nombre: dato_(ev, 'nombre', j) || '', discord: dato_(ev, 'discord', j) || '' }; });
+  return leer_(calId_(), ini, fin).filter(function (o) {
+    return o.diaEntero && o.tags.grx_estado === 'espera';
+  }).map(function (o) { var j = datosDe_(o); return { nombre: o.tags.grx_nombre || j.nombre || '', discord: o.tags.grx_discord || j.discord || '' }; });
 }
 
 /** Tras liberar un hueco: si hay lista de espera ese día, te avisa a ti (nunca al alumno). */
@@ -540,25 +796,27 @@ function quitar_(d) {
 
 /* ------------------------------------------------------------------ panel privado */
 
-function datosEvento_(ev, calId, esCoaching) {
-  var estado = esCoaching ? (ev.getTag('grx_estado') || (/^⏳/.test(ev.getTitle()) ? 'pendiente' : 'confirmada')) : 'ocupado';
+/** e: un evento de leer_(). */
+function datosEvento_(e, calId, esCoaching) {
+  var estado = esCoaching ? (e.tags.grx_estado || (/^⏳/.test(e.titulo) ? 'pendiente' : 'confirmada')) : 'ocupado';
   var o = {
-    id: ev.getId(),
+    id: e.id,
     cal: calId,
     coaching: esCoaching,
-    titulo: ev.getTitle(),
-    inicio: ev.getStartTime().toISOString(),
-    fin: ev.getEndTime().toISOString(),
-    diaEntero: ev.isAllDayEvent(),
+    titulo: e.titulo,
+    inicio: new Date(e.ini).toISOString(),
+    fin: new Date(e.fin).toISOString(),
+    diaEntero: e.diaEntero,
     estado: estado,
-    descripcion: esCoaching ? ev.getDescription() : ''
+    descripcion: esCoaching ? e.descripcion : ''
   };
   if (esCoaching) {
-    var j = juntos_(ev);
+    var j = datosDe_(e);
     ['tipo', 'nombre', 'discord', 'email', 'riot', 'servidor', 'opgg', 'rol', 'objetivo', 'idioma', 'zona', 'recordado', 'franja'].forEach(function (k) {
-      var v = dato_(ev, k, j);
+      var v = e.tags['grx_' + k] || j[k];
       if (v) o[k] = v;
     });
+    if (estado === 'sinconfirmar' && j.caduca) o.caduca = new Date(Number(j.caduca)).toISOString();
   }
   return o;
 }
@@ -567,31 +825,32 @@ function semana_(d) {
   var c = config_();
   var desde = new Date(d.desde), hasta = new Date(d.hasta);
   if (isNaN(desde) || isNaN(hasta) || hasta - desde > 45 * 86400 * 1000) throw new Error('rango');
-  var coach = cal_();
+  var coachId = calId_();
+  var ahora = new Date(), lejos = new Date(Date.now() + 120 * 86400 * 1000);
+  var hoy = Utilities.parseDate(Utilities.formatDate(ahora, ZONA, 'yyyy-MM-dd') + ' 00:00', ZONA, 'yyyy-MM-dd HH:mm');
+  // Una sola lectura de COACHING GRX para la semana, las pendientes y las consultas.
+  var todo = leer_(coachId, new Date(Math.min(desde, hoy)), new Date(Math.max(hasta, lejos)));
   var eventos = [];
   var vistos = {};
-  coach.getEvents(desde, hasta).forEach(function (ev) {
-    vistos[ev.getId()] = true;
-    eventos.push(datosEvento_(ev, coach.getId(), true));
+  entre_(todo, desde, hasta).forEach(function (e) {
+    vistos[e.id] = true;
+    eventos.push(datosEvento_(e, coachId, true));
   });
   c.ocupado.forEach(function (id) {
-    if (id === coach.getId()) return;
-    var cal = CalendarApp.getCalendarById(id);
-    if (!cal) return;
-    cal.getEvents(desde, hasta).forEach(function (ev) {
-      if (vistos[ev.getId()]) return;
-      eventos.push(datosEvento_(ev, id, false));
+    if (id === coachId) return;
+    leer_(id, desde, hasta).forEach(function (e) {
+      if (vistos[e.id]) return;
+      eventos.push(datosEvento_(e, id, false));
     });
   });
   // Todas las solicitudes pendientes futuras, aunque no caigan en esta semana.
-  var pendientes = coach.getEvents(new Date(), new Date(Date.now() + 120 * 86400 * 1000))
-    .filter(function (ev) { return ev.getTag('grx_estado') === 'pendiente'; })
-    .map(function (ev) { return datosEvento_(ev, coach.getId(), true); });
-  var hoy = Utilities.parseDate(Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd') + ' 00:00', ZONA, 'yyyy-MM-dd HH:mm');
-  var consultas = coach.getEvents(hoy, new Date(Date.now() + 120 * 86400 * 1000))
-    .filter(function (ev) { var e = ev.getTag('grx_estado'); return e === 'consulta' || e === 'espera'; })
-    .map(function (ev) { return datosEvento_(ev, coach.getId(), true); });
-  return { ok: true, zona: ZONA, config: c, eventos: eventos, pendientes: pendientes, consultas: consultas, equipos: equiposSeguro_(), huecos: calcularHuecos_(c) };
+  var pendientes = entre_(todo, ahora, lejos)
+    .filter(function (e) { return e.tags.grx_estado === 'pendiente'; })
+    .map(function (e) { return datosEvento_(e, coachId, true); });
+  var consultas = entre_(todo, hoy, lejos)
+    .filter(function (e) { var s = e.tags.grx_estado; return s === 'consulta' || s === 'espera'; })
+    .map(function (e) { return datosEvento_(e, coachId, true); });
+  return { ok: true, zona: ZONA, config: c, eventos: eventos, pendientes: pendientes, consultas: consultas, equipos: equiposSeguro_(), huecos: huecosPublicos_().huecos };
 }
 
 function eventoCoaching_(id) {
@@ -724,6 +983,13 @@ function avisarme_(asunto, cuerpo, responderA) {
    {nombre} {cuando} {hora} y {nota} se rellenan solos; cada elemento del array es un párrafo. */
 var CORREOS = {
   es: {
+    codigo: { asunto: 'Confirma tu sesión de coaching · código {codigo}', botones: ['confirmar'], parrafos: [
+      'Hola {nombre}:',
+      'Para reservar tu sesión del <b>{cuando}</b> solo falta un paso: confirmar tu correo.',
+      '{codigo}',
+      'Escribe este código en la web o pulsa el botón de abajo.',
+      'Te guardo el hueco hasta las <b>{limite}</b>. Si no confirmas antes, se libera para otra persona.',
+      'Si no has pedido esta sesión, ignora este correo.'] },
     recibida: { asunto: 'Hemos recibido tu solicitud de coaching', botones: ['discord'], parrafos: [
       'Hola {nombre}:',
       'He recibido tu solicitud para el <b>{cuando}</b>.',
@@ -755,6 +1021,13 @@ var CORREOS = {
       'Puedes elegir otra hora en la web.'] }
   },
   en: {
+    codigo: { asunto: 'Confirm your coaching session · code {codigo}', botones: ['confirmar'], parrafos: [
+      'Hi {nombre},',
+      'To book your session on <b>{cuando}</b> there is one step left: confirm your email.',
+      '{codigo}',
+      'Type this code on the website or press the button below.',
+      'I am holding the slot until <b>{limite}</b>. If you do not confirm by then, it is released for someone else.',
+      'If you did not request this session, ignore this email.'] },
     recibida: { asunto: 'We got your coaching request', botones: ['discord'], parrafos: [
       'Hi {nombre},',
       'I got your request for <b>{cuando}</b>.',
@@ -788,6 +1061,7 @@ var CORREOS = {
 };
 
 var BOTONES = {
+  confirmar:  { es: 'Confirmar mi sesión', en: 'Confirm my session', color: '#A92538', texto: '#FFFFFF' },
   discord:    { es: 'Unirme al Discord', en: 'Join the Discord', color: '#5865F2', texto: '#FFFFFF' },
   calendario: { es: 'Añadir a Google Calendar', en: 'Add to Google Calendar', color: '#DCB46A', texto: '#24080E' },
   reservar:   { es: 'Elegir otra hora', en: 'Pick another time', color: '#DCB46A', texto: '#24080E' }
@@ -828,15 +1102,20 @@ function correoAlumno_(email, idioma, clave, datos) {
   // Los datos del alumno y tu nota se escapan: en el HTML solo cuentan las etiquetas de las plantillas.
   var rellenar = function (t, enHtml) {
     var f = function (v) { return enHtml ? html_(v) : v; };
-    var valores = { nombre: datos.nombre || '', cuando: cuando, hora: hora, nota: datos.nota || '', dia: datos.dia || '', franja: datos.franja || '' };
-    return t.replace(/\{(nombre|cuando|hora|nota|dia|franja)\}/g, function (m, k) { return f(valores[k]); });
+    var valores = { nombre: datos.nombre || '', cuando: cuando, hora: hora, nota: datos.nota || '', dia: datos.dia || '', franja: datos.franja || '',
+                    codigo: datos.codigo || '', limite: datos.limite || '' };
+    return t.replace(/\{(nombre|cuando|hora|nota|dia|franja|codigo|limite)\}/g, function (m, k) { return f(valores[k]); });
   };
   var parrafos = p.parrafos.filter(function (t) { return t !== '{nota}' || datos.nota; });
   var enlaces = { discord: DISCORD, reservar: WEB + '/reservar/' };
+  if (datos.enlace) enlaces.confirmar = datos.enlace;
   if (datos.fin) enlaces.calendario = enlaceCalendario_(datos, idioma);
   var botones = p.botones.filter(function (b) { return enlaces[b]; });
 
-  var texto = parrafos.map(function (t) { return rellenar(t.replace(/<\/?b>/g, ''), false); }).join('\n\n') + '\n\n' +
+  var texto = parrafos.map(function (t) {
+    if (t === '{codigo}') return (idioma === 'en' ? 'Your code: ' : 'Tu código: ') + datos.codigo;
+    return rellenar(t.replace(/<\/?b>/g, ''), false);
+  }).join('\n\n') + '\n\n' +
     botones.map(function (b) { return BOTONES[b][idioma] + ': ' + enlaces[b]; }).join('\n') + '\n\nGRX · grx.coach';
 
   var html =
@@ -845,7 +1124,10 @@ function correoAlumno_(email, idioma, clave, datos) {
     '<div style="background:#0B0708;padding:18px 24px;border-bottom:3px solid #A92538">' +
     '<span style="color:#DCB46A;font-weight:800;font-size:16px;letter-spacing:2px">GRX COACHING</span></div>' +
     '<div style="padding:24px;color:#2a1a1d;font-size:15px;line-height:1.55">' +
-    parrafos.map(function (t) { return '<p style="margin:0 0 14px">' + rellenar(t, true) + '</p>'; }).join('') +
+    parrafos.map(function (t) {
+      if (t === '{codigo}') return '<p style="margin:4px 0 18px;text-align:center"><span style="display:inline-block;padding:12px 22px;border-radius:12px;background:#0B0708;color:#DCB46A;font-size:32px;font-weight:800;letter-spacing:8px;font-family:Consolas,Menlo,monospace">' + html_(datos.codigo) + '</span></p>';
+      return '<p style="margin:0 0 14px">' + rellenar(t, true) + '</p>';
+    }).join('') +
     '<div style="padding-top:6px">' +
     botones.map(function (b) {
       return '<a href="' + html_(enlaces[b]) + '" style="display:inline-block;margin:0 8px 10px 0;padding:12px 20px;border-radius:999px;background:' +
@@ -895,19 +1177,55 @@ function instalarRecordatorios_() {
   return ya ? 'ya estaban activos' : 'activados ahora';
 }
 
+function instalarPrecalculo_() {
+  var ya = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'precalcular'; });
+  if (!ya) ScriptApp.newTrigger('precalcular').timeBased().everyMinutes(5).create();
+  return ya ? 'ya estaba activo' : 'activado ahora';
+}
+
 /* Ejecútala a mano desde el editor: concede permisos, activa los recordatorios y comprueba que todo va. */
 function probar() {
   Logger.log('Calendario: ' + cal_().getName());
   Logger.log('Token configurado: ' + !!PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN'));
   Logger.log('Huecos: ' + calcularHuecos_(config_()).length);
   Logger.log('Recordatorios: ' + instalarRecordatorios_());
+  Logger.log('Huecos precalculados cada 5 min: ' + instalarPrecalculo_());
+  Logger.log('Calendar API: ' + (apiCalendario_() ? 'activada (lectura rápida)' : 'NO activada: añádela en Servicios (ver LEEME.md)'));
+}
+
+/**
+ * Ejecútala a mano tras activar la Calendar API: lee los próximos 30 días de cada calendario
+ * de las dos formas (rápida y antigua) y dice si salen iguales y cuánto tarda cada una.
+ */
+function probarRapido() {
+  if (!apiCalendario_()) { Logger.log('La Calendar API no está activada: Servicios → + → Google Calendar API → Añadir.'); return; }
+  var c = config_(), desde = new Date(), hasta = new Date(Date.now() + 30 * 86400 * 1000), todoBien = true;
+  var clave = function (e) {
+    var t = {}; Object.keys(e.tags).sort().forEach(function (k) { if (/^grx_/.test(k)) t[k] = e.tags[k]; });
+    return [e.id, e.titulo, e.ini, e.fin, e.diaEntero, e.rechazado, JSON.stringify(t)].join(' | ');
+  };
+  c.ocupado.forEach(function (id) {
+    var t0 = Date.now(), a = leerApi_(id, desde, hasta), t1 = Date.now(), b = leerApp_(id, desde, hasta), t2 = Date.now();
+    var ka = a.map(clave).sort(), kb = b.map(clave).sort();
+    var soloApi = ka.filter(function (x) { return kb.indexOf(x) < 0; }), soloApp = kb.filter(function (x) { return ka.indexOf(x) < 0; });
+    Logger.log(id + ': ' + a.length + ' eventos. Rápida ' + (t1 - t0) + ' ms · antigua ' + (t2 - t1) + ' ms');
+    if (soloApi.length || soloApp.length) {
+      todoBien = false;
+      soloApi.slice(0, 5).forEach(function (x) { Logger.log('  solo en la rápida: ' + x); });
+      soloApp.slice(0, 5).forEach(function (x) { Logger.log('  solo en la antigua: ' + x); });
+    }
+  });
+  var t3 = Date.now(); precalcular();
+  Logger.log('Cálculo de huecos completo: ' + (Date.now() - t3) + ' ms');
+  Logger.log(todoBien ? 'TODO IGUAL: puedes crear la nueva versión.' : 'HAY DIFERENCIAS: pásale este registro a Claude antes de crear la versión.');
 }
 
 /* Opcional: mándate a ti los correos de ejemplo para ver cómo quedan (no toca el calendario). */
 function probarCorreos() {
   var yo = Session.getEffectiveUser().getEmail();
   var ini = new Date(Date.now() + 2 * 86400 * 1000);
-  var datos = { nombre: 'Alumno de prueba', inicio: ini, fin: new Date(ini.getTime() + 60 * 60000), zona: 'America/Mexico_City', nota: 'Esto es un mensaje tuyo de ejemplo.', id: 'prueba' };
-  ['recibida', 'confirmada', 'recordatorio', 'rechazada'].forEach(function (k) { correoAlumno_(yo, 'es', k, datos); });
+  var datos = { nombre: 'Alumno de prueba', inicio: ini, fin: new Date(ini.getTime() + 60 * 60000), zona: 'America/Mexico_City', nota: 'Esto es un mensaje tuyo de ejemplo.', id: 'prueba',
+                codigo: '482913', limite: '18:30', enlace: WEB + '/reservar/?demo' };
+  ['codigo', 'confirmada', 'recordatorio', 'rechazada'].forEach(function (k) { correoAlumno_(yo, 'es', k, datos); });
   Logger.log('Enviados 4 correos de ejemplo a ' + yo);
 }

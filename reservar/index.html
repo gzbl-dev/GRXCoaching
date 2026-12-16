@@ -134,9 +134,26 @@
         </div>
       </form>
 
+      <!-- CONFIRMA TU CORREO -->
+      <div class="rs-pane rs-verify" id="pane5" hidden>
+        <div class="rs-verify-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg></div>
+        <p class="rs-verify-k" data-t="vKicker">Último paso</p>
+        <h2 class="rs-h" data-t="vTitle">Confirma tu correo</h2>
+        <p class="rs-verify-b" id="vBody"></p>
+        <form class="rs-code" id="codeForm" novalidate>
+          <input id="code" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-describedby="vBody">
+          <button type="submit" class="btn btn-primary" id="codeBtn" data-t="vBtn">Confirmar</button>
+        </form>
+        <p class="rs-error" id="codeError" role="alert" hidden></p>
+        <p class="rs-hold" id="vHoldBox"><span id="vHold"></span> <b id="vTimer"></b></p>
+        <p class="rs-verify-help"><span data-t="vSpam">¿No te llega? Mira en Spam o Promociones.</span><br>
+          <button type="button" class="rs-link" id="vResend" data-t="vResend">Reenviar correo</button> · <button type="button" class="rs-link" id="vChange" data-t="vChange">Cambiar correo</button></p>
+        <p class="rs-verify-demo" id="vDemo" hidden></p>
+      </div>
+
       <!-- HECHO -->
       <div class="rs-pane rs-done" id="pane4" hidden>
-        <div class="rs-done-mark"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="rs-done-mark"><svg class="rs-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="rs-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></div>
         <h2 class="rs-h" id="doneTitle" data-t="doneTitle">¡Solicitud enviada!</h2>
         <p class="rs-done-when" id="doneWhen"></p>
         <p id="doneBody" data-t="doneBody">Te he guardado el hueco. Lo reviso y te confirmo por correo o por Discord. Mientras tanto, ten a mano una partida reciente o tu OP.GG.</p>
@@ -147,6 +164,7 @@
           <p class="rs-discord-b" data-t="dcBody">Ahí te escribo para confirmar y es donde hacemos la sesión. Si tienes dudas, escríbeme a gromixlol.</p>
           <a class="btn btn-primary" href="https://discord.gg/baMFcSazEA" target="_blank" rel="noopener" data-t="dcBtn">Unirme al Discord</a>
         </div>
+        <a class="btn btn-primary rs-done-retry" href="./" data-t="retryBtn" hidden>Elegir otra hora</a>
         <a class="rs-done-back" href="../" data-t="doneBack">Volver a grx.coach</a>
       </div>
     </div>

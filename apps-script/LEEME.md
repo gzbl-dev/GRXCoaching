@@ -23,6 +23,19 @@
 7. Pega esa URL en `reservar/config.js` (`api: "https://script.google.com/macros/s/…/exec"`).
 8. Abre `/agenda/`, entra con tu `ADMIN_TOKEN` y pulsa **Horario** para poner tus horas.
 
+## Lectura rápida (Calendar API) y huecos precalculados
+
+Para que la agenda y el calendario de reservas carguen rápido:
+
+1. En el editor, a la izquierda, **Servicios → +** → **Google Calendar API** → **Añadir**
+   (deja el nombre `Calendar`). Si pegas el `appsscript.json` de esta carpeta ya va incluido.
+2. Ejecuta `probar`: instala el activador `precalcular` (cada 5 min deja los huecos calculados)
+   y dice si la Calendar API está activada.
+3. Ejecuta `probarRapido`: lee 30 días de cada calendario de las dos formas y compara.
+   Tiene que acabar en «TODO IGUAL». Si sale «HAY DIFERENCIAS», no crees la versión.
+
+Sin la Calendar API todo sigue funcionando, solo que más lento.
+
 ## Si cambias el código
 
 1. Pega el código nuevo (y `appsscript.json` si ha cambiado) y guarda.
@@ -34,9 +47,14 @@
 
 - Huecos libres = tu horario semanal − lo que haya en los calendarios marcados como
   «ocupado» (por defecto COACHING GRX y el principal). Los eventos de día entero no bloquean.
-- Una solicitud crea «⏳ Solicitud · Nombre (tipo)» en amarillo en COACHING GRX, que bloquea el hueco.
-  Te llega un correo (y un mensaje de Discord, si pusiste el webhook) y al alumno un correo
-  de «solicitud recibida».
+- Al reservar se crea «🔒 Sin confirmar · Nombre (tipo)» en gris en COACHING GRX, que bloquea el
+  hueco 30 minutos, y al alumno le llega un correo con un código de 6 cifras y un botón.
+  Si lo confirma (código en la web o botón del correo) pasa a «⏳ Solicitud · Nombre (tipo)» en
+  amarillo y te llega el aviso por correo (y Discord, si pusiste el webhook). Si no confirma,
+  `precalcular` la borra sola y a ti no te llega nada.
+- Contra reservas falsas: como mucho 5 reservas sin confirmar a la vez entre todos, 40 correos
+  con código al día, 3 reenvíos por reserva, 5 intentos de código y 2 solicitudes abiertas por
+  correo. Se cambian arriba en `Codigo.gs` (CONFIRMAR_MIN, MAX_SIN_CONFIRMAR…).
 - Al aprobarla pasa a «Coaching · Nombre (sesión 1/3)» y el alumno recibe la confirmación.
   Si la rechazas, se borra y le llega un aviso.
 - Recordatorio al alumno el mismo día, 5 h antes (`RECORDATORIO_HORAS`). Nunca antes de las 9:00;

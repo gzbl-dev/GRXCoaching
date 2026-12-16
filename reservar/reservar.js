@@ -10,15 +10,28 @@
       back: "← Volver a grx.coach", demo: "Modo demo: los huecos y las reservas son de ejemplo y no se envían a nadie.",
       role: "Jungla Grandmaster · Head coach de Oxygen Gaming", title: "Reserva tu coaching",
       metaTime: "60–90 minutos", metaWhere: "Por Discord, compartiendo pantalla", tz: "Horas en tu zona: {z}",
-      yourChoice: "Tu reserva", note: "Es una solicitud: el hueco queda reservado para ti y te confirmo por correo o Discord.",
+      yourChoice: "Tu reserva", note: "Al enviarla te llega un código por correo para confirmarla. Después la reviso y te confirmo la sesión por correo o Discord.",
+      noteAsk: "Es una consulta: si tengo hueco, te escribo por Discord.",
       s1: "Sesión", s2: "Día y hora", s3: "Tus datos",
       q1: "¿Qué quieres reservar?", q2: "Elige día y hora", q3: "Tus datos",
       noSlots: "Ahora mismo no hay huecos libres. Escríbeme por Discord y lo cuadramos.",
       backBtn: "Atrás", next: "Continuar", send: "Enviar solicitud", sending: "Enviando…",
-      fName: "Nombre o nick", fDiscord: "Usuario de Discord", fEmail: "Correo", fEmailHint: "Para mandarte la confirmación.",
+      fName: "Nombre o nick", fDiscord: "Usuario de Discord", fEmail: "Correo", fEmailHint: "Para mandarte la confirmación.", fEmailHintCode: "Te llegará un código para confirmar la reserva.",
       fRiot: "Riot ID u OP.GG", fServer: "Servidor", fRole: "Tu rol", fGoal: "¿Qué quieres mejorar?",
       fGoalPh: "Tu elo, qué te frena, qué campeones juegas…",
-      doneTitle: "¡Solicitud enviada!", doneBody: "Te he guardado el hueco. Lo reviso y te confirmo por correo o por Discord. Mientras tanto, ten a mano una partida reciente o tu OP.GG.",
+      doneTitle: "¡Solicitud confirmada!", doneBody: "Ya está: el hueco es tuyo mientras la reviso. Te confirmo la sesión por correo y por Discord; no tienes que hacer nada más.",
+      vKicker: "Último paso", vTitle: "Confirma tu correo", vBtn: "Confirmar", vChecking: "Confirmando…",
+      vBody: "Te he enviado un correo a {email} con un código de 6 cifras. Escríbelo aquí o pulsa «Confirmar mi sesión» en el correo.",
+      vHold: "Tu hueco del {when} está guardado", vHoldEnd: "Se ha pasado el tiempo y el hueco se ha liberado.",
+      vSpam: "¿No te llega? Mira en Spam o Promociones.", vResend: "Reenviar correo", vChange: "Cambiar correo", vResent: "Te lo he vuelto a enviar.",
+      vDemo: "Modo demo: el código es {c}.",
+      errCodigo: "Ese código no es correcto. Revísalo en el correo.", errIntentos: "Demasiados intentos. Pulsa «Reenviar correo» y prueba otra vez.",
+      errReenvios: "Ya te lo he enviado varias veces. Si no te llega, escríbeme por Discord.",
+      errCaducada: "Se ha pasado el tiempo y el hueco se ha liberado. Vuelve a elegir hora.",
+      errSaturado: "Ahora mismo hay muchas reservas a medio hacer. Prueba en unos minutos o escríbeme por Discord.",
+      linkTitle: "Confirmando tu reserva…", linkBody: "Un momento.",
+      linkExpTitle: "Este enlace ha caducado", linkExpBody: "Pasaron más de 30 minutos y el hueco se liberó. Vuelve a elegir hora: es un momento.",
+      linkErrBody: "No he podido confirmarla. Recarga la página o escríbeme por Discord.", retryBtn: "Elegir otra hora",
       dayAsk: "Bajo petición", dayAskBody: "Este día hago coaching solo bajo petición. Dime qué franja te viene bien y te confirmo por Discord si tengo hueco.",
       franjaQ: "¿Qué franja te viene mejor?", franjas: { manana: "Mañana", tarde: "Tarde", igual: "Me da igual" },
       dayFull: "Día completo", dayFullBody: "Ya no quedan horas este día. Apúntate a la lista de espera y, si se libera un hueco, te escribo por Discord.",
@@ -56,15 +69,28 @@
       back: "← Back to grx.coach", demo: "Demo mode: times and bookings are examples and are not sent to anyone.",
       role: "Grandmaster jungler · Head coach at Oxygen Gaming", title: "Book your coaching",
       metaTime: "60–90 minutes", metaWhere: "On Discord, sharing your screen", tz: "Times in your zone: {z}",
-      yourChoice: "Your booking", note: "This is a request: the slot is held for you and I will confirm by email or Discord.",
+      yourChoice: "Your booking", note: "When you send it you get a code by email to confirm it. Then I check it and confirm the session by email or Discord.",
+      noteAsk: "This is an enquiry: if I have a slot, I will message you on Discord.",
       s1: "Session", s2: "Date & time", s3: "Your details",
       q1: "What would you like to book?", q2: "Pick a date and time", q3: "Your details",
       noSlots: "There are no free slots right now. Message me on Discord and we will sort it out.",
       backBtn: "Back", next: "Continue", send: "Send request", sending: "Sending…",
-      fName: "Name or nickname", fDiscord: "Discord username", fEmail: "Email", fEmailHint: "To send you the confirmation.",
+      fName: "Name or nickname", fDiscord: "Discord username", fEmail: "Email", fEmailHint: "To send you the confirmation.", fEmailHintCode: "You will get a code to confirm the booking.",
       fRiot: "Riot ID or OP.GG", fServer: "Server", fRole: "Your role", fGoal: "What do you want to improve?",
       fGoalPh: "Your rank, what is holding you back, your champions…",
-      doneTitle: "Request sent!", doneBody: "Your slot is held. I will check it and confirm by email or Discord. Meanwhile, have a recent game or your OP.GG ready.",
+      doneTitle: "Request confirmed!", doneBody: "Done: the slot is yours while I check it. I will confirm the session by email and on Discord; you do not need to do anything else.",
+      vKicker: "Last step", vTitle: "Confirm your email", vBtn: "Confirm", vChecking: "Confirming…",
+      vBody: "I have sent an email to {email} with a 6-digit code. Type it here or press «Confirm my session» in the email.",
+      vHold: "Your slot on {when} is held for", vHoldEnd: "Time is up and the slot has been released.",
+      vSpam: "Not there? Check Spam or Promotions.", vResend: "Resend email", vChange: "Change email", vResent: "I have sent it again.",
+      vDemo: "Demo mode: the code is {c}.",
+      errCodigo: "That code is not right. Check it in the email.", errIntentos: "Too many attempts. Press «Resend email» and try again.",
+      errReenvios: "I have already sent it several times. If it does not arrive, message me on Discord.",
+      errCaducada: "Time is up and the slot has been released. Pick a time again.",
+      errSaturado: "There are a lot of unfinished bookings right now. Try again in a few minutes or message me on Discord.",
+      linkTitle: "Confirming your booking…", linkBody: "One moment.",
+      linkExpTitle: "This link has expired", linkExpBody: "More than 30 minutes went by and the slot was released. Pick a time again: it only takes a moment.",
+      linkErrBody: "I could not confirm it. Reload the page or message me on Discord.", retryBtn: "Pick another time",
       dayAsk: "On request", dayAskBody: "On this day I only coach on request. Tell me what time of day suits you and I will confirm on Discord if I have a slot.",
       franjaQ: "What time of day suits you best?", franjas: { manana: "Morning", tarde: "Afternoon", igual: "Any time" },
       dayFull: "Fully booked", dayFullBody: "No times left on this day. Join the waiting list and, if a slot frees up, I will message you on Discord.",
@@ -139,6 +165,7 @@
     pintarCalendario();
     modoEquipo();
     pintarResumen();
+    textosCodigo();
   }
 
   $$("[data-lang]").forEach((b) => b.addEventListener("click", () => {
@@ -163,13 +190,13 @@
     st.paso = n;
     if (n === 3) despertar();
     modoEquipo();
-    [1, 2, 3, 4].forEach((i) => { $("#pane" + i).hidden = i !== n; });
+    [1, 2, 3, 4, 5].forEach((i) => { $("#pane" + i).hidden = i !== n; });
     $$("#steps li").forEach((li) => {
       const s = Number(li.dataset.step);
       li.classList.toggle("is-on", s === n);
-      li.classList.toggle("is-done", s < n || n === 4);
+      li.classList.toggle("is-done", s < n || n >= 4);
     });
-    $("#steps").hidden = n === 4;
+    $("#steps").hidden = n >= 4;
     $(".rs-card").classList.toggle("is-compact", n > 1);
     pintarResumen();
     if (!quieto && window.innerWidth < 860) $(".rs-main").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -177,7 +204,7 @@
   $$("[data-go]").forEach((b) => b.addEventListener("click", () => irA(Number(b.dataset.go))));
   $$("#steps li").forEach((li) => li.addEventListener("click", () => {
     const s = Number(li.dataset.step);
-    if (s < st.paso && st.paso !== 4) irA(s);
+    if (s < st.paso && st.paso < 4) irA(s);
   }));
 
   function modoEquipo() {
@@ -188,9 +215,9 @@
     const pon = (sel, k) => { const el = $(sel); el.dataset.t = k; el.textContent = t(k); };
     pon("#q3", eq ? "q3Team" : "q3");
     pon("#lName", eq ? "fNameTeam" : "fName");
-    pon("#lEmailHint", eq ? "fEmailHintTeam" : "fEmailHint");
+    pon("#lEmailHint", eq ? "fEmailHintTeam" : modo() === "hora" || !st.dia ? "fEmailHintCode" : "fEmailHint");
     pon("#lGoal", eq ? "fGoalTeam" : "fGoal");
-    pon("#note", eq ? "noteTeam" : "note");
+    pon("#note", eq ? "noteTeam" : modo() === "consulta" || modo() === "espera" ? "noteAsk" : "note");
     $("#tGoal").dataset.tp = eq ? "fGoalPhTeam" : "fGoalPh";
     $("#tGoal").placeholder = t($("#tGoal").dataset.tp);
     if (eq) pon("#send", "sendTeam");
@@ -346,6 +373,7 @@
     $("#send").dataset.t = m === "consulta" ? "sendAsk" : m === "espera" ? "sendWait" : "send";
     $("#send").textContent = t($("#send").dataset.t);
     irA(3);
+    if (window.innerWidth >= 860) setTimeout(() => { const n = $("#pane3 [name=nombre]"); if (n && !n.value) n.focus(); }, 50);
   });
 
   /* ---------- resumen lateral ---------- */
@@ -406,7 +434,10 @@
     irA(4);
     try {
       if (m === "equipo") await R.post(Object.assign(datos, comun, { a: "equipo" }));
-      else if (m === "hora") await R.post(Object.assign(datos, comun, { a: "solicitar", inicio: st.hora.toISOString() }));
+      else if (m === "hora") {
+        const r = await R.post(Object.assign(datos, comun, { a: "solicitar", inicio: st.hora.toISOString() }));
+        return pedirCodigo(r, datos.email.trim(), $("#doneWhen").textContent);
+      }
       else await R.post(Object.assign(datos, comun, { a: m, fecha: st.dia, franja: st.franja }));
       pantallaFinal(m === "equipo" ? "doneTitleTeam" : m === "consulta" ? "doneTitleAsk" : m === "espera" ? "doneTitleWait" : "doneTitle",
         m === "equipo" ? "doneBodyTeam" : m === "consulta" ? "doneBodyAsk" : m === "espera" ? "doneBodyWait" : "doneBody", false);
@@ -419,15 +450,167 @@
         await cargar();
         setTimeout(() => irA(2), 1400);
       } else {
-        error(m === "faltan" ? t("errFaltan") : m === "email" ? t("errEmail") : m === "limite" ? t("errLimite") : t("errGen"));
+        error(m === "faltan" ? t("errFaltan") : m === "email" ? t("errEmail") : m === "limite" ? t("errLimite") : m === "saturado" ? t("errSaturado") : t("errGen"));
       }
     } finally {
       btn.disabled = false;
     }
   });
 
-  function pantallaFinal(titulo, cuerpo, guardando) {
+  /* ---------- confirmar el correo ---------- */
+  const v = { ref: null, caduca: 0, email: "", cuando: "", timer: null, demo: "" };
+
+  function pedirCodigo(r, email, cuando) {
+    Object.assign(v, { ref: r.ref, caduca: Date.parse(r.caduca), email, cuando, demo: r.demoCodigo || "" });
+    $("#code").value = "";
+    codigoMsg("");
+    textosCodigo();
+    irA(5, true);
+    clearInterval(v.timer);
+    v.timer = setInterval(reloj, 1000);
+    reloj();
+    if (window.innerWidth >= 860) $("#code").focus();
+  }
+
+  function textosCodigo() {
+    if (!v.ref) return;
+    const b = $("#vBody");
+    const [antes, despues] = t("vBody").split("{email}");
+    b.textContent = antes;
+    const e = document.createElement("b");
+    e.textContent = v.email;
+    b.append(e, despues);
+    $("#vHold").textContent = t("vHold").replace("{when}", lang === "es" ? v.cuando.charAt(0).toLowerCase() + v.cuando.slice(1) : v.cuando);
+    $("#vDemo").hidden = !v.demo;
+    $("#vDemo").textContent = t("vDemo").replace("{c}", v.demo);
+    reloj();
+  }
+
+  function reloj() {
+    if (!v.ref) return;
+    const quedan = Math.max(0, v.caduca - Date.now());
+    const mm = Math.floor(quedan / 60000), ss = Math.floor((quedan % 60000) / 1000);
+    $("#vTimer").textContent = `${mm}:${String(ss).padStart(2, "0")}`;
+    $("#vHoldBox").classList.toggle("is-low", quedan < 5 * 60000);
+    if (!quedan) caducada();
+  }
+
+  function codigoMsg(msg, bien) {
+    const e = $("#codeError");
+    e.textContent = msg;
+    e.hidden = !msg;
+    e.classList.toggle("is-ok", !!bien);
+  }
+
+  async function caducada() {
+    clearInterval(v.timer);
+    v.ref = null;
+    $("#vHold").textContent = t("vHoldEnd");
+    $("#vTimer").textContent = "";
+    codigoMsg(t("errCaducada"));
+    st.hora = null;
+    await cargar();
+    setTimeout(() => { if (st.paso === 5) irA(2); }, 2200);
+  }
+
+  function confirmada() {
+    clearInterval(v.timer);
+    v.ref = null;
+    $("#doneWhen").textContent = v.cuando;
+    pantallaFinal("doneTitle", "doneBody", false);
+    irA(4, true);
+  }
+
+  function errorCodigo(e) {
+    const m = String(e.message);
+    if (m === "caducada") return caducada();
+    codigoMsg(m === "codigo" ? t("errCodigo") : m === "intentos" ? t("errIntentos") : m === "reenvios" ? t("errReenvios")
+      : m === "saturado" ? t("errSaturado") : t("errGen"));
+  }
+
+  $("#code").addEventListener("input", () => {
+    const limpio = $("#code").value.replace(/\D/g, "").slice(0, 6);
+    if ($("#code").value !== limpio) $("#code").value = limpio;
+    if (limpio.length === 6) $("#codeForm").requestSubmit();
+  });
+
+  $("#codeForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const codigo = $("#code").value.trim();
+    const btn = $("#codeBtn");
+    if (btn.disabled || !v.ref) return;
+    if (!/^\d{6}$/.test(codigo)) return codigoMsg(t("errCodigo"));
+    btn.disabled = true;
+    btn.textContent = t("vChecking");
+    codigoMsg("");
+    try {
+      await R.post({ a: "confirmar", ref: v.ref, codigo });
+      confirmada();
+    } catch (e) {
+      errorCodigo(e);
+      $("#code").select();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t("vBtn");
+    }
+  });
+
+  $("#vResend").addEventListener("click", async (ev) => {
+    const b = ev.currentTarget;
+    if (!v.ref || b.disabled) return;
+    b.disabled = true;
+    try {
+      const r = await R.post({ a: "reenviar", ref: v.ref });
+      if (r.ya) return confirmada();
+      codigoMsg(t("vResent"), true);
+    } catch (e) {
+      errorCodigo(e);
+    } finally {
+      setTimeout(() => { b.disabled = false; }, 4000);
+    }
+  });
+
+  $("#vChange").addEventListener("click", () => {
+    if (v.ref) R.post({ a: "anular", ref: v.ref }).catch(() => {});
+    clearInterval(v.timer);
+    v.ref = null;
+    irA(3);
+    const c = $("#pane3 [name=email]");
+    c.focus();
+    c.select();
+  });
+
+  // Si confirma con el enlace del correo en otra pestaña, esta se entera al volver.
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden || st.paso !== 5 || !v.ref) return;
+    try {
+      const r = await R.post({ a: "estado", ref: v.ref });
+      if (r.estado === "pendiente" || r.estado === "confirmada") confirmada();
+    } catch (e) {
+      if (String(e.message) === "caducada") caducada();
+    }
+  });
+
+  /** Llega desde el botón del correo: grx.coach/reservar/?c=… */
+  async function confirmarEnlace(clave) {
+    history.replaceState(null, "", location.pathname + (urlLang ? "?lang=" + urlLang : ""));
+    $("#doneWhen").textContent = "";
+    pantallaFinal("linkTitle", "linkBody", true);
+    irA(4, true);
+    try {
+      const r = await R.post({ a: "confirmar", clave });
+      const d = new Date(r.inicio);
+      $("#doneWhen").textContent = `${fDiaLargo(d, zonaLocal)} · ${fHora(d, zonaLocal)}`;
+      pantallaFinal("doneTitle", "doneBody", false);
+    } catch (e) {
+      pantallaFinal("linkExpTitle", String(e.message) === "caducada" ? "linkExpBody" : "linkErrBody", false, true);
+    }
+  }
+
+  function pantallaFinal(titulo, cuerpo, guardando, fallo) {
     $("#pane4").classList.toggle("is-saving", guardando);
+    $("#pane4").classList.toggle("is-error", !!fallo);
+    $(".rs-done-retry").hidden = !fallo;
     $("#doneTitle").dataset.t = titulo;
     $("#doneBody").dataset.t = cuerpo;
     $("#doneTitle").textContent = t(titulo);
@@ -457,6 +640,8 @@
   const pre = new URLSearchParams(location.search).get("tipo");
   if (pre && T.es.types[pre]) st.tipo = pre;
   aplicarIdioma();
-  irA(st.tipo ? 2 : 1, true);
+  const clave = new URLSearchParams(location.search).get("c");
+  if (clave && /^[a-f0-9]{32}$/.test(clave)) confirmarEnlace(clave);
+  else irA(st.tipo ? 2 : 1, true);
   cargar();
 })();

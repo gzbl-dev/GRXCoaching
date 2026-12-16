@@ -122,7 +122,7 @@
     const ahora = Date.now();
     const minimo = ahora + c.antelacionHoras * 3600e3;
     const dur = c.duracion * 60000, margen = c.margen * 60000, paso = c.paso * 60000;
-    const ocup = s.eventos.filter((e) => !e.diaEntero && (e.coaching || c.ocupado.includes(e.cal)))
+    const ocup = s.eventos.filter((e) => !e.diaEntero && (e.coaching || c.ocupado.includes(e.cal)) && !caducadaDemo(e))
       .map((e) => [Date.parse(e.inicio), Date.parse(e.fin)]);
     const hoy = partes(new Date(ahora), ZONA).fecha;
     const huecos = [], completos = [], peticion = [];
@@ -150,6 +150,8 @@
     return { huecos: [...new Set(huecos)].sort(), completos, peticion };
   }
   const huecosDemo = (s) => diasDemo(s).huecos;
+  const caducadaDemo = (e) => e.estado === "sinconfirmar" && e.caduca && Date.parse(e.caduca) < Date.now();
+  const hex = (n) => Array.from({ length: n }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
 
   const TITULO_TIPO = { individual: "", pack3: " (sesión 1/3)", pack5: " (sesión 1/5)", pack: " (sesión ?/?)", equipo: "" };
   const NOMBRE_TIPO = { individual: "Sesión individual (15 €)", pack3: "Pack 3 sesiones (40 €)", pack5: "Pack 5 sesiones (60 €)", pack: "Siguiente sesión de mi pack", equipo: "Sesión de equipo (desde 25 €)" };
@@ -172,15 +174,35 @@
         return Object.assign({ ok: true, zona: ZONA, duracion: s.config.duracion }, diasDemo(s));
       case "solicitar": {
         if (!huecosDemo(s).includes(new Date(d.inicio).toISOString())) throw new Error("ocupado");
+        if (s.eventos.filter((e) => e.estado === "sinconfirmar" && !caducadaDemo(e)).length >= 5) throw new Error("saturado");
         const ini = new Date(d.inicio);
+        // Como el script: queda «sin confirmar» 30 min y el código va por correo (aquí siempre 123456).
+        const ref = hex(16), caduca = new Date(Date.now() + 30 * 60000).toISOString();
         s.eventos.push({
-          id: uid(), cal: "coaching", coaching: true, estado: "pendiente",
-          titulo: `⏳ Solicitud · ${d.nombre} (${NOMBRE_TIPO[d.tipo] || NOMBRE_TIPO.individual})`,
+          id: uid(), cal: "coaching", coaching: true, estado: "sinconfirmar", ref, clave: hex(32), codigo: "123456", caduca,
+          titulo: `🔒 Sin confirmar · ${d.nombre} (${NOMBRE_TIPO[d.tipo] || NOMBRE_TIPO.individual})`,
           inicio: ini.toISOString(), fin: new Date(ini.getTime() + s.config.duracion * 60000).toISOString(),
           tipo: d.tipo, nombre: d.nombre, discord: d.discord, email: d.email, riot: d.riot, servidor: d.servidor, rol: d.rol, objetivo: d.objetivo, idioma: d.idioma
         });
         guardarDemo(s);
-        return { ok: true };
+        return { ok: true, ref, caduca, demoCodigo: "123456" };
+      }
+      case "confirmar":
+      case "reenviar":
+      case "anular":
+      case "estado": {
+        const e = s.eventos.find((x) => (d.clave ? x.clave === d.clave : x.ref === d.ref));
+        if (d.a === "anular") { if (e && e.estado === "sinconfirmar") { s.eventos = s.eventos.filter((x) => x !== e); guardarDemo(s); } return { ok: true }; }
+        if (!e || caducadaDemo(e)) { if (e) { s.eventos = s.eventos.filter((x) => x !== e); guardarDemo(s); } throw new Error("caducada"); }
+        const res = { ok: true, estado: e.estado, nombre: e.nombre, inicio: e.inicio, tipo: e.tipo };
+        if (d.a === "estado") return res;
+        if (e.estado !== "sinconfirmar") return Object.assign(res, { ya: true });
+        if (d.a === "reenviar") return { ok: true };
+        if (!d.clave && String(d.codigo) !== e.codigo) throw new Error("codigo");
+        Object.assign(e, { estado: "pendiente", titulo: `⏳ Solicitud · ${e.nombre} (${NOMBRE_TIPO[e.tipo] || NOMBRE_TIPO.individual})` });
+        delete e.codigo; delete e.caduca;
+        guardarDemo(s);
+        return Object.assign(res, { estado: "pendiente" });
       }
       case "consulta":
       case "espera": {
@@ -213,7 +235,8 @@
         const hoy0 = enZona(partes(new Date(), ZONA).fecha, "00:00", ZONA).getTime();
         return {
           ok: true, zona: ZONA, config: s.config, huecos: huecosDemo(s),
-          eventos: s.eventos.filter((e) => Date.parse(e.fin) > desde && Date.parse(e.inicio) < hasta),
+          eventos: s.eventos.filter((e) => Date.parse(e.fin) > desde && Date.parse(e.inicio) < hasta && !caducadaDemo(e))
+            .map((e) => { const o = Object.assign({}, e); delete o.codigo; delete o.clave; delete o.ref; return o; }),
           pendientes: s.eventos.filter((e) => e.estado === "pendiente" && Date.parse(e.inicio) > Date.now()),
           consultas: s.eventos.filter((e) => (e.estado === "consulta" || e.estado === "espera") && Date.parse(e.inicio) >= hoy0),
           equipos: s.equipos || []
