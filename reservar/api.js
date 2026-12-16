@@ -195,6 +195,11 @@
         guardarDemo(s);
         return { ok: true };
       }
+      case "ping":
+        return { ok: true };
+      case "equipo":
+        if (!d.nombre || !d.discord) throw new Error("faltan");
+        return { ok: true };
       case "login":
         return { ok: true };
       case "semana": {

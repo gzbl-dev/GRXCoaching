@@ -58,6 +58,7 @@ function doPost(e) {
     if (d.a === 'solicitar') return solicitar_(d);
     if (d.a === 'consulta') return interes_(d, 'consulta');
     if (d.a === 'espera') return interes_(d, 'espera');
+    if (d.a === 'equipo') return equipo_(d);
     comprobarToken_(d.token);
     switch (d.a) {
       case 'semana':      return semana_(d);
@@ -168,44 +169,66 @@ function ocupados_(c, desde, hasta) {
  * Para los próximos días: horas de inicio libres, días completos (tenían horario pero ya no
  * cabe nada) y días «bajo petición» (sin horario, pero el alumno puede consultar).
  */
+/**
+ * Un día concreto: horas de inicio libres, cuántas había posibles y si es «bajo petición».
+ * La usan calcularDias_ (toda la vista) y las comprobaciones al reservar (solo ese día), así la regla es la misma.
+ */
+function dia_(c, fecha, i, ocup, minimo) {
+  var out = { huecos: [], posibles: 0, peticion: false };
+  if (c.bloqueos.indexOf(fecha) >= 0) return out;
+  var dow = Number(Utilities.formatDate(Utilities.parseDate(fecha + ' 12:00', ZONA, 'yyyy-MM-dd HH:mm'), ZONA, 'u')); // 1 = lunes … 7 = domingo
+  var tramos = c.semana[dow] || [];
+  if (!tramos.length) {
+    out.peticion = i > 0 && (c.bajoPeticion || []).indexOf(dow) >= 0;
+    return out;
+  }
+  var dur = c.duracion * 60000, margen = c.margen * 60000, paso = c.paso * 60000;
+  tramos.forEach(function (t) {
+    var ini = Utilities.parseDate(fecha + ' ' + t[0], ZONA, 'yyyy-MM-dd HH:mm').getTime();
+    var fin = Utilities.parseDate(fecha + ' ' + t[1], ZONA, 'yyyy-MM-dd HH:mm').getTime();
+    for (var s = ini; s + dur <= fin; s += paso) {
+      if (s < minimo) continue;
+      out.posibles++;
+      var e = s + dur;
+      var choca = ocup.some(function (o) { return s < o[1] + margen && e + margen > o[0]; });
+      if (!choca) out.huecos.push(new Date(s).toISOString());
+    }
+  });
+  return out;
+}
+
+/**
+ * Para los próximos días: horas de inicio libres, días completos (tenían horario pero ya no
+ * cabe nada) y días «bajo petición» (sin horario, pero el alumno puede consultar).
+ */
 function calcularDias_(c) {
   var ahora = Date.now();
   var minimo = ahora + c.antelacionHoras * 3600 * 1000;
-  var desde = new Date(ahora);
-  var hasta = new Date(ahora + (c.diasVista + 1) * 86400 * 1000);
-  var ocup = ocupados_(c, desde, hasta);
-  var dur = c.duracion * 60000, margen = c.margen * 60000, paso = c.paso * 60000;
+  var ocup = ocupados_(c, new Date(ahora), new Date(ahora + (c.diasVista + 1) * 86400 * 1000));
   var huecos = [], completos = [], peticion = [], vistos = {};
-  var bajoPeticion = c.bajoPeticion || [];
-
   for (var i = 0; i <= c.diasVista; i++) {
-    var dia = new Date(ahora + i * 86400 * 1000);
-    var fecha = Utilities.formatDate(dia, ZONA, 'yyyy-MM-dd');
-    if (vistos[fecha] || c.bloqueos.indexOf(fecha) >= 0) continue;
+    var fecha = Utilities.formatDate(new Date(ahora + i * 86400 * 1000), ZONA, 'yyyy-MM-dd');
+    if (vistos[fecha]) continue;
     vistos[fecha] = true;
-    var dow = Number(Utilities.formatDate(dia, ZONA, 'u')); // 1 = lunes … 7 = domingo
-    var tramos = c.semana[dow] || [];
-    if (!tramos.length) {
-      if (i > 0 && bajoPeticion.indexOf(dow) >= 0) peticion.push(fecha);
-      continue;
-    }
-    var posibles = 0, libres = 0;
-    tramos.forEach(function (t) {
-      var ini = Utilities.parseDate(fecha + ' ' + t[0], ZONA, 'yyyy-MM-dd HH:mm').getTime();
-      var fin = Utilities.parseDate(fecha + ' ' + t[1], ZONA, 'yyyy-MM-dd HH:mm').getTime();
-      for (var s = ini; s + dur <= fin; s += paso) {
-        if (s < minimo) continue;
-        posibles++;
-        var e = s + dur;
-        var choca = ocup.some(function (o) { return s < o[1] + margen && e + margen > o[0]; });
-        if (!choca) { huecos.push(new Date(s).toISOString()); libres++; }
-      }
-    });
-    if (posibles && !libres) completos.push(fecha);
+    var d = dia_(c, fecha, i, ocup, minimo);
+    huecos = huecos.concat(d.huecos);
+    if (d.peticion) peticion.push(fecha);
+    if (d.posibles && !d.huecos.length) completos.push(fecha);
   }
   // Un mismo inicio puede salir dos veces si dos tramos se solapan.
   huecos = huecos.filter(function (h, k) { return huecos.indexOf(h) === k; }).sort();
   return { huecos: huecos, completos: completos, peticion: peticion };
+}
+
+/** Lo mismo que calcularDias_ pero solo para una fecha: lee los calendarios de ese día y no de toda la vista. */
+function diaUnico_(c, fecha) {
+  var ahora = Date.now();
+  var hoy = Utilities.formatDate(new Date(ahora), ZONA, 'yyyy-MM-dd');
+  var ultimo = Utilities.formatDate(new Date(ahora + c.diasVista * 86400 * 1000), ZONA, 'yyyy-MM-dd');
+  if (!/^\d{4}-\d\d-\d\d$/.test(fecha) || fecha < hoy || fecha > ultimo) return { huecos: [], posibles: 0, peticion: false };
+  var ini = Utilities.parseDate(fecha + ' 00:00', ZONA, 'yyyy-MM-dd HH:mm').getTime();
+  var ocup = ocupados_(c, new Date(Math.max(ahora, ini - 3 * 3600 * 1000)), new Date(ini + 27 * 3600 * 1000));
+  return dia_(c, fecha, fecha === hoy ? 0 : 1, ocup, ahora + c.antelacionHoras * 3600 * 1000);
 }
 
 function calcularHuecos_(c) { return calcularDias_(c).huecos; }
@@ -263,7 +286,7 @@ function solicitar_(d) {
   lock.waitLock(15000);
   try {
     var c = config_();
-    var libres = calcularHuecos_(c);
+    var libres = diaUnico_(c, Utilities.formatDate(inicio, ZONA, 'yyyy-MM-dd')).huecos;
     if (libres.indexOf(inicio.toISOString()) < 0) throw new Error('ocupado');
 
     // Como mucho 2 solicitudes pendientes por correo, para que nadie llene la agenda.
@@ -289,9 +312,8 @@ function solicitar_(d) {
 
     var ev = cal_().createEvent('⏳ Solicitud · ' + nombre + ' (' + TIPOS[tipo].es + ')', inicio, fin, { description: desc });
     ev.setColor(CalendarApp.EventColor.YELLOW);
-    var tags = { grx_estado: 'pendiente', grx_tipo: tipo, grx_nombre: nombre, grx_discord: discord, grx_email: email,
-                 grx_riot: riot, grx_servidor: servidor, grx_opgg: opgg, grx_rol: rol, grx_objetivo: objetivo.slice(0, 500), grx_idioma: idioma, grx_zona: zona };
-    for (var k in tags) ev.setTag(k, tags[k]);
+    guardarDatos_(ev, { estado: 'pendiente', email: email, objetivo: objetivo.slice(0, 500), tipo: tipo, nombre: nombre, discord: discord,
+                        riot: riot, servidor: servidor, opgg: opgg, rol: rol, idioma: idioma, zona: zona });
   } finally {
     lock.releaseLock();
   }
@@ -302,6 +324,31 @@ function solicitar_(d) {
     nombre + ' quiere una sesión el ' + cuando + ' (hora de España).\n\n' + desc + '\n\nAprobar o rechazar: ' + WEB + '/agenda/');
   correoAlumno_(email, idioma, 'recibida', { nombre: nombre, inicio: inicio, zona: zona });
   return { ok: true };
+}
+
+/* ------------------------------------------------------------------ datos de cada evento */
+
+// Cada setTag es una llamada a Google Calendar, así que los datos van juntos en grx_datos.
+// grx_estado, grx_email, grx_objetivo y grx_recordado siguen sueltos. Los eventos antiguos
+// (una etiqueta por dato) se siguen leyendo igual.
+var SUELTAS = ['estado', 'email', 'objetivo', 'recordado'];
+
+function guardarDatos_(ev, o) {
+  var juntos = {}, hay = false;
+  for (var k in o) {
+    if (!o[k]) continue;
+    if (SUELTAS.indexOf(k) >= 0) ev.setTag('grx_' + k, String(o[k]));
+    else { juntos[k] = String(o[k]); hay = true; }
+  }
+  if (hay) ev.setTag('grx_datos', JSON.stringify(juntos));
+}
+
+function juntos_(ev) {
+  try { return JSON.parse(ev.getTag('grx_datos') || '{}') || {}; } catch (x) { return {}; }
+}
+
+function dato_(ev, k, juntos) {
+  return ev.getTag('grx_' + k) || (juntos || juntos_(ev))[k] || null;
 }
 
 /* ------------------------------------------------------------------ consultas y lista de espera */
@@ -349,8 +396,8 @@ function interes_(d, clase) {
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    var dias = calcularDias_(config_());
-    if ((clase === 'consulta' ? dias.peticion : dias.completos).indexOf(fecha) < 0) throw new Error('fecha');
+    var dia = diaUnico_(config_(), fecha);
+    if (!(clase === 'consulta' ? dia.peticion : dia.posibles && !dia.huecos.length)) throw new Error('fecha');
     var abiertas = abiertasDe_(email);
     if (abiertas.length >= 2) throw new Error('limite');
     var opgg = enlaceOpgg_(riot, servidor);
@@ -368,10 +415,8 @@ function interes_(d, clase) {
     var dia = Utilities.parseDate(fecha + ' 12:00', ZONA, 'yyyy-MM-dd HH:mm');
     var titulo = (clase === 'consulta' ? '❔ Consulta · ' + nombre + ' (' + FRANJAS[franja].corto + ')' : '⌛ Lista de espera · ' + nombre);
     var ev = cal_().createAllDayEvent(titulo, dia, { description: desc });
-    var tags = { grx_estado: clase, grx_tipo: tipo, grx_nombre: nombre, grx_discord: discord, grx_email: email, grx_riot: riot,
-                 grx_servidor: servidor, grx_opgg: opgg, grx_rol: rol, grx_objetivo: objetivo.slice(0, 500), grx_idioma: idioma,
-                 grx_zona: zonaValida_(d.zona), grx_franja: franja };
-    for (var k in tags) if (tags[k]) ev.setTag(k, tags[k]);
+    guardarDatos_(ev, { estado: clase, email: email, objetivo: objetivo.slice(0, 500), tipo: tipo, nombre: nombre, discord: discord, riot: riot,
+                        servidor: servidor, opgg: opgg, rol: rol, idioma: idioma, zona: zonaValida_(d.zona), franja: franja });
   } finally {
     lock.releaseLock();
   }
@@ -388,6 +433,49 @@ function interes_(d, clase) {
   return { ok: true };
 }
 
+/* ------------------------------------------------------------------ sesión de equipo */
+
+var FORMATOS = { flex: 'Flex', clash: 'Clash', torneo: 'Torneo o liga', otro: 'Otro' };
+
+/**
+ * Sesión de equipo: no se reserva hora (son 5 personas). Te llega el mensaje por correo y Discord;
+ * si respondes al correo, le contestas directamente al alumno.
+ */
+function equipo_(d) {
+  if (d.web) return { ok: true }; // campo trampa para bots
+  var nombre = limpio_(d.nombre, 40);
+  var discord = limpio_(d.discord, 40);
+  var email = limpio_(d.email, 120);
+  var equipo = limpio_(d.equipo, 60);
+  var formato = FORMATOS[d.formato] ? d.formato : '';
+  var elo = limpio_(d.elo, 60);
+  var disponibilidad = limpio_(String(d.disponibilidad || '').replace(/\r?\n/g, ' '), 300);
+  var objetivo = limpio_(String(d.objetivo || '').replace(/\r?\n/g, ' '), 800);
+  if (!nombre || !discord) throw new Error('faltan');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('email');
+  // Como mucho 3 mensajes por correo cada 6 horas.
+  var cache = CacheService.getScriptCache(), clave = 'eq_' + email.toLowerCase();
+  var n = Number(cache.get(clave) || 0);
+  if (n >= 3) throw new Error('limite');
+  cache.put(clave, String(n + 1), 6 * 3600);
+
+  var cuerpo = [
+    'Sesión de equipo desde grx.coach/reservar. Responde a este correo para contestarle o escríbele por Discord.',
+    '',
+    'Contacto: ' + nombre,
+    'Discord: ' + discord,
+    'Correo: ' + email,
+    'Equipo: ' + (equipo || '—'),
+    'Para: ' + (FORMATOS[formato] || '—'),
+    'Elo aproximado: ' + (elo || '—'),
+    'Disponibilidad: ' + (disponibilidad || '—'),
+    'Qué quieren trabajar: ' + (objetivo || '—'),
+    'Idioma de la web: ' + (d.idioma === 'en' ? 'inglés' : 'español')
+  ].join('\n');
+  avisarme_('Sesión de equipo: ' + (equipo || nombre) + (formato ? ' (' + FORMATOS[formato] + ')' : ''), cuerpo, email);
+  return { ok: true };
+}
+
 /** Quién está en lista de espera el día de esa fecha. */
 function esperaDelDia_(fecha) {
   var f = Utilities.formatDate(fecha, ZONA, 'yyyy-MM-dd');
@@ -395,7 +483,7 @@ function esperaDelDia_(fecha) {
   var fin = new Date(ini.getTime() + 86400 * 1000);
   return cal_().getEvents(ini, fin).filter(function (ev) {
     return ev.isAllDayEvent() && ev.getTag('grx_estado') === 'espera';
-  }).map(function (ev) { return { nombre: ev.getTag('grx_nombre') || '', discord: ev.getTag('grx_discord') || '' }; });
+  }).map(function (ev) { var j = juntos_(ev); return { nombre: dato_(ev, 'nombre', j) || '', discord: dato_(ev, 'discord', j) || '' }; });
 }
 
 /** Tras liberar un hueco: si hay lista de espera ese día, te avisa a ti (nunca al alumno). */
@@ -433,8 +521,9 @@ function datosEvento_(ev, calId, esCoaching) {
     descripcion: esCoaching ? ev.getDescription() : ''
   };
   if (esCoaching) {
+    var j = juntos_(ev);
     ['tipo', 'nombre', 'discord', 'email', 'riot', 'servidor', 'opgg', 'rol', 'objetivo', 'idioma', 'zona', 'recordado', 'franja'].forEach(function (k) {
-      var v = ev.getTag('grx_' + k);
+      var v = dato_(ev, k, j);
       if (v) o[k] = v;
     });
   }
@@ -479,8 +568,8 @@ function eventoCoaching_(id) {
 }
 
 function tituloPorDefecto_(ev) {
-  var tipo = TIPOS[ev.getTag('grx_tipo')] || TIPOS.individual;
-  var nombre = ev.getTag('grx_nombre') || ev.getTitle().replace(/^⏳ Solicitud · /, '').replace(/ \(.*\)$/, '');
+  var tipo = TIPOS[dato_(ev, 'tipo')] || TIPOS.individual;
+  var nombre = dato_(ev, 'nombre') || ev.getTitle().replace(/^⏳ Solicitud · /, '').replace(/ \(.*\)$/, '');
   return (tipo.prefijo || 'Coaching · ') + nombre + tipo.titulo;
 }
 
@@ -495,7 +584,7 @@ function aprobar_(d) {
   CacheService.getScriptCache().remove('huecos');
   var email = ev.getTag('grx_email');
   if (email && d.avisar !== false) {
-    var idioma = ev.getTag('grx_idioma') || 'es';
+    var idioma = dato_(ev, 'idioma') || 'es';
     correoAlumno_(email, idioma, 'confirmada', datosCorreo_(ev, d.nota));
   }
   return { ok: true };
@@ -505,7 +594,7 @@ function rechazar_(d) {
   var ev = eventoCoaching_(d.id);
   var email = ev.getTag('grx_email');
   if (email && d.avisar !== false) {
-    var idioma = ev.getTag('grx_idioma') || 'es';
+    var idioma = dato_(ev, 'idioma') || 'es';
     correoAlumno_(email, idioma, 'rechazada', datosCorreo_(ev, d.nota));
   }
   var inicio = ev.getStartTime();
@@ -518,7 +607,7 @@ function cancelar_(d) {
   var ev = eventoCoaching_(d.id);
   var email = ev.getTag('grx_email');
   if (email && d.avisar) {
-    var idioma = ev.getTag('grx_idioma') || 'es';
+    var idioma = dato_(ev, 'idioma') || 'es';
     correoAlumno_(email, idioma, 'cancelada', datosCorreo_(ev, d.nota));
   }
   var inicio = ev.getStartTime();
@@ -543,11 +632,8 @@ function asignar_(d) {
     d.notas ? 'Notas: ' + limpio_(d.notas, 600) : ''
   ].filter(String).join('\n');
   var ev = cal_().createEvent(titulo, inicio, fin, { description: desc });
-  ev.setTag('grx_estado', 'confirmada');
-  ev.setTag('grx_nombre', nombre);
-  if (d.email) ev.setTag('grx_email', limpio_(d.email, 120));
-  if (d.discord) ev.setTag('grx_discord', limpio_(d.discord, 40));
-  if (opgg) ev.setTag('grx_opgg', opgg);
+  guardarDatos_(ev, { estado: 'confirmada', email: d.email ? limpio_(d.email, 120) : '', nombre: nombre,
+                      discord: d.discord ? limpio_(d.discord, 40) : '', opgg: opgg });
   if (d.quitar) {
     try {
       var q = cal_().getEventById(String(d.quitar));
@@ -585,12 +671,13 @@ function cuando_(fecha, idioma, zona) {
 }
 
 function datosCorreo_(ev, nota) {
-  return { nombre: ev.getTag('grx_nombre') || '', inicio: ev.getStartTime(), fin: ev.getEndTime(),
-           zona: ev.getTag('grx_zona') || '', nota: limpio_(nota, 500), id: ev.getId() };
+  var j = juntos_(ev);
+  return { nombre: dato_(ev, 'nombre', j) || '', inicio: ev.getStartTime(), fin: ev.getEndTime(),
+           zona: dato_(ev, 'zona', j) || '', nota: limpio_(nota, 500), id: ev.getId() };
 }
 
-function avisarme_(asunto, cuerpo) {
-  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), asunto, cuerpo); } catch (x) {}
+function avisarme_(asunto, cuerpo, responderA) {
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), asunto, cuerpo, responderA ? { replyTo: responderA, name: 'GRX Reservas' } : { name: 'GRX Reservas' }); } catch (x) {}
   var hook = PropertiesService.getScriptProperties().getProperty('DISCORD_WEBHOOK');
   if (hook) {
     try {
@@ -764,7 +851,7 @@ function recordatorios() {
     var email = ev.getTag('grx_email');
     if (!email) return;
     if (ahora < momentoRecordatorio_(ev.getStartTime())) return;
-    correoAlumno_(email, ev.getTag('grx_idioma') || 'es', 'recordatorio', datosCorreo_(ev, ''));
+    correoAlumno_(email, dato_(ev, 'idioma') || 'es', 'recordatorio', datosCorreo_(ev, ''));
     ev.setTag('grx_recordado', Utilities.formatDate(new Date(), ZONA, 'dd/MM HH:mm'));
   });
 }

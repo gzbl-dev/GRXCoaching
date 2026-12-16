@@ -27,6 +27,14 @@
       doneTitleWait: "¡Estás en la lista de espera!", doneBodyWait: "Si se libera un hueco ese día, te escribo por Discord.",
       sumAsk: "Bajo petición · {f}", sumWait: "Lista de espera", lgHas: "Horas libres", lgAsk: "Bajo petición", lgFull: "Completo",
       errFecha: "Ese día ya no está disponible para esto. Elige otro.",
+      savingTitle: "Enviando…", savingBody: "Un momento, estoy guardándolo. Tarda unos segundos: no cierres esta página.",
+      q3Team: "Cuéntame de tu equipo", fNameTeam: "Tu nombre o nick", fEmailHintTeam: "Te contesto por aquí o por Discord.",
+      fTeam: "Nombre del equipo", fTeamPh: "Opcional", fElo: "Elo aproximado", fEloPh: "Ej.: Esmeralda-Diamante",
+      fFormat: "¿Para qué?", formatos: { flex: "Flex", clash: "Clash", torneo: "Torneo o liga", otro: "Otro" },
+      fAvail: "¿Qué días y horas os vienen bien?", fAvailPh: "Ej.: martes y jueves por la tarde",
+      fGoalTeam: "¿Qué queréis trabajar?", fGoalPhTeam: "Qué os falla como equipo, roles, si jugáis torneos…",
+      sendTeam: "Enviar", sumTeam: "Te escribo para cuadrar día y hora", noteTeam: "Con 5 personas es más fácil cuadrarlo hablando: te contesto por correo o por Discord.",
+      doneTitleTeam: "¡Mensaje enviado!", doneBodyTeam: "Lo leo y te contesto por correo o por Discord para cuadrar la sesión con tu equipo.",
       dcKicker: "Siguiente paso", dcTitle: "Únete a mi Discord", dcBody: "Ahí te escribo para confirmar y es donde hacemos la sesión. Si tienes dudas, escríbeme a gromixlol.", dcBtn: "Unirme al Discord",
       doneBack: "Volver a grx.coach", pickDay: "Elige un día", noTimes: "No quedan horas este día.",
       spain: "{h} en España", loading: "Cargando huecos…", loadError: "No he podido cargar los huecos. Recarga la página o escríbeme por Discord.",
@@ -34,11 +42,11 @@
       errLimite: "Ya tienes dos solicitudes pendientes. Espera a que te conteste.", errGen: "No se ha podido enviar. Inténtalo otra vez o escríbeme por Discord.",
       perSession: "/ sesión", perPack: "/ pack", from: "desde",
       types: {
-        individual: ["Sesión individual", "15 €", "Para probar o resolver dudas puntuales"],
-        pack3: ["Pack 3 sesiones", "40 €", "Reservas aquí la primera; las siguientes, cuando quieras"],
-        pack5: ["Pack 5 sesiones", "60 €", "Reservas aquí la primera; las siguientes, cuando quieras"],
+        individual: ["Sesión individual", "15\u00a0€", "Para probar o resolver dudas puntuales"],
+        pack3: ["Pack 3 sesiones", "40\u00a0€", "Reservas aquí la primera; las siguientes, cuando quieras"],
+        pack5: ["Pack 5 sesiones", "60\u00a0€", "Reservas aquí la primera; las siguientes, cuando quieras"],
         pack: ["Ya tengo un pack", "", "Siguiente sesión de un pack que ya tienes"],
-        equipo: ["Sesión de equipo", "desde 25 €", "Para equipos de flex o 5 man"]
+        equipo: ["Sesión de equipo", "desde\u00a025\u00a0€", "Para equipos de flex o 5 man"]
       },
       roles: ["Top", "Jungla", "Mid", "ADC", "Support", "Varios"],
       months: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
@@ -65,6 +73,14 @@
       doneTitleWait: "You are on the waiting list!", doneBodyWait: "If a slot frees up that day, I will message you on Discord.",
       sumAsk: "On request · {f}", sumWait: "Waiting list", lgHas: "Free times", lgAsk: "On request", lgFull: "Fully booked",
       errFecha: "That day is no longer available for this. Pick another one.",
+      savingTitle: "Sending…", savingBody: "One moment, I am saving it. It takes a few seconds: do not close this page.",
+      q3Team: "Tell me about your team", fNameTeam: "Your name or nickname", fEmailHintTeam: "I will reply here or on Discord.",
+      fTeam: "Team name", fTeamPh: "Optional", fElo: "Approximate rank", fEloPh: "E.g. Emerald-Diamond",
+      fFormat: "What for?", formatos: { flex: "Flex", clash: "Clash", torneo: "Tournament or league", otro: "Other" },
+      fAvail: "Which days and times suit you?", fAvailPh: "E.g. Tuesday and Thursday afternoons",
+      fGoalTeam: "What do you want to work on?", fGoalPhTeam: "What goes wrong as a team, roles, whether you play tournaments…",
+      sendTeam: "Send", sumTeam: "I will message you to set a day and time", noteTeam: "With 5 people it is easier to sort out by talking: I will reply by email or on Discord.",
+      doneTitleTeam: "Message sent!", doneBodyTeam: "I will read it and reply by email or on Discord to set up the session with your team.",
       dcKicker: "Next step", dcTitle: "Join my Discord", dcBody: "That is where I will message you to confirm and where we do the session. Any questions, message me at gromixlol.", dcBtn: "Join the Discord",
       doneBack: "Back to grx.coach", pickDay: "Pick a day", noTimes: "No times left on this day.",
       spain: "{h} in Spain", loading: "Loading times…", loadError: "I could not load the times. Reload the page or message me on Discord.",
@@ -76,7 +92,7 @@
         pack3: ["3-session pack", "€40", "Book the first one here, the rest whenever you want"],
         pack5: ["5-session pack", "€60", "Book the first one here, the rest whenever you want"],
         pack: ["I already have a pack", "", "Next session of a pack you already have"],
-        equipo: ["Team session", "from €25", "For flex or 5-stack teams"]
+        equipo: ["Team session", "from\u00a0€25", "For flex or 5-stack teams"]
       },
       roles: ["Top", "Jungle", "Mid", "ADC", "Support", "Several"],
       months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
@@ -119,7 +135,9 @@
     document.title = lang === "en" ? "Book your LoL coaching | GRX" : "Reserva tu coaching de LoL | GRX";
     pintarTipos();
     pintarRoles();
+    pintarFormatos();
     pintarCalendario();
+    modoEquipo();
     pintarResumen();
   }
 
@@ -130,8 +148,21 @@
   }));
 
   /* ---------- pasos ---------- */
+  const esEquipo = () => st.tipo === "equipo";
+  // El servidor (Apps Script) tarda más la primera vez que se le llama tras un rato parado.
+  // Al abrir el formulario le mandamos un aviso para que esté despierto cuando el alumno pulse Enviar.
+  let ultimoAviso = 0;
+  function despertar() {
+    if (Date.now() - ultimoAviso < 60000) return;
+    ultimoAviso = Date.now();
+    R.get("ping").catch(() => {});
+  }
   function irA(n, quieto) {
+    // La sesión de equipo no elige día ni hora: del paso 1 va directa al formulario y vuelve al 1.
+    if (n === 2 && esEquipo()) n = st.paso === 3 ? 1 : 3;
     st.paso = n;
+    if (n === 3) despertar();
+    modoEquipo();
     [1, 2, 3, 4].forEach((i) => { $("#pane" + i).hidden = i !== n; });
     $$("#steps li").forEach((li) => {
       const s = Number(li.dataset.step);
@@ -148,6 +179,37 @@
     const s = Number(li.dataset.step);
     if (s < st.paso && st.paso !== 4) irA(s);
   }));
+
+  function modoEquipo() {
+    const eq = esEquipo();
+    $('#steps li[data-step="2"]').hidden = eq;
+    $("#step3n").textContent = eq ? "2" : "3";
+    $("#pane3").classList.toggle("is-team", eq);
+    const pon = (sel, k) => { const el = $(sel); el.dataset.t = k; el.textContent = t(k); };
+    pon("#q3", eq ? "q3Team" : "q3");
+    pon("#lName", eq ? "fNameTeam" : "fName");
+    pon("#lEmailHint", eq ? "fEmailHintTeam" : "fEmailHint");
+    pon("#lGoal", eq ? "fGoalTeam" : "fGoal");
+    pon("#note", eq ? "noteTeam" : "note");
+    $("#tGoal").dataset.tp = eq ? "fGoalPhTeam" : "fGoalPh";
+    $("#tGoal").placeholder = t($("#tGoal").dataset.tp);
+    if (eq) pon("#send", "sendTeam");
+  }
+
+  function pintarFormatos() {
+    const box = $("#formatos");
+    const marcado = (box.querySelector("input:checked") || {}).value;
+    box.innerHTML = "";
+    Object.keys(T.es.formatos).forEach((k) => {
+      const l = document.createElement("label");
+      l.className = "rs-chip";
+      l.innerHTML = `<input type="radio" name="formato"><span></span>`;
+      l.querySelector("input").value = k;
+      l.querySelector("input").checked = marcado === k;
+      l.querySelector("span").textContent = t("formatos")[k];
+      box.appendChild(l);
+    });
+  }
 
   /* ---------- paso 1: tipo ---------- */
   function pintarTipos() {
@@ -293,6 +355,7 @@
     if (!hay) return;
     $("#sumType").textContent = t("types")[st.tipo][0] + (t("types")[st.tipo][1] ? ` · ${t("types")[st.tipo][1]}` : "");
     const m = modo();
+    if (esEquipo()) { $("#sumWhen").textContent = t("sumTeam"); $("#sumSpain").textContent = ""; return; }
     $("#sumWhen").textContent = m === "consulta" ? `${fDiaFecha(st.dia)} · ${t("sumAsk").replace("{f}", t("franjas")[st.franja])}`
       : m === "espera" ? `${fDiaFecha(st.dia)} · ${t("sumWait")}`
       : st.hora ? `${fDiaLargo(st.hora, zonaLocal)} · ${fHora(st.hora, zonaLocal)}` : "";
@@ -330,24 +393,25 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email.trim())) return error(t("errEmail"));
     error("");
     const btn = $("#send");
+    if (btn.disabled) return;
     btn.disabled = true;
-    btn.textContent = t("sending");
+    const m = esEquipo() ? "equipo" : modo();
+    const comun = { tipo: st.tipo, idioma: lang, zona: zonaLocal };
+    // Se pasa a la pantalla final al momento («Enviando…») y se confirma cuando contesta el servidor.
+    // Si falla, se vuelve al formulario con el aviso: nunca se da por reservado sin respuesta.
+    $("#doneWhen").textContent = m === "equipo" ? (datos.equipo || "").trim()
+      : m === "hora" ? `${fDiaLargo(st.hora, zonaLocal)} · ${fHora(st.hora, zonaLocal)}`
+      : m === "consulta" ? `${fDiaFecha(st.dia)} · ${t("franjas")[st.franja]}` : fDiaFecha(st.dia);
+    pantallaFinal("savingTitle", "savingBody", true);
+    irA(4);
     try {
-      const m = modo();
-      const comun = { tipo: st.tipo, idioma: lang, zona: zonaLocal };
-      if (m === "hora") {
-        await R.post(Object.assign(datos, comun, { a: "solicitar", inicio: st.hora.toISOString() }));
-        $("#doneWhen").textContent = `${fDiaLargo(st.hora, zonaLocal)} · ${fHora(st.hora, zonaLocal)}`;
-      } else {
-        await R.post(Object.assign(datos, comun, { a: m, fecha: st.dia, franja: st.franja }));
-        $("#doneWhen").textContent = m === "consulta" ? `${fDiaFecha(st.dia)} · ${t("franjas")[st.franja]}` : fDiaFecha(st.dia);
-      }
-      $("#doneTitle").dataset.t = m === "consulta" ? "doneTitleAsk" : m === "espera" ? "doneTitleWait" : "doneTitle";
-      $("#doneBody").dataset.t = m === "consulta" ? "doneBodyAsk" : m === "espera" ? "doneBodyWait" : "doneBody";
-      $("#doneTitle").textContent = t($("#doneTitle").dataset.t);
-      $("#doneBody").textContent = t($("#doneBody").dataset.t);
-      irA(4);
+      if (m === "equipo") await R.post(Object.assign(datos, comun, { a: "equipo" }));
+      else if (m === "hora") await R.post(Object.assign(datos, comun, { a: "solicitar", inicio: st.hora.toISOString() }));
+      else await R.post(Object.assign(datos, comun, { a: m, fecha: st.dia, franja: st.franja }));
+      pantallaFinal(m === "equipo" ? "doneTitleTeam" : m === "consulta" ? "doneTitleAsk" : m === "espera" ? "doneTitleWait" : "doneTitle",
+        m === "equipo" ? "doneBodyTeam" : m === "consulta" ? "doneBodyAsk" : m === "espera" ? "doneBodyWait" : "doneBody", false);
     } catch (e) {
+      irA(3, true);
       const m = String(e.message);
       if (m === "ocupado" || m === "fecha") {
         error(t(m === "fecha" ? "errFecha" : "errOcupado"));
@@ -359,9 +423,16 @@
       }
     } finally {
       btn.disabled = false;
-      btn.textContent = t(btn.dataset.t || "send");
     }
   });
+
+  function pantallaFinal(titulo, cuerpo, guardando) {
+    $("#pane4").classList.toggle("is-saving", guardando);
+    $("#doneTitle").dataset.t = titulo;
+    $("#doneBody").dataset.t = cuerpo;
+    $("#doneTitle").textContent = t(titulo);
+    $("#doneBody").textContent = t(cuerpo);
+  }
 
   /* ---------- arranque ---------- */
   async function cargar() {

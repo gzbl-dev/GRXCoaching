@@ -52,6 +52,13 @@
   Si cancelas o rechazas una sesión ese día, te llega «Hueco liberado» con quién espera.
 - Las consultas y la lista de espera no bloquean huecos. En el panel salen en «Consultas y lista de espera»:
   «Asignar hora» (rellena sus datos y la quita de la lista) o «Quitar de la lista». Máximo 2 abiertas por correo.
+- Sesión de equipo: no elige día ni hora. Es un formulario corto (contacto, equipo, para qué, elo,
+  disponibilidad y qué quieren trabajar) que te llega por correo y Discord. Si respondes al correo,
+  le contestas directamente. Al alumno no le llega nada. Máximo 3 mensajes por correo cada 6 h.
 - Como mucho 2 solicitudes pendientes por correo. Hay un campo oculto que frena a los bots.
 - Los textos de los correos están al final de `Codigo.gs` (`CORREOS`).
+- Velocidad: los datos de cada evento van juntos en la etiqueta `grx_datos` (estado, correo, objetivo
+  y recordatorio siguen sueltos), porque cada etiqueta es una llamada a Google. Al reservar solo se
+  comprueba ese día. La web pasa a «Enviando…» al momento y avisa al script al abrir el formulario
+  para que esté despierto.
 - La contraseña y el webhook viven solo en Propiedades del script, nunca en el repo (es público).
