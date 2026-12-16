@@ -19,6 +19,14 @@
       fRiot: "Riot ID u OP.GG", fServer: "Servidor", fRole: "Tu rol", fGoal: "¿Qué quieres mejorar?",
       fGoalPh: "Tu elo, qué te frena, qué campeones juegas…",
       doneTitle: "¡Solicitud enviada!", doneBody: "Te he guardado el hueco. Lo reviso y te confirmo por correo o por Discord. Mientras tanto, ten a mano una partida reciente o tu OP.GG.",
+      dayAsk: "Bajo petición", dayAskBody: "Este día hago coaching solo bajo petición. Dime qué franja te viene bien y te confirmo por Discord si tengo hueco.",
+      franjaQ: "¿Qué franja te viene mejor?", franjas: { manana: "Mañana", tarde: "Tarde", igual: "Me da igual" },
+      dayFull: "Día completo", dayFullBody: "Ya no quedan horas este día. Apúntate a la lista de espera y, si se libera un hueco, te escribo por Discord.",
+      nextAsk: "Consultar disponibilidad", nextWait: "Avísame si se libera", sendAsk: "Enviar consulta", sendWait: "Apuntarme a la lista de espera",
+      doneTitleAsk: "¡Consulta enviada!", doneBodyAsk: "Si tengo hueco ese día, te escribo por Discord para cuadrar la hora. Te he mandado un correo de confirmación.",
+      doneTitleWait: "¡Estás en la lista de espera!", doneBodyWait: "Si se libera un hueco ese día, te escribo por Discord.",
+      sumAsk: "Bajo petición · {f}", sumWait: "Lista de espera", lgHas: "Horas libres", lgAsk: "Bajo petición", lgFull: "Completo",
+      errFecha: "Ese día ya no está disponible para esto. Elige otro.",
       dcKicker: "Siguiente paso", dcTitle: "Únete a mi Discord", dcBody: "Ahí te escribo para confirmar y es donde hacemos la sesión. Si tienes dudas, escríbeme a gromixlol.", dcBtn: "Unirme al Discord",
       doneBack: "Volver a grx.coach", pickDay: "Elige un día", noTimes: "No quedan horas este día.",
       spain: "{h} en España", loading: "Cargando huecos…", loadError: "No he podido cargar los huecos. Recarga la página o escríbeme por Discord.",
@@ -49,6 +57,14 @@
       fRiot: "Riot ID or OP.GG", fServer: "Server", fRole: "Your role", fGoal: "What do you want to improve?",
       fGoalPh: "Your rank, what is holding you back, your champions…",
       doneTitle: "Request sent!", doneBody: "Your slot is held. I will check it and confirm by email or Discord. Meanwhile, have a recent game or your OP.GG ready.",
+      dayAsk: "On request", dayAskBody: "On this day I only coach on request. Tell me what time of day suits you and I will confirm on Discord if I have a slot.",
+      franjaQ: "What time of day suits you best?", franjas: { manana: "Morning", tarde: "Afternoon", igual: "Any time" },
+      dayFull: "Fully booked", dayFullBody: "No times left on this day. Join the waiting list and, if a slot frees up, I will message you on Discord.",
+      nextAsk: "Check availability", nextWait: "Let me know if a slot frees up", sendAsk: "Send enquiry", sendWait: "Join the waiting list",
+      doneTitleAsk: "Enquiry sent!", doneBodyAsk: "If I have a slot that day, I will message you on Discord to set the time. I have sent you a confirmation email.",
+      doneTitleWait: "You are on the waiting list!", doneBodyWait: "If a slot frees up that day, I will message you on Discord.",
+      sumAsk: "On request · {f}", sumWait: "Waiting list", lgHas: "Free times", lgAsk: "On request", lgFull: "Fully booked",
+      errFecha: "That day is no longer available for this. Pick another one.",
       dcKicker: "Next step", dcTitle: "Join my Discord", dcBody: "That is where I will message you to confirm and where we do the session. Any questions, message me at gromixlol.", dcBtn: "Join the Discord",
       doneBack: "Back to grx.coach", pickDay: "Pick a day", noTimes: "No times left on this day.",
       spain: "{h} in Spain", loading: "Loading times…", loadError: "I could not load the times. Reload the page or message me on Discord.",
@@ -75,7 +91,7 @@
   const t = (k) => T[lang][k];
 
   const zonaLocal = Intl.DateTimeFormat().resolvedOptions().timeZone || R.ZONA;
-  const st = { paso: 1, tipo: null, huecos: [], porDia: {}, mes: R.partes(new Date(), zonaLocal).fecha.slice(0, 7), dia: null, hora: null, cargado: false, error: false };
+  const st = { paso: 1, tipo: null, huecos: [], peticion: [], completos: [], franja: "igual", porDia: {}, mes: R.partes(new Date(), zonaLocal).fecha.slice(0, 7), dia: null, hora: null, cargado: false, error: false };
 
   /* ---------- formato ---------- */
   const fHora = (d, zona) => new Intl.DateTimeFormat(t("locale"), { timeZone: zona, hour: "2-digit", minute: "2-digit" }).format(d);
@@ -83,6 +99,10 @@
     const s = new Intl.DateTimeFormat(t("locale"), { timeZone: zona, weekday: "long", day: "numeric", month: "long" }).format(d);
     return s.charAt(0).toUpperCase() + s.slice(1);
   };
+
+  const fDiaFecha = (f) => fDiaLargo(R.enZona(f, "12:00", R.ZONA), R.ZONA);
+  /** Qué se puede hacer el día elegido: reservar hora, consultar (bajo petición) o lista de espera. */
+  const modo = () => (st.dia && st.porDia[st.dia] ? "hora" : st.peticion.includes(st.dia) ? "consulta" : st.completos.includes(st.dia) ? "espera" : null);
 
   /* ---------- idioma ---------- */
   function aplicarIdioma() {
@@ -161,9 +181,10 @@
       const f = R.partes(d, zonaLocal).fecha;
       (st.porDia[f] = st.porDia[f] || []).push(d);
     });
-    const dias = Object.keys(st.porDia).sort();
+    const conHoras = Object.keys(st.porDia).sort();
+    const dias = [...new Set([...conHoras, ...st.peticion, ...st.completos])].sort();
     if (dias.length && !dias.some((f) => f.startsWith(st.mes))) st.mes = dias[0].slice(0, 7);
-    if (!st.dia || !st.porDia[st.dia]) st.dia = dias[0] || null;
+    if (!st.dia || !dias.includes(st.dia)) st.dia = conHoras[0] || dias[0] || null;
   }
 
   function pintarCalendario() {
@@ -181,16 +202,21 @@
     for (let d = 1; d <= diasMes; d++) {
       const f = `${st.mes}-${String(d).padStart(2, "0")}`;
       const libre = !!st.porDia[f];
+      const ask = !libre && st.peticion.includes(f);
+      const full = !libre && !ask && st.completos.includes(f);
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = d;
-      b.className = "rs-day" + (libre ? " has" : "") + (f === st.dia ? " is-on" : "") + (f === hoy ? " today" : "");
-      b.disabled = !libre;
+      b.className = "rs-day" + (libre ? " has" : ask ? " ask" : full ? " full" : "") + (f === st.dia ? " is-on" : "") + (f === hoy ? " today" : "");
+      b.disabled = !libre && !ask && !full;
       if (libre) b.setAttribute("aria-label", `${fDiaLargo(st.porDia[f][0], zonaLocal)} · ${st.porDia[f].length}`);
+      else if (ask || full) b.setAttribute("aria-label", `${fDiaFecha(f)} · ${t(ask ? "dayAsk" : "dayFull")}`);
       b.addEventListener("click", () => { st.dia = f; st.hora = null; pintarCalendario(); pintarResumen(); });
       box.appendChild(b);
     }
-    const meses = Object.keys(st.porDia).map((f) => f.slice(0, 7));
+    const meses = [...Object.keys(st.porDia), ...st.peticion, ...st.completos].map((f) => f.slice(0, 7));
+    const ley = [["has", "lgHas", Object.keys(st.porDia).length], ["ask", "lgAsk", st.peticion.length], ["full", "lgFull", st.completos.length]];
+    $("#legend").innerHTML = ley.filter((x) => x[2]).length > 1 ? ley.filter((x) => x[2]).map(([c, k]) => `<span><i class="lg-${c}"></i>${t(k)}</span>`).join("") : "";
     $("#prevMonth").disabled = !meses.some((x) => x < st.mes);
     $("#nextMonth").disabled = !meses.some((x) => x > st.mes);
     pintarHoras();
@@ -200,7 +226,7 @@
     const [y, m] = st.mes.split("-").map(Number);
     const d = new Date(Date.UTC(y, m - 1 + delta, 1));
     st.mes = d.toISOString().slice(0, 7);
-    const enMes = Object.keys(st.porDia).sort().filter((f) => f.startsWith(st.mes));
+    const enMes = [...Object.keys(st.porDia), ...st.peticion, ...st.completos].sort().filter((f) => f.startsWith(st.mes));
     if (enMes.length && (!st.dia || !st.dia.startsWith(st.mes))) { st.dia = enMes[0]; st.hora = null; }
     pintarCalendario();
   }
@@ -210,13 +236,32 @@
   function pintarHoras() {
     const box = $("#times");
     box.innerHTML = "";
-    $("#noSlots").hidden = !(st.cargado && !st.huecos.length);
-    $(".rs-picker").hidden = st.cargado && !st.huecos.length;
+    const vacio = st.cargado && !st.huecos.length && !st.peticion.length && !st.completos.length;
+    $("#noSlots").hidden = !vacio;
+    $(".rs-picker").hidden = vacio;
+    $("#askBox").hidden = true;
     if (!st.cargado) {
       $("#timesDay").textContent = st.error ? t("loadError") : t("loading");
       return;
     }
     if (!st.dia) { $("#timesDay").textContent = t("pickDay"); return; }
+    const m = modo();
+    $("#to3").dataset.t = m === "consulta" ? "nextAsk" : m === "espera" ? "nextWait" : "next";
+    $("#to3").textContent = t($("#to3").dataset.t);
+    if (m === "consulta" || m === "espera") {
+      $("#timesDay").textContent = fDiaFecha(st.dia);
+      $("#askBox").hidden = false;
+      $("#askBox").classList.toggle("is-full", m === "espera");
+      $("#askTitle").textContent = t(m === "consulta" ? "dayAsk" : "dayFull");
+      $("#askBody").textContent = t(m === "consulta" ? "dayAskBody" : "dayFullBody");
+      const fr = $("#franjas");
+      fr.hidden = m !== "consulta";
+      fr.innerHTML = m === "consulta" ? `<p>${t("franjaQ")}</p>` + Object.keys(T.es.franjas).map((k) =>
+        `<button type="button" class="rs-franja${st.franja === k ? " is-on" : ""}" data-f="${k}">${t("franjas")[k]}</button>`).join("") : "";
+      fr.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { st.franja = b.dataset.f; pintarHoras(); pintarResumen(); }));
+      $("#to3").disabled = false;
+      return;
+    }
     const lista = st.porDia[st.dia] || [];
     $("#timesDay").textContent = lista.length ? fDiaLargo(lista[0], zonaLocal) : t("noTimes");
     const otraZona = zonaLocal !== R.ZONA && lista.length && fHora(lista[0], zonaLocal) !== fHora(lista[0], R.ZONA);
@@ -232,7 +277,14 @@
     });
     $("#to3").disabled = !st.hora;
   }
-  $("#to3").addEventListener("click", () => { if (st.hora) irA(3); });
+  $("#to3").addEventListener("click", () => {
+    const m = modo();
+    if (m === "hora" && !st.hora) return;
+    if (!m) return;
+    $("#send").dataset.t = m === "consulta" ? "sendAsk" : m === "espera" ? "sendWait" : "send";
+    $("#send").textContent = t($("#send").dataset.t);
+    irA(3);
+  });
 
   /* ---------- resumen lateral ---------- */
   function pintarResumen() {
@@ -240,8 +292,11 @@
     $("#summary").hidden = !hay;
     if (!hay) return;
     $("#sumType").textContent = t("types")[st.tipo][0] + (t("types")[st.tipo][1] ? ` · ${t("types")[st.tipo][1]}` : "");
-    $("#sumWhen").textContent = st.hora ? `${fDiaLargo(st.hora, zonaLocal)} · ${fHora(st.hora, zonaLocal)}` : "";
-    const otra = st.hora && fHora(st.hora, zonaLocal) !== fHora(st.hora, R.ZONA);
+    const m = modo();
+    $("#sumWhen").textContent = m === "consulta" ? `${fDiaFecha(st.dia)} · ${t("sumAsk").replace("{f}", t("franjas")[st.franja])}`
+      : m === "espera" ? `${fDiaFecha(st.dia)} · ${t("sumWait")}`
+      : st.hora ? `${fDiaLargo(st.hora, zonaLocal)} · ${fHora(st.hora, zonaLocal)}` : "";
+    const otra = m === "hora" && st.hora && fHora(st.hora, zonaLocal) !== fHora(st.hora, R.ZONA);
     $("#sumSpain").textContent = otra ? t("spain").replace("{h}", fHora(st.hora, R.ZONA)) : "";
   }
 
@@ -278,13 +333,24 @@
     btn.disabled = true;
     btn.textContent = t("sending");
     try {
-      await R.post(Object.assign(datos, { a: "solicitar", tipo: st.tipo, inicio: st.hora.toISOString(), idioma: lang, zona: zonaLocal }));
-      $("#doneWhen").textContent = `${fDiaLargo(st.hora, zonaLocal)} · ${fHora(st.hora, zonaLocal)}`;
+      const m = modo();
+      const comun = { tipo: st.tipo, idioma: lang, zona: zonaLocal };
+      if (m === "hora") {
+        await R.post(Object.assign(datos, comun, { a: "solicitar", inicio: st.hora.toISOString() }));
+        $("#doneWhen").textContent = `${fDiaLargo(st.hora, zonaLocal)} · ${fHora(st.hora, zonaLocal)}`;
+      } else {
+        await R.post(Object.assign(datos, comun, { a: m, fecha: st.dia, franja: st.franja }));
+        $("#doneWhen").textContent = m === "consulta" ? `${fDiaFecha(st.dia)} · ${t("franjas")[st.franja]}` : fDiaFecha(st.dia);
+      }
+      $("#doneTitle").dataset.t = m === "consulta" ? "doneTitleAsk" : m === "espera" ? "doneTitleWait" : "doneTitle";
+      $("#doneBody").dataset.t = m === "consulta" ? "doneBodyAsk" : m === "espera" ? "doneBodyWait" : "doneBody";
+      $("#doneTitle").textContent = t($("#doneTitle").dataset.t);
+      $("#doneBody").textContent = t($("#doneBody").dataset.t);
       irA(4);
     } catch (e) {
       const m = String(e.message);
-      if (m === "ocupado") {
-        error(t("errOcupado"));
+      if (m === "ocupado" || m === "fecha") {
+        error(t(m === "fecha" ? "errFecha" : "errOcupado"));
         st.hora = null;
         await cargar();
         setTimeout(() => irA(2), 1400);
@@ -293,7 +359,7 @@
       }
     } finally {
       btn.disabled = false;
-      btn.textContent = t("send");
+      btn.textContent = t(btn.dataset.t || "send");
     }
   });
 
@@ -302,9 +368,13 @@
     try {
       const r = await R.get("huecos");
       st.huecos = r.huecos || [];
+      st.peticion = r.peticion || [];
+      st.completos = r.completos || [];
       st.error = false;
     } catch (e) {
       st.huecos = [];
+      st.peticion = [];
+      st.completos = [];
       st.error = true;
     }
     st.cargado = !st.error;

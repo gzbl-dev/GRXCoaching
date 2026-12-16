@@ -187,7 +187,29 @@
   font-weight: 800;
 }
 .rs-day.has:hover { background: rgb(var(--goldhi-rgb) / 0.2); }
+.rs-day.ask { color: var(--gold-bright); border: 1.5px dashed rgb(var(--goldhi-rgb) / 0.65); cursor: pointer; font-weight: 700; }
+.rs-day.ask:hover { background: rgb(var(--goldhi-rgb) / 0.1); }
+.rs-day.full { color: rgb(var(--text-rgb) / 0.55); background: rgb(var(--gold-rgb) / 0.22); cursor: pointer; text-decoration: line-through; text-decoration-color: rgb(var(--text-rgb) / 0.45); }
+.rs-day.full:hover { background: rgb(var(--gold-rgb) / 0.35); }
 .rs-day.is-on { background: var(--gold-bright); color: #24080e; }
+.rs-day.ask.is-on, .rs-day.full.is-on { border-color: var(--gold-bright); text-decoration: none; }
+.rs-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 0.78rem; color: var(--muted); }
+.rs-legend:empty { display: none; }
+.rs-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.rs-legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.rs-legend .lg-has { background: rgb(var(--goldhi-rgb) / 0.35); }
+.rs-legend .lg-ask { border: 1.5px dashed var(--gold-bright); }
+.rs-legend .lg-full { background: rgb(var(--gold-rgb) / 0.5); }
+.rs-ask { padding: 16px; border-radius: 12px; border: 1.5px dashed rgb(var(--goldhi-rgb) / 0.55); background: rgb(var(--goldhi-rgb) / 0.05); }
+.rs-ask.is-full { border-style: solid; border-color: rgb(var(--gold-rgb) / 0.7); background: rgb(var(--gold-rgb) / 0.12); }
+.rs-ask p { margin: 0; }
+.rs-ask-t { font-weight: 800; color: var(--gold-bright); font-size: 0.8rem; letter-spacing: 1.2px; text-transform: uppercase; }
+.rs-ask-b { margin-top: 6px !important; color: var(--text); font-size: 0.9rem; line-height: 1.5; }
+.rs-franjas { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.rs-franjas p { width: 100%; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+.rs-franja { font: inherit; font-size: 0.88rem; font-weight: 700; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--panel-border); background: transparent; color: var(--text); cursor: pointer; }
+.rs-franja:hover { border-color: var(--gold-bright); }
+.rs-franja.is-on { background: var(--gold-bright); color: #24080e; border-color: var(--gold-bright); }
 
 .rs-times-day { margin: 8px 0 12px; font-weight: 700; min-height: 1.6em; }
 .rs-times-list {

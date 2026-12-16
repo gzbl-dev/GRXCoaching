@@ -44,6 +44,14 @@
   no se manda. Lo revisa una tarea de Google cada 15 minutos (`recordatorios`).
 - El correo de confirmación lleva botón «Añadir a Google Calendar» y un .ics adjunto (Apple/Outlook).
 - Si el alumno no está en España, los correos le dicen también su hora local.
+- Días «bajo petición» (en Horario, en un día sin horas): el alumno elige el día y una franja
+  (mañana, tarde o me da igual). Se apunta «❔ Consulta · Nombre (tarde)» como evento de día entero en COACHING GRX,
+  te llega correo + Discord y al alumno un correo de «consulta recibida».
+- Días completos: salen tachados y el alumno puede apuntarse a la lista de espera
+  («⌛ Lista de espera · Nombre», día entero). Te avisa solo a ti; el alumno no recibe correo.
+  Si cancelas o rechazas una sesión ese día, te llega «Hueco liberado» con quién espera.
+- Las consultas y la lista de espera no bloquean huecos. En el panel salen en «Consultas y lista de espera»:
+  «Asignar hora» (rellena sus datos y la quita de la lista) o «Quitar de la lista». Máximo 2 abiertas por correo.
 - Como mucho 2 solicitudes pendientes por correo. Hay un campo oculto que frena a los bots.
 - Los textos de los correos están al final de `Codigo.gs` (`CORREOS`).
 - La contraseña y el webhook viven solo en Propiedades del script, nunca en el repo (es público).

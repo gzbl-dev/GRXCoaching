@@ -43,13 +43,13 @@
   const movil = () => window.matchMedia("(max-width: 760px)").matches;
 
   let toastT;
-  function toast(msg, malo) {
+  function toast(msg, malo, ms) {
     const t = $("#toast");
     t.textContent = msg;
     t.classList.toggle("bad", !!malo);
     t.hidden = false;
     clearTimeout(toastT);
-    toastT = setTimeout(() => { t.hidden = true; }, 3200);
+    toastT = setTimeout(() => { t.hidden = true; }, ms || 3200);
   }
 
   async function api(datos) {
@@ -110,8 +110,56 @@
     const [y] = fin.split("-");
     $("#range").textContent = `${fFecha(st.lunes)} – ${fFecha(fin)} ${y}`;
     pintarPendientes();
+    pintarConsultas();
     pintarStats();
     pintarRejilla();
+  }
+
+  const FRANJA = { manana: "por la mañana", tarde: "por la tarde", igual: "a cualquier hora" };
+  const fechaDe = (e) => R.partes(new Date(e.inicio), Z).fecha;
+  const fDiaTxt = (f) => `${DIAS[R.dowDeFecha(f) - 1]} ${fFecha(f)}`;
+
+  function pintarConsultas() {
+    const lista = (st.datos.consultas || []).slice().sort((a, b) => a.inicio.localeCompare(b.inicio));
+    $("#consCount").textContent = lista.length;
+    $("#consCount").classList.toggle("hot", lista.length > 0);
+    const box = $("#consultas");
+    if (!lista.length) { box.innerHTML = `<p class="ag-empty">Nadie esperando.</p>`; return; }
+    box.innerHTML = lista.map((e) => `
+      <button type="button" class="ag-req ${e.estado === "espera" ? "wait" : "ask"}" data-id="${esc(e.id)}">
+        <span class="ag-req-when">${esc(fDiaTxt(fechaDe(e)))} · ${e.estado === "espera" ? "Lista de espera" : "Bajo petición, " + esc(FRANJA[e.franja] || "")}</span>
+        <b>${esc(e.nombre || e.titulo)}</b>
+        <span class="ag-req-meta">Discord: ${esc(e.discord || "—")}${e.rol ? " · " + esc(e.rol) : ""}</span>
+      </button>`).join("");
+    $$(".ag-req", box).forEach((b) => b.addEventListener("click", () => abrirConsulta(lista.find((x) => x.id === b.dataset.id))));
+  }
+
+  function abrirConsulta(e) {
+    if (!e) return;
+    const f = fechaDe(e);
+    const espera = e.estado === "espera";
+    const opgg = e.opgg ? `<a href="${esc(e.opgg)}" target="_blank" rel="noopener">${esc(e.riot || "OP.GG")}</a>` : "";
+    modal((espera ? "Lista de espera · " : "Consulta · ") + (e.nombre || ""), `
+      <p class="ag-when">${esc(fDiaTxt(f))} · ${espera ? "día completo" : "bajo petición, " + esc(FRANJA[e.franja] || "")}</p>
+      <dl class="ag-kvs">
+        ${fila("Tipo", TIPOS[e.tipo])}
+        ${fila("Discord", e.discord)}
+        ${fila("Correo", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : "", true)}
+        ${opgg ? fila("Cuenta", opgg + (e.servidor ? ` <span class="ag-muted">${esc(e.servidor)}</span>` : ""), true) : fila("Riot ID", e.riot)}
+        ${fila("Rol", e.rol)}
+        ${fila("Objetivo", e.objetivo)}
+      </dl>
+      <p class="ag-muted ag-small" style="margin:0 0 4px">${espera ? "No le llega ningún correo: si se libera un hueco ese día, escríbele tú por Discord." : "Le llegó un correo de «consulta recibida». Escríbele por Discord y, si le das hora, asígnasela aquí."}</p>
+      <div class="ag-mact">
+        <button type="button" class="btn btn-ghost ag-danger" id="cQuitar">Quitar de la lista</button>
+        <button type="button" class="btn btn-primary" id="cAsignar">Asignar hora</button>
+      </div>`);
+    $("#cQuitar").addEventListener("click", (ev) => {
+      if (!confirm(`¿Quitar a ${e.nombre || "este alumno"} de la lista? No se le avisa.`)) return;
+      accion(ev.currentTarget, { a: "quitar", id: e.id }, "Quitado de la lista.");
+    });
+    $("#cAsignar").addEventListener("click", () => abrirAsignar(f, e.franja === "manana" ? "11:00" : "15:00",
+      { nombre: e.nombre, discord: e.discord, email: e.email, riot: e.riot, servidor: e.servidor, quitar: e.id }));
   }
 
   function pintarPendientes() {
@@ -209,7 +257,10 @@
     visibles.forEach((f) => {
       const i = R.dowDeFecha(f) - 1;
       const bloq = c.bloqueos.includes(f);
-      html += `<div class="ag-dh${f === hoy ? " today" : ""}${bloq ? " blocked" : ""}"><small>${DIAS[i].slice(0, 3)}</small><b>${Number(f.slice(8))}</b>${bloq ? "<em>libre</em>" : ""}</div>`;
+      const notas = (st.datos.eventos || []).filter((e) => e.diaEntero && fechaDe(e) === f);
+      const nAsk = notas.filter((e) => e.estado === "consulta").length, nWait = notas.filter((e) => e.estado === "espera").length;
+      const peticion = !bloq && !(c.semana[R.dowDeFecha(f)] || []).length && (c.bajoPeticion || []).includes(R.dowDeFecha(f));
+      html += `<div class="ag-dh${f === hoy ? " today" : ""}${bloq ? " blocked" : ""}"><small>${DIAS[i].slice(0, 3)}</small><b>${Number(f.slice(8))}</b>${bloq ? "<em>libre</em>" : peticion ? "<em class=\"pet\">bajo petición</em>" : ""}${nAsk || nWait ? `<span class="ag-badges">${nAsk ? `<i class="b-ask" title="Consultas">${nAsk} consulta${nAsk > 1 ? "s" : ""}</i>` : ""}${nWait ? `<i class="b-wait" title="Lista de espera">${nWait} en espera</i>` : ""}</span>` : ""}</div>`;
     });
     html += `<div class="ag-hours" style="height:${alto}px">`;
     for (let m = hMin; m < hMax; m += 60) html += `<span style="top:${(m - hMin) * px}px">${minToHm(m)}</span>`;
@@ -287,9 +338,10 @@
     btn.disabled = true;
     btn.textContent = "Un momento…";
     try {
-      await api(datos);
+      const r = await api(datos);
       cerrarModal();
-      toast(ok);
+      const msg = typeof ok === "function" ? ok(r) : ok;
+      toast(msg, false, msg.length > 60 ? 9000 : 3200);
       await cargar();
     } catch (e) {
       toast("Error: " + e.message, true);
@@ -297,6 +349,10 @@
       btn.textContent = txt;
     }
   }
+
+  const avisoEspera = (r) => (r && r.espera && r.espera.length
+    ? ` Ese día hay ${r.espera.length} en lista de espera: ${r.espera.map((x) => `${x.nombre} (${x.discord})`).join(", ")}. Escríbeles por Discord.`
+    : "");
 
   function fila(k, v, html) {
     if (!v) return "";
@@ -338,7 +394,7 @@
       $("#mSi").addEventListener("click", (ev) => accion(ev.currentTarget, { a: "aprobar", id: e.id, titulo: $("#mTitulo").value.trim(), nota: $("#mNota").value.trim(), avisar: avisar() }, "Aprobada y apuntada en COACHING GRX."));
       $("#mNo").addEventListener("click", (ev) => {
         if (!confirm(`¿Rechazar la solicitud de ${e.nombre || "este alumno"}? Se borra del calendario.`)) return;
-        accion(ev.currentTarget, { a: "rechazar", id: e.id, nota: $("#mNota").value.trim(), avisar: avisar() }, "Solicitud rechazada.");
+        accion(ev.currentTarget, { a: "rechazar", id: e.id, nota: $("#mNota").value.trim(), avisar: avisar() }, (r) => "Solicitud rechazada." + avisoEspera(r));
       });
       return;
     }
@@ -354,12 +410,13 @@
       <p class="ag-muted ag-small">Para moverla de hora o cambiar el texto, edítala en Google Calendar.</p>`);
     $("#mCancel").addEventListener("click", (ev) => {
       if (!confirm(`¿Cancelar «${e.titulo}»? Se borra del calendario.`)) return;
-      accion(ev.currentTarget, { a: "cancelar", id: e.id, nota: $("#mNota") ? $("#mNota").value.trim() : "", avisar: $("#mAvisar") ? $("#mAvisar").checked : false }, "Sesión cancelada.");
+      accion(ev.currentTarget, { a: "cancelar", id: e.id, nota: $("#mNota") ? $("#mNota").value.trim() : "", avisar: $("#mAvisar") ? $("#mAvisar").checked : false }, (r) => "Sesión cancelada." + avisoEspera(r));
     });
   }
 
   /* ---------- asignar a mano ---------- */
-  function abrirAsignar(fecha, hora) {
+  function abrirAsignar(fecha, hora, pre) {
+    pre = pre || {};
     const c = st.datos ? st.datos.config : { duracion: 90 };
     fecha = fecha || R.partes(new Date(), Z).fecha;
     hora = hora || "17:00";
@@ -371,20 +428,21 @@
           <label class="ag-f"><span>Hora</span><input type="time" name="hora" value="${hora}" step="900" required></label>
           <label class="ag-f"><span>Duración</span><select name="dur">${durs.map((d) => `<option value="${d}"${d === c.duracion ? " selected" : ""}>${d} min</option>`).join("")}</select></label>
         </div>
-        <label class="ag-f"><span>Alumno</span><input name="nombre" required maxlength="40" placeholder="Nick"></label>
+        <label class="ag-f"><span>Alumno</span><input name="nombre" required maxlength="40" placeholder="Nick" value="${esc(pre.nombre || "")}"></label>
         <div class="ag-row2">
           <label class="ag-f"><span>Sesión nº <em>(opcional)</em></span><input name="n" type="number" min="1" max="20" inputmode="numeric"></label>
           <label class="ag-f"><span>de</span><select name="de"><option value="">—</option><option>3</option><option>5</option></select></label>
         </div>
         <div class="ag-row2">
-          <label class="ag-f"><span>Discord</span><input name="discord" maxlength="40"></label>
-          <label class="ag-f"><span>Correo</span><input name="email" type="email" maxlength="120"></label>
+          <label class="ag-f"><span>Discord</span><input name="discord" maxlength="40" value="${esc(pre.discord || "")}"></label>
+          <label class="ag-f"><span>Correo</span><input name="email" type="email" maxlength="120" value="${esc(pre.email || "")}"></label>
         </div>
         <div class="ag-row2">
-          <label class="ag-f"><span>Riot ID u OP.GG</span><input name="riot" maxlength="120" placeholder="Nombre#EUW"></label>
+          <label class="ag-f"><span>Riot ID u OP.GG</span><input name="riot" maxlength="120" placeholder="Nombre#EUW" value="${esc(pre.riot || "")}"></label>
           <label class="ag-f"><span>Servidor</span><select name="servidor"><option>EUW</option><option>EUNE</option><option>NA</option><option>LAN</option><option>LAS</option></select></label>
         </div>
         <label class="ag-f"><span>Notas</span><textarea name="notas" rows="2" maxlength="600"></textarea></label>
+        ${pre.quitar ? `<label class="ag-check"><input type="checkbox" name="quitarla" checked> Quitarlo de la lista al apuntarlo</label>` : ""}
         <p class="ag-warn" id="aWarn" hidden></p>
         <div class="ag-mact">
           <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
@@ -411,7 +469,8 @@
       accion(f.querySelector("[type=submit]"), {
         a: "asignar", inicio: ini.toISOString(), fin: fin.toISOString(), titulo,
         nombre: f.nombre.value.trim(), discord: f.discord.value.trim(), email: f.email.value.trim(),
-        riot: f.riot.value.trim(), servidor: f.servidor.value, notas: f.notas.value.trim()
+        riot: f.riot.value.trim(), servidor: f.servidor.value, notas: f.notas.value.trim(),
+        quitar: pre.quitar && f.quitarla && f.quitarla.checked ? pre.quitar : ""
       }, "Apuntado en COACHING GRX.");
     });
   }
@@ -428,7 +487,7 @@
       const tr = c.semana[i + 1] || [];
       return `<div class="ag-hrow" data-dow="${i + 1}">
         <label class="ag-hday"><input type="checkbox" ${tr.length ? "checked" : ""}><b>${d}</b></label>
-        <div class="ag-tramos">${tr.map(([a, b]) => tramoHtml(a, b)).join("")}<em class="ag-off">No disponible</em></div>
+        <div class="ag-tramos">${tr.map(([a, b]) => tramoHtml(a, b)).join("")}<span class="ag-off"><em>No disponible</em><label class="ag-bp" title="Los alumnos pueden consultar ese día y te llega el aviso"><input type="checkbox" ${(c.bajoPeticion || []).includes(i + 1) ? "checked" : ""}> Bajo petición</label></span></div>
         <button type="button" class="ag-mini" data-add title="Añadir tramo">+</button>
       </div>`;
     }).join("");
@@ -506,7 +565,8 @@
       const config = {
         duracion: Number($("#oDur").value), paso: Number($("#oPaso").value), margen: Number($("#oMargen").value),
         antelacionHoras: Number($("#oAnt").value), diasVista: Number($("#oVista").value),
-        semana, bloqueos: bloqueos.filter((f) => f >= hoy), ocupado
+        semana, bloqueos: bloqueos.filter((f) => f >= hoy), ocupado,
+        bajoPeticion: [...$$(".ag-hrow")].filter((row) => !row.querySelector(".ag-hday input").checked && row.querySelector(".ag-bp input").checked).map((row) => Number(row.dataset.dow))
       };
       accion(ev.currentTarget, { a: "config", config }, "Horario guardado.");
     });

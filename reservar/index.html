@@ -89,10 +89,16 @@
             </div>
             <div class="rs-dows" id="dows"></div>
             <div class="rs-days" id="days"></div>
+            <div class="rs-legend" id="legend"></div>
           </div>
           <div class="rs-times">
             <p class="rs-times-day" id="timesDay"></p>
             <div class="rs-times-list" id="times"></div>
+            <div class="rs-ask" id="askBox" hidden>
+              <p class="rs-ask-t" id="askTitle"></p>
+              <p class="rs-ask-b" id="askBody"></p>
+              <div class="rs-franjas" id="franjas" hidden></div>
+            </div>
           </div>
         </div>
         <p class="rs-empty" id="noSlots" hidden data-t="noSlots">Ahora mismo no hay huecos libres. Escríbeme por Discord y lo cuadramos.</p>
@@ -127,9 +133,9 @@
       <!-- HECHO -->
       <div class="rs-pane rs-done" id="pane4" hidden>
         <div class="rs-done-mark"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <h2 class="rs-h" data-t="doneTitle">¡Solicitud enviada!</h2>
+        <h2 class="rs-h" id="doneTitle" data-t="doneTitle">¡Solicitud enviada!</h2>
         <p class="rs-done-when" id="doneWhen"></p>
-        <p data-t="doneBody">Te he guardado el hueco. Lo reviso y te confirmo por correo o por Discord. Mientras tanto, ten a mano una partida reciente o tu OP.GG.</p>
+        <p id="doneBody" data-t="doneBody">Te he guardado el hueco. Lo reviso y te confirmo por correo o por Discord. Mientras tanto, ten a mano una partida reciente o tu OP.GG.</p>
         <div class="rs-discord">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.369A19.79 19.79 0 0 0 15.885 3c-.22.402-.457.94-.63 1.36a18.27 18.27 0 0 0-5.51 0A9.6 9.6 0 0 0 9.115 3a19.74 19.74 0 0 0-4.435 1.37C1.87 8.06 1.14 11.65 1.47 15.19a19.9 19.9 0 0 0 6.03 3.04c.49-.66.92-1.37 1.29-2.11-.71-.26-1.39-.59-2.03-.98.17-.12.34-.25.5-.38a14.2 14.2 0 0 0 12.06 0c.17.13.33.26.5.38-.64.39-1.32.72-2.03.98.37.74.8 1.45 1.29 2.11a19.85 19.85 0 0 0 6.03-3.04c.4-4.1-.66-7.66-2.8-10.82ZM9.68 13.28c-.83 0-1.5-.77-1.5-1.71 0-.94.66-1.71 1.5-1.71.85 0 1.52.78 1.5 1.71 0 .94-.65 1.71-1.5 1.71Zm6.64 0c-.83 0-1.5-.77-1.5-1.71 0-.94.66-1.71 1.5-1.71.85 0 1.52.78 1.5 1.71 0 .94-.65 1.71-1.5 1.71Z"/></svg>
           <p class="rs-discord-k" data-t="dcKicker">Siguiente paso</p>

@@ -69,7 +69,8 @@
   }
 
   /* ---------- backend de demostración ---------- */
-  const DEMO_KEY = "grx-reservas-demo-v1";
+  const DEMO_KEY = "grx-reservas-demo-v2";
+  const uid = () => "d" + Math.random().toString(36).slice(2, 9);
 
   function estadoDemo() {
     try {
@@ -77,26 +78,35 @@
       if (s && s.config) return s;
     } catch (e) {}
     const hoy = partes(new Date(), ZONA).fecha;
-    const ev = (dias, hora, mins, extra) => {
-      const ini = enZona(sumarDias(hoy, dias), hora, ZONA);
-      return Object.assign({ id: "d" + Math.random().toString(36).slice(2, 9), cal: "coaching", coaching: true,
+    const ev = (fecha, hora, mins, extra) => {
+      const ini = enZona(fecha, hora, ZONA);
+      return Object.assign({ id: uid(), cal: "coaching", coaching: true,
         inicio: ini.toISOString(), fin: new Date(ini.getTime() + mins * 60000).toISOString(), estado: "confirmada", descripcion: "" }, extra);
     };
+    const nota = (fecha, extra) => Object.assign({ id: uid(), cal: "coaching", coaching: true, diaEntero: true,
+      inicio: enZona(fecha, "00:00", ZONA).toISOString(), fin: enZona(sumarDias(fecha, 1), "00:00", ZONA).toISOString(), descripcion: "" }, extra);
+    // Próximos días laborables y el próximo sábado, contando desde mañana.
+    const lab = [], sab = [];
+    for (let i = 1; i <= 8; i++) { const f = sumarDias(hoy, i); (dowDeFecha(f) <= 5 ? lab : dowDeFecha(f) === 6 ? sab : []).push(f); }
+    const tramos = [["15:00", "16:00"], ["16:30", "17:30"]];
     const s = {
       config: {
-        duracion: 90, paso: 30, margen: 0, antelacionHoras: 12, diasVista: 21,
-        semana: { 1: [["16:00", "22:00"]], 2: [["16:00", "22:00"]], 3: [["16:00", "22:00"]], 4: [["16:00", "22:00"]], 5: [["16:00", "21:00"]], 6: [["11:00", "14:00"]], 7: [] },
-        bloqueos: [], ocupado: ["coaching", "principal"]
+        duracion: 60, paso: 30, margen: 0, antelacionHoras: 12, diasVista: 7,
+        semana: { 1: tramos, 2: tramos, 3: tramos, 4: tramos, 5: tramos, 6: [], 7: [] },
+        bloqueos: [], bajoPeticion: [6, 7], ocupado: ["coaching", "principal"]
       },
       eventos: [
-        ev(1, "17:00", 90, { titulo: "Coaching · Alumno demo (sesión 2/3)", nombre: "Alumno demo", discord: "alumno_demo", opgg: "https://op.gg/es/lol/summoners/euw/Demo-EUW" }),
-        ev(2, "19:30", 90, { titulo: "Coaching · Otro alumno", nombre: "Otro alumno" }),
-        ev(3, "16:00", 120, { cal: "principal", coaching: false, titulo: "Evento personal (demo)", estado: "ocupado" }),
-        ev(4, "18:00", 90, {
+        ev(lab[0], "15:00", 60, { titulo: "Coaching · Alumno demo (sesión 2/3)", nombre: "Alumno demo", discord: "alumno_demo", opgg: "https://op.gg/es/lol/summoners/euw/Demo-EUW" }),
+        ev(lab[0], "16:30", 60, {
           titulo: "⏳ Solicitud · Jugador demo (Pack 3 sesiones (40 €))", estado: "pendiente", tipo: "pack3",
           nombre: "Jugador demo", discord: "jugador_demo", email: "demo@ejemplo.com", riot: "Demo#EUW", servidor: "EUW",
-          opgg: "https://op.gg/es/lol/summoners/euw/Demo-EUW", rol: "Jungla", objetivo: "Ejemplo: me pierdo en el mid game y no sé qué hacer después de la primera torre.", idioma: "es"
-        })
+          opgg: "https://op.gg/es/lol/summoners/euw/Demo-EUW", rol: "Jungla", objetivo: "Ejemplo: me pierdo en el mid game.", idioma: "es"
+        }),
+        ev(lab[1], "15:00", 60, { titulo: "Coaching · Otro alumno", nombre: "Otro alumno", email: "otro@ejemplo.com" }),
+        ev(lab[1], "16:30", 60, { titulo: "Coaching · Tercer alumno (sesión 1/5)", nombre: "Tercer alumno" }),
+        nota(lab[1], { titulo: "⌛ Lista de espera · Esperando demo", estado: "espera", nombre: "Esperando demo", discord: "espera_demo", email: "espera@ejemplo.com", tipo: "individual", rol: "Mid" }),
+        ev(lab[2], "16:00", 120, { cal: "principal", coaching: false, titulo: "Evento personal (demo)", estado: "ocupado" }),
+        nota(sab[0], { titulo: "❔ Consulta · Finde demo (tarde)", estado: "consulta", franja: "tarde", nombre: "Finde demo", discord: "finde_demo", email: "finde@ejemplo.com", tipo: "pack3", rol: "ADC", objetivo: "Solo puedo los fines de semana." })
       ]
     };
     guardarDemo(s);
@@ -104,7 +114,8 @@
   }
   function guardarDemo(s) { try { localStorage.setItem(DEMO_KEY, JSON.stringify(s)); } catch (e) {} }
 
-  function huecosDemo(s) {
+  /** Igual que calcularDias_() del script: huecos, días completos y días bajo petición. */
+  function diasDemo(s) {
     const c = s.config;
     const ahora = Date.now();
     const minimo = ahora + c.antelacionHoras * 3600e3;
@@ -112,24 +123,35 @@
     const ocup = s.eventos.filter((e) => !e.diaEntero && (e.coaching || c.ocupado.includes(e.cal)))
       .map((e) => [Date.parse(e.inicio), Date.parse(e.fin)]);
     const hoy = partes(new Date(ahora), ZONA).fecha;
-    const out = [];
+    const huecos = [], completos = [], peticion = [];
     for (let i = 0; i <= c.diasVista; i++) {
       const fecha = sumarDias(hoy, i);
       if (c.bloqueos.includes(fecha)) continue;
-      (c.semana[dowDeFecha(fecha)] || []).forEach(([a, b]) => {
+      const dow = dowDeFecha(fecha);
+      const tramos = c.semana[dow] || [];
+      if (!tramos.length) {
+        if (i > 0 && (c.bajoPeticion || []).includes(dow)) peticion.push(fecha);
+        continue;
+      }
+      let posibles = 0, libres = 0;
+      tramos.forEach(([a, b]) => {
         const ini = enZona(fecha, a, ZONA).getTime(), fin = enZona(fecha, b, ZONA).getTime();
         for (let t = ini; t + dur <= fin; t += paso) {
           if (t < minimo) continue;
+          posibles++;
           const e = t + dur;
-          if (!ocup.some((o) => t < o[1] + margen && e + margen > o[0])) out.push(new Date(t).toISOString());
+          if (!ocup.some((o) => t < o[1] + margen && e + margen > o[0])) { huecos.push(new Date(t).toISOString()); libres++; }
         }
       });
+      if (posibles && !libres) completos.push(fecha);
     }
-    return [...new Set(out)].sort();
+    return { huecos: [...new Set(huecos)].sort(), completos, peticion };
   }
+  const huecosDemo = (s) => diasDemo(s).huecos;
 
   const TITULO_TIPO = { individual: "", pack3: " (sesión 1/3)", pack5: " (sesión 1/5)", pack: " (sesión ?/?)", equipo: "" };
   const NOMBRE_TIPO = { individual: "Sesión individual (15 €)", pack3: "Pack 3 sesiones (40 €)", pack5: "Pack 5 sesiones (60 €)", pack: "Siguiente sesión de mi pack", equipo: "Sesión de equipo (desde 25 €)" };
+  const FRANJA = { manana: "mañana", tarde: "tarde", igual: "cualquier hora" };
 
   async function falso(metodo, d) {
     await new Promise((r) => setTimeout(r, 350));
@@ -139,17 +161,36 @@
       if (!e) throw new Error("no-existe");
       return e;
     };
+    const esperaDe = (inicio) => {
+      const f = partes(new Date(inicio), ZONA).fecha;
+      return s.eventos.filter((x) => x.estado === "espera" && partes(new Date(x.inicio), ZONA).fecha === f).map((x) => ({ nombre: x.nombre, discord: x.discord }));
+    };
     switch (d.a) {
       case "huecos":
-        return { ok: true, zona: ZONA, duracion: s.config.duracion, huecos: huecosDemo(s) };
+        return Object.assign({ ok: true, zona: ZONA, duracion: s.config.duracion }, diasDemo(s));
       case "solicitar": {
         if (!huecosDemo(s).includes(new Date(d.inicio).toISOString())) throw new Error("ocupado");
         const ini = new Date(d.inicio);
         s.eventos.push({
-          id: "d" + Date.now(), cal: "coaching", coaching: true, estado: "pendiente",
+          id: uid(), cal: "coaching", coaching: true, estado: "pendiente",
           titulo: `⏳ Solicitud · ${d.nombre} (${NOMBRE_TIPO[d.tipo] || NOMBRE_TIPO.individual})`,
           inicio: ini.toISOString(), fin: new Date(ini.getTime() + s.config.duracion * 60000).toISOString(),
           tipo: d.tipo, nombre: d.nombre, discord: d.discord, email: d.email, riot: d.riot, servidor: d.servidor, rol: d.rol, objetivo: d.objetivo, idioma: d.idioma
+        });
+        guardarDemo(s);
+        return { ok: true };
+      }
+      case "consulta":
+      case "espera": {
+        const dias = diasDemo(s);
+        if (!(d.a === "consulta" ? dias.peticion : dias.completos).includes(d.fecha)) throw new Error("fecha");
+        const franja = FRANJA[d.franja] ? d.franja : "igual";
+        s.eventos.push({
+          id: uid(), cal: "coaching", coaching: true, diaEntero: true, estado: d.a,
+          titulo: d.a === "consulta" ? `❔ Consulta · ${d.nombre} (${FRANJA[franja]})` : `⌛ Lista de espera · ${d.nombre}`,
+          inicio: enZona(d.fecha, "00:00", ZONA).toISOString(), fin: enZona(sumarDias(d.fecha, 1), "00:00", ZONA).toISOString(),
+          franja: d.a === "consulta" ? franja : "", tipo: d.tipo, nombre: d.nombre, discord: d.discord, email: d.email, riot: d.riot,
+          servidor: d.servidor, rol: d.rol, objetivo: d.objetivo, idioma: d.idioma
         });
         guardarDemo(s);
         return { ok: true };
@@ -158,10 +199,12 @@
         return { ok: true };
       case "semana": {
         const desde = Date.parse(d.desde), hasta = Date.parse(d.hasta);
+        const hoy0 = enZona(partes(new Date(), ZONA).fecha, "00:00", ZONA).getTime();
         return {
           ok: true, zona: ZONA, config: s.config, huecos: huecosDemo(s),
           eventos: s.eventos.filter((e) => Date.parse(e.fin) > desde && Date.parse(e.inicio) < hasta),
-          pendientes: s.eventos.filter((e) => e.estado === "pendiente" && Date.parse(e.inicio) > Date.now())
+          pendientes: s.eventos.filter((e) => e.estado === "pendiente" && Date.parse(e.inicio) > Date.now()),
+          consultas: s.eventos.filter((e) => (e.estado === "consulta" || e.estado === "espera") && Date.parse(e.inicio) >= hoy0)
         };
       }
       case "aprobar": {
@@ -172,14 +215,23 @@
         return { ok: true };
       }
       case "rechazar":
-      case "cancelar":
-        buscar(d.id);
+      case "cancelar": {
+        const e = buscar(d.id);
+        s.eventos = s.eventos.filter((x) => x.id !== d.id);
+        guardarDemo(s);
+        return { ok: true, espera: esperaDe(e.inicio) };
+      }
+      case "quitar": {
+        const e = buscar(d.id);
+        if (e.estado !== "consulta" && e.estado !== "espera") throw new Error("no-es-consulta");
         s.eventos = s.eventos.filter((x) => x.id !== d.id);
         guardarDemo(s);
         return { ok: true };
+      }
       case "asignar":
-        s.eventos.push({ id: "d" + Date.now(), cal: "coaching", coaching: true, estado: "confirmada", titulo: d.titulo || `Coaching · ${d.nombre}`,
+        s.eventos.push({ id: uid(), cal: "coaching", coaching: true, estado: "confirmada", titulo: d.titulo || `Coaching · ${d.nombre}`,
           inicio: new Date(d.inicio).toISOString(), fin: new Date(d.fin).toISOString(), nombre: d.nombre, discord: d.discord, email: d.email, riot: d.riot });
+        if (d.quitar) s.eventos = s.eventos.filter((x) => !(x.id === d.quitar && (x.estado === "consulta" || x.estado === "espera")));
         guardarDemo(s);
         return { ok: true };
       case "config":
