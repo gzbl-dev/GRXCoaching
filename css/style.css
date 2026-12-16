@@ -1427,3 +1427,13 @@ html[data-lang="en"]:not([data-i18n-ready]) body {
 .clips-follow-sep { color: var(--panel-border); font-weight: 700; }
 .btn-twitch svg { color: #a970ff; }
 @media (max-width: 560px) { .clips-follow-sep { display: none; } }
+
+/* Alternativa a la reserva web: hablar antes por Discord */
+.packs-discord {
+  margin: 28px auto 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.packs-discord strong { color: var(--text); }
+.steps-cta { margin: 26px 0 0; }

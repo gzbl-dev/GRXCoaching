@@ -1,0 +1,49 @@
+# Reservas de grx.coach · instalación (una vez, ~10 min)
+
+`grx.coach/reservar/` (alumnos) y `grx.coach/agenda/` (tu panel) guardan todo en tu calendario
+**COACHING GRX** a través de este script de Google. Es gratis y no necesita servidor.
+
+1. Entra en <https://script.google.com> con **gzlbernal@gmail.com** (la cuenta dueña de COACHING GRX)
+   → **Nuevo proyecto**. Ponle de nombre `GRX Reservas`.
+2. Borra lo que haya en `Código.gs` y pega el contenido de `Codigo.gs`.
+3. ⚙️ **Configuración del proyecto** → marca «Mostrar el archivo de manifiesto appsscript.json».
+   Vuelve al editor, abre `appsscript.json` y pega el de esta carpeta.
+4. ⚙️ **Configuración del proyecto → Propiedades del script → Añadir propiedad**:
+   - `ADMIN_TOKEN` = una contraseña larga inventada por ti. Es la del panel `/agenda/`.
+   - (Opcional) `DISCORD_WEBHOOK` = URL de un webhook de un canal privado de tu servidor,
+     si quieres que te avise ahí de cada solicitud (Ajustes del canal → Integraciones → Webhooks).
+5. En el editor elige la función `probar` y pulsa **Ejecutar**. Google pedirá permisos
+   (calendario, enviar correos, tareas programadas): acéptalos. En el registro debe salir
+   «Calendario: COACHING GRX» y «Recordatorios: activados ahora».
+   Opcional: ejecuta `probarCorreos` para recibir en tu correo los 4 correos de ejemplo.
+6. **Implementar → Nueva implementación** → tipo **Aplicación web**:
+   - Ejecutar como: **Yo**
+   - Quién tiene acceso: **Cualquier usuario**
+   Copia la URL que acaba en `/exec`.
+7. Pega esa URL en `reservar/config.js` (`api: "https://script.google.com/macros/s/…/exec"`).
+8. Abre `/agenda/`, entra con tu `ADMIN_TOKEN` y pulsa **Horario** para poner tus horas.
+
+## Si cambias el código
+
+1. Pega el código nuevo (y `appsscript.json` si ha cambiado) y guarda.
+2. Ejecuta `probar` otra vez por si pide permisos nuevos.
+3. Implementar → **Gestionar implementaciones** → lápiz → Versión: **Nueva versión** → Implementar.
+   Así la URL no cambia.
+
+## Cómo funciona
+
+- Huecos libres = tu horario semanal − lo que haya en los calendarios marcados como
+  «ocupado» (por defecto COACHING GRX y el principal). Los eventos de día entero no bloquean.
+- Una solicitud crea «⏳ Solicitud · Nombre (tipo)» en amarillo en COACHING GRX, que bloquea el hueco.
+  Te llega un correo (y un mensaje de Discord, si pusiste el webhook) y al alumno un correo
+  de «solicitud recibida».
+- Al aprobarla pasa a «Coaching · Nombre (sesión 1/3)» y el alumno recibe la confirmación.
+  Si la rechazas, se borra y le llega un aviso.
+- Recordatorio al alumno el mismo día, 5 h antes (`RECORDATORIO_HORAS`). Nunca antes de las 9:00;
+  si la sesión es antes de las 10:00, la víspera a las 21:00. Si apruebas con menos de 5 h de margen,
+  no se manda. Lo revisa una tarea de Google cada 15 minutos (`recordatorios`).
+- El correo de confirmación lleva botón «Añadir a Google Calendar» y un .ics adjunto (Apple/Outlook).
+- Si el alumno no está en España, los correos le dicen también su hora local.
+- Como mucho 2 solicitudes pendientes por correo. Hay un campo oculto que frena a los bots.
+- Los textos de los correos están al final de `Codigo.gs` (`CORREOS`).
+- La contraseña y el webhook viven solo en Propiedades del script, nunca en el repo (es público).

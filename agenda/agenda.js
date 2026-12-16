@@ -1,0 +1,535 @@
+/* GRX · panel privado de la agenda */
+(function () {
+  "use strict";
+  const R = window.GRXReservas;
+  const Z = R.ZONA;
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => (el || document).querySelectorAll(s);
+  const TOKEN_KEY = "grx-agenda-token";
+  const HORA_PX = 56; // alto de una hora en la rejilla
+  const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+  const DIAS_C = ["L", "M", "X", "J", "V", "S", "D"];
+  const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const TIPOS = {
+    individual: "Sesión individual (15 €)", pack3: "Pack 3 sesiones (40 €)", pack5: "Pack 5 sesiones (60 €)",
+    pack: "Siguiente sesión de su pack", equipo: "Sesión de equipo (desde 25 €)"
+  };
+  const SUFIJO = { individual: "", pack3: " (sesión 1/3)", pack5: " (sesión 1/5)", pack: " (sesión ?/?)", equipo: "" };
+
+  const guardado = {
+    get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: (k) => { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  const st = {
+    token: guardado.get(TOKEN_KEY) || "",
+    lunes: lunesDe(R.partes(new Date(), Z).fecha),
+    datos: null,
+    diaMovil: null,
+    cargando: false
+  };
+
+  /* ---------- utilidades ---------- */
+  function lunesDe(fecha) { return R.sumarDias(fecha, 1 - R.dowDeFecha(fecha)); }
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const hm = (d) => R.partes(d, Z).hora;
+  const minToHm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const hmToMin = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const fFecha = (f) => { const [, m, d] = f.split("-").map(Number); return `${d} ${MESES[m - 1]}`; };
+  const fLarga = (d) => {
+    const p = R.partes(d, Z);
+    return `${DIAS[p.dow - 1].toLowerCase()} ${fFecha(p.fecha)} · ${p.hora}`;
+  };
+  const movil = () => window.matchMedia("(max-width: 760px)").matches;
+
+  let toastT;
+  function toast(msg, malo) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.toggle("bad", !!malo);
+    t.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+
+  async function api(datos) {
+    try {
+      return await R.post(Object.assign({ token: st.token }, datos));
+    } catch (e) {
+      if (String(e.message) === "token") { salir(); throw e; }
+      throw e;
+    }
+  }
+
+  /* ---------- acceso ---------- */
+  function pedirLogin() { $("#login").hidden = false; $("#loginPass").focus(); }
+  function salir() {
+    guardado.del(TOKEN_KEY);
+    st.token = "";
+    pedirLogin();
+  }
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    st.token = $("#loginPass").value.trim();
+    $("#loginErr").hidden = true;
+    try {
+      await R.post({ a: "login", token: st.token });
+      guardado.set(TOKEN_KEY, st.token);
+      $("#login").hidden = true;
+      $("#loginPass").value = "";
+      cargar();
+    } catch (err) {
+      $("#loginErr").hidden = false;
+      $("#loginErr").textContent = String(err.message) === "token" ? "Contraseña incorrecta." : "No conecto con Google. Revisa la URL en reservar/config.js.";
+    }
+  });
+  $("#bSalir").addEventListener("click", () => { if (confirm("¿Cerrar la sesión en este dispositivo?")) salir(); });
+
+  /* ---------- carga ---------- */
+  async function cargar() {
+    if (!st.token) return pedirLogin();
+    st.cargando = true;
+    $("#cal").classList.add("is-loading");
+    const desde = R.enZona(st.lunes, "00:00", Z), hasta = R.enZona(R.sumarDias(st.lunes, 7), "00:00", Z);
+    try {
+      st.datos = await api({ a: "semana", desde: desde.toISOString(), hasta: hasta.toISOString() });
+      pintar();
+    } catch (e) {
+      if (String(e.message) !== "token") toast("No he podido cargar la agenda: " + e.message, true);
+    } finally {
+      st.cargando = false;
+      $("#cal").classList.remove("is-loading");
+    }
+  }
+
+  /* ---------- pintado ---------- */
+  function pintar() {
+    const d = st.datos;
+    if (!d) return;
+    const fin = R.sumarDias(st.lunes, 6);
+    const [y] = fin.split("-");
+    $("#range").textContent = `${fFecha(st.lunes)} – ${fFecha(fin)} ${y}`;
+    pintarPendientes();
+    pintarStats();
+    pintarRejilla();
+  }
+
+  function pintarPendientes() {
+    const lista = (st.datos.pendientes || []).slice().sort((a, b) => a.inicio.localeCompare(b.inicio));
+    $("#pendCount").textContent = lista.length;
+    $("#pendCount").classList.toggle("hot", lista.length > 0);
+    const box = $("#pending");
+    if (!lista.length) { box.innerHTML = `<p class="ag-empty">No hay solicitudes pendientes.</p>`; return; }
+    box.innerHTML = lista.map((e) => `
+      <button type="button" class="ag-req" data-id="${esc(e.id)}">
+        <span class="ag-req-when">${esc(fLarga(new Date(e.inicio)))}</span>
+        <b>${esc(e.nombre || e.titulo)}</b>
+        <span class="ag-req-meta">${esc(TIPOS[e.tipo] || "")}${e.rol ? " · " + esc(e.rol) : ""}</span>
+      </button>`).join("");
+    $$(".ag-req", box).forEach((b) => b.addEventListener("click", () => abrirEvento(lista.find((x) => x.id === b.dataset.id))));
+  }
+
+  function pintarStats() {
+    const ev = st.datos.eventos.filter((e) => e.coaching && !e.diaEntero);
+    const conf = ev.filter((e) => e.estado === "confirmada").length;
+    const pend = ev.filter((e) => e.estado === "pendiente").length;
+    const desde = Date.parse(R.enZona(st.lunes, "00:00", Z).toISOString());
+    const hasta = Date.parse(R.enZona(R.sumarDias(st.lunes, 7), "00:00", Z).toISOString());
+    const libres = (st.datos.huecos || []).filter((h) => { const t = Date.parse(h); return t >= desde && t < hasta; });
+    // Huecos que no se pisan entre sí: cuántas sesiones más cabrían de verdad.
+    const dur = st.datos.config.duracion * 60000;
+    let caben = 0, ultimo = -Infinity;
+    libres.map(Date.parse).sort((a, b) => a - b).forEach((t) => { if (t >= ultimo) { caben++; ultimo = t + dur; } });
+    $("#stats").innerHTML = `
+      <div><dt>Confirmadas</dt><dd>${conf}</dd></div>
+      <div><dt>Pendientes</dt><dd>${pend}</dd></div>
+      <div><dt>Caben más</dt><dd>${caben}</dd></div>`;
+  }
+
+  function rangoHoras() {
+    const c = st.datos.config;
+    let min = 24 * 60, max = 0;
+    Object.values(c.semana).forEach((tr) => tr.forEach(([a, b]) => { min = Math.min(min, hmToMin(a)); max = Math.max(max, hmToMin(b)); }));
+    st.datos.eventos.forEach((e) => {
+      if (e.diaEntero) return;
+      const a = R.partes(new Date(e.inicio), Z), b = R.partes(new Date(e.fin), Z);
+      min = Math.min(min, a.minutos);
+      max = Math.max(max, b.fecha > a.fecha ? 24 * 60 : b.minutos);
+    });
+    if (min >= max) { min = 15 * 60; max = 23 * 60; }
+    min = Math.max(0, Math.floor(min / 60) * 60 - 60);
+    max = Math.min(24 * 60, Math.ceil(max / 60) * 60 + 60);
+    return [min, max];
+  }
+
+  /** Reparte en carriles los eventos que se solapan dentro de un día. */
+  function carriles(evs) {
+    evs.sort((a, b) => a.ini - b.ini || b.fin - a.fin);
+    let grupo = [], finGrupo = -1;
+    const cerrar = () => {
+      const lanes = [];
+      grupo.forEach((e) => {
+        let i = lanes.findIndex((f) => f <= e.ini);
+        if (i < 0) { i = lanes.length; lanes.push(0); }
+        lanes[i] = e.fin;
+        e.lane = i;
+      });
+      grupo.forEach((e) => { e.lanes = lanes.length; });
+      grupo = [];
+    };
+    evs.forEach((e) => {
+      if (grupo.length && e.ini >= finGrupo) cerrar();
+      grupo.push(e);
+      finGrupo = Math.max(finGrupo, e.fin);
+    });
+    if (grupo.length) cerrar();
+    return evs;
+  }
+
+  function pintarRejilla() {
+    const c = st.datos.config;
+    const [hMin, hMax] = rangoHoras();
+    const px = HORA_PX / 60;
+    const alto = (hMax - hMin) * px;
+    const hoy = R.partes(new Date(), Z).fecha;
+    const dias = [...Array(7)].map((_, i) => R.sumarDias(st.lunes, i));
+    if (!st.diaMovil || !dias.includes(st.diaMovil)) st.diaMovil = dias.includes(hoy) ? hoy : dias[0];
+    const visibles = movil() ? [st.diaMovil] : dias;
+
+    // Pestañas de día (móvil)
+    $("#dayTabs").innerHTML = dias.map((f, i) => {
+      const n = st.datos.eventos.filter((e) => e.coaching && !e.diaEntero && R.partes(new Date(e.inicio), Z).fecha === f).length;
+      return `<button type="button" data-f="${f}" class="${f === st.diaMovil ? "is-on" : ""}${f === hoy ? " today" : ""}"><small>${DIAS_C[i]}</small><b>${Number(f.slice(8))}</b>${n ? `<i>${n}</i>` : ""}</button>`;
+    }).join("");
+    $$("#dayTabs button").forEach((b) => b.addEventListener("click", () => { st.diaMovil = b.dataset.f; pintarRejilla(); }));
+
+    const grid = $("#grid");
+    grid.style.setProperty("--cols", visibles.length);
+    let html = `<div class="ag-corner"></div>`;
+    visibles.forEach((f) => {
+      const i = R.dowDeFecha(f) - 1;
+      const bloq = c.bloqueos.includes(f);
+      html += `<div class="ag-dh${f === hoy ? " today" : ""}${bloq ? " blocked" : ""}"><small>${DIAS[i].slice(0, 3)}</small><b>${Number(f.slice(8))}</b>${bloq ? "<em>libre</em>" : ""}</div>`;
+    });
+    html += `<div class="ag-hours" style="height:${alto}px">`;
+    for (let m = hMin; m < hMax; m += 60) html += `<span style="top:${(m - hMin) * px}px">${minToHm(m)}</span>`;
+    html += `</div>`;
+
+    visibles.forEach((f) => {
+      const dow = R.dowDeFecha(f);
+      const bloq = c.bloqueos.includes(f);
+      html += `<div class="ag-col${f === hoy ? " today" : ""}" data-f="${f}" style="height:${alto}px">`;
+      for (let m = hMin; m < hMax; m += 60) html += `<i class="ag-line" style="top:${(m - hMin) * px}px"></i>`;
+      if (!bloq) {
+        (c.semana[dow] || []).forEach(([a, b]) => {
+          const top = (hmToMin(a) - hMin) * px, h = (hmToMin(b) - hmToMin(a)) * px;
+          html += `<div class="ag-avail" style="top:${top}px;height:${h}px"></div>`;
+        });
+      }
+      // Eventos del día (recortados al día)
+      const ini0 = R.enZona(f, "00:00", Z).getTime(), fin0 = R.enZona(R.sumarDias(f, 1), "00:00", Z).getTime();
+      const evs = st.datos.eventos
+        .filter((e) => !e.diaEntero && Date.parse(e.fin) > ini0 && Date.parse(e.inicio) < fin0)
+        .map((e) => {
+          const a = Math.max(Date.parse(e.inicio), ini0), b = Math.min(Date.parse(e.fin), fin0);
+          return { e, ini: (a - ini0) / 60000, fin: (b - ini0) / 60000 };
+        });
+      carriles(evs).forEach((x) => {
+        const e = x.e;
+        const top = (Math.max(x.ini, hMin) - hMin) * px;
+        const h = Math.max(22, (Math.min(x.fin, hMax) - Math.max(x.ini, hMin)) * px - 2);
+        const w = 100 / x.lanes;
+        const cls = !e.coaching ? "busy" : e.estado === "pendiente" ? "pend" : "conf";
+        const titulo = !e.coaching ? e.titulo || "Ocupado" : e.estado === "pendiente" ? e.nombre || e.titulo.replace(/^⏳ Solicitud · /, "") : e.titulo.replace(/^✓ /, "");
+        html += `<button type="button" class="ag-ev ${cls}${h < 44 ? " short" : ""}" data-id="${esc(e.id)}" style="top:${top}px;height:${h}px;left:calc(${x.lane * w}% + 2px);width:calc(${w}% - 4px)">
+          <span class="ag-ev-t">${esc(hm(new Date(e.inicio)))}–${esc(hm(new Date(e.fin)))}</span>
+          <b>${e.estado === "pendiente" ? "Solicitud · " : ""}${esc(titulo)}</b></button>`;
+      });
+      if (f === hoy) {
+        const ahora = R.partes(new Date(), Z).minutos;
+        if (ahora >= hMin && ahora <= hMax) html += `<i class="ag-now" style="top:${(ahora - hMin) * px}px"></i>`;
+      }
+      html += `</div>`;
+    });
+    grid.innerHTML = html;
+    grid.dataset.hmin = hMin;
+
+    $$(".ag-ev", grid).forEach((b) => b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      abrirEvento(st.datos.eventos.find((x) => x.id === b.dataset.id));
+    }));
+    $$(".ag-col", grid).forEach((col) => col.addEventListener("click", (ev) => {
+      if (ev.target.closest(".ag-ev")) return;
+      const r = col.getBoundingClientRect();
+      const min = hMin + Math.floor(((ev.clientY - r.top) / px) / 15) * 15;
+      abrirAsignar(col.dataset.f, minToHm(Math.max(0, Math.min(min, 24 * 60 - 15))));
+    }));
+  }
+
+  /* ---------- modal ---------- */
+  function modal(titulo, html) {
+    $("#modalTitle").textContent = titulo;
+    $("#modalBody").innerHTML = html;
+    $("#modal").hidden = false;
+    document.body.classList.add("ag-noscroll");
+    const f = $("#modalBody input, #modalBody textarea, #modalBody button");
+    if (f && !movil()) f.focus();
+  }
+  function cerrarModal() {
+    $("#modal").hidden = true;
+    document.body.classList.remove("ag-noscroll");
+  }
+  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" || e.target.closest("[data-close]")) cerrarModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal").hidden) cerrarModal(); });
+
+  async function accion(btn, datos, ok) {
+    const txt = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Un momento…";
+    try {
+      await api(datos);
+      cerrarModal();
+      toast(ok);
+      await cargar();
+    } catch (e) {
+      toast("Error: " + e.message, true);
+      btn.disabled = false;
+      btn.textContent = txt;
+    }
+  }
+
+  function fila(k, v, html) {
+    if (!v) return "";
+    return `<div class="ag-kv"><dt>${k}</dt><dd>${html ? v : esc(v)}</dd></div>`;
+  }
+
+  function abrirEvento(e) {
+    if (!e) return;
+    const ini = new Date(e.inicio), fin = new Date(e.fin);
+    const cuando = `${fLarga(ini)}–${hm(fin)}`;
+    if (!e.coaching) {
+      modal(e.titulo || "Ocupado", `<p class="ag-when">${esc(cuando)}</p><p class="ag-muted">Evento de otro de tus calendarios. Bloquea ese hueco para las reservas; se cambia en Google Calendar.</p>`);
+      return;
+    }
+    const opgg = e.opgg ? `<a href="${esc(e.opgg)}" target="_blank" rel="noopener">${esc(e.riot || "OP.GG")}</a>` : "";
+    const datos = `<dl class="ag-kvs">
+      ${fila("Tipo", TIPOS[e.tipo])}
+      ${fila("Discord", e.discord)}
+      ${fila("Correo", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : "", true)}
+      ${opgg ? fila("Cuenta", opgg + (e.servidor ? ` <span class="ag-muted">${esc(e.servidor)}</span>` : ""), true) : fila("Riot ID", e.riot)}
+      ${fila("Rol", e.rol)}
+      ${fila("Objetivo", e.objetivo)}
+      ${e.estado === "confirmada" ? fila("Recordatorio", e.recordado === "no-hacia-falta" ? "No hace falta (confirmada con poca antelación)" : e.recordado ? "Enviado el " + e.recordado : e.email ? "Se le enviará el mismo día, unas 5 h antes" : "Sin correo: no se envía") : ""}
+    </dl>`;
+    const descripcion = !e.nombre && e.descripcion ? `<pre class="ag-desc">${esc(e.descripcion.replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, ""))}</pre>` : "";
+
+    if (e.estado === "pendiente") {
+      const sug = `${e.tipo === "equipo" ? "Coaching equipo · " : "Coaching · "}${e.nombre || ""}${SUFIJO[e.tipo] || ""}`;
+      modal("Solicitud de " + (e.nombre || "alumno"), `
+        <p class="ag-when">${esc(cuando)}</p>${datos}${descripcion}
+        <label class="ag-f"><span>Título en el calendario</span><input id="mTitulo" value="${esc(sug)}"></label>
+        <label class="ag-f"><span>Mensaje para el alumno <em>(opcional, va en el correo)</em></span><textarea id="mNota" rows="2"></textarea></label>
+        ${e.email ? `<label class="ag-check"><input type="checkbox" id="mAvisar" checked> Avisarle por correo</label>` : ""}
+        <div class="ag-mact">
+          <button type="button" class="btn btn-ghost" id="mNo">Rechazar</button>
+          <button type="button" class="btn btn-primary" id="mSi">Aprobar</button>
+        </div>`);
+      const avisar = () => ($("#mAvisar") ? $("#mAvisar").checked : false);
+      $("#mSi").addEventListener("click", (ev) => accion(ev.currentTarget, { a: "aprobar", id: e.id, titulo: $("#mTitulo").value.trim(), nota: $("#mNota").value.trim(), avisar: avisar() }, "Aprobada y apuntada en COACHING GRX."));
+      $("#mNo").addEventListener("click", (ev) => {
+        if (!confirm(`¿Rechazar la solicitud de ${e.nombre || "este alumno"}? Se borra del calendario.`)) return;
+        accion(ev.currentTarget, { a: "rechazar", id: e.id, nota: $("#mNota").value.trim(), avisar: avisar() }, "Solicitud rechazada.");
+      });
+      return;
+    }
+
+    modal(e.titulo.replace(/^✓ /, ""), `
+      <p class="ag-when">${esc(cuando)}</p>${datos}${descripcion}
+      ${e.email ? `<label class="ag-f"><span>Mensaje si la cancelas <em>(opcional)</em></span><textarea id="mNota" rows="2"></textarea></label>
+      <label class="ag-check"><input type="checkbox" id="mAvisar" checked> Avisarle por correo si la cancelo</label>` : ""}
+      <div class="ag-mact">
+        <button type="button" class="btn btn-ghost ag-danger" id="mCancel">Cancelar sesión</button>
+        <button type="button" class="btn btn-primary" data-close>Cerrar</button>
+      </div>
+      <p class="ag-muted ag-small">Para moverla de hora o cambiar el texto, edítala en Google Calendar.</p>`);
+    $("#mCancel").addEventListener("click", (ev) => {
+      if (!confirm(`¿Cancelar «${e.titulo}»? Se borra del calendario.`)) return;
+      accion(ev.currentTarget, { a: "cancelar", id: e.id, nota: $("#mNota") ? $("#mNota").value.trim() : "", avisar: $("#mAvisar") ? $("#mAvisar").checked : false }, "Sesión cancelada.");
+    });
+  }
+
+  /* ---------- asignar a mano ---------- */
+  function abrirAsignar(fecha, hora) {
+    const c = st.datos ? st.datos.config : { duracion: 90 };
+    fecha = fecha || R.partes(new Date(), Z).fecha;
+    hora = hora || "17:00";
+    const durs = [...new Set([60, 75, 90, 120, c.duracion])].sort((a, b) => a - b);
+    modal("Asignar coaching", `
+      <form id="fAsig" class="ag-form">
+        <div class="ag-row3">
+          <label class="ag-f"><span>Día</span><input type="date" name="fecha" value="${fecha}" required></label>
+          <label class="ag-f"><span>Hora</span><input type="time" name="hora" value="${hora}" step="900" required></label>
+          <label class="ag-f"><span>Duración</span><select name="dur">${durs.map((d) => `<option value="${d}"${d === c.duracion ? " selected" : ""}>${d} min</option>`).join("")}</select></label>
+        </div>
+        <label class="ag-f"><span>Alumno</span><input name="nombre" required maxlength="40" placeholder="Nick"></label>
+        <div class="ag-row2">
+          <label class="ag-f"><span>Sesión nº <em>(opcional)</em></span><input name="n" type="number" min="1" max="20" inputmode="numeric"></label>
+          <label class="ag-f"><span>de</span><select name="de"><option value="">—</option><option>3</option><option>5</option></select></label>
+        </div>
+        <div class="ag-row2">
+          <label class="ag-f"><span>Discord</span><input name="discord" maxlength="40"></label>
+          <label class="ag-f"><span>Correo</span><input name="email" type="email" maxlength="120"></label>
+        </div>
+        <div class="ag-row2">
+          <label class="ag-f"><span>Riot ID u OP.GG</span><input name="riot" maxlength="120" placeholder="Nombre#EUW"></label>
+          <label class="ag-f"><span>Servidor</span><select name="servidor"><option>EUW</option><option>EUNE</option><option>NA</option><option>LAN</option><option>LAS</option></select></label>
+        </div>
+        <label class="ag-f"><span>Notas</span><textarea name="notas" rows="2" maxlength="600"></textarea></label>
+        <p class="ag-warn" id="aWarn" hidden></p>
+        <div class="ag-mact">
+          <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Apuntar</button>
+        </div>
+      </form>`);
+    const f = $("#fAsig");
+    const choque = () => {
+      const ini = R.enZona(f.fecha.value, f.hora.value, Z).getTime();
+      const fin = ini + Number(f.dur.value) * 60000;
+      const x = (st.datos ? st.datos.eventos : []).find((e) => !e.diaEntero && Date.parse(e.inicio) < fin && Date.parse(e.fin) > ini);
+      $("#aWarn").hidden = !x;
+      if (x) $("#aWarn").textContent = `Ojo: se solapa con «${x.titulo}».`;
+    };
+    ["fecha", "hora", "dur"].forEach((n) => f[n].addEventListener("change", choque));
+    choque();
+    f.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      if (!f.fecha.value || !f.hora.value || !f.nombre.value.trim()) return;
+      const ini = R.enZona(f.fecha.value, f.hora.value, Z);
+      const fin = new Date(ini.getTime() + Number(f.dur.value) * 60000);
+      const n = f.n.value, de = f.de.value;
+      const titulo = `Coaching · ${f.nombre.value.trim()}${n && de ? ` (sesión ${n}/${de})` : n ? ` (sesión ${n})` : ""}`;
+      accion(f.querySelector("[type=submit]"), {
+        a: "asignar", inicio: ini.toISOString(), fin: fin.toISOString(), titulo,
+        nombre: f.nombre.value.trim(), discord: f.discord.value.trim(), email: f.email.value.trim(),
+        riot: f.riot.value.trim(), servidor: f.servidor.value, notas: f.notas.value.trim()
+      }, "Apuntado en COACHING GRX.");
+    });
+  }
+  $("#bAsignar").addEventListener("click", () => abrirAsignar(st.diaMovil));
+
+  /* ---------- horario ---------- */
+  async function abrirHorario() {
+    const c = JSON.parse(JSON.stringify(st.datos.config));
+    let cals = [];
+    try { cals = (await api({ a: "calendarios" })).calendarios || []; } catch (e) {}
+
+    const tramoHtml = (a, b) => `<span class="ag-tramo"><input type="time" value="${a}" step="900"><i>–</i><input type="time" value="${b}" step="900"><button type="button" class="ag-mini" data-del title="Quitar">×</button></span>`;
+    const filas = DIAS.map((d, i) => {
+      const tr = c.semana[i + 1] || [];
+      return `<div class="ag-hrow" data-dow="${i + 1}">
+        <label class="ag-hday"><input type="checkbox" ${tr.length ? "checked" : ""}><b>${d}</b></label>
+        <div class="ag-tramos">${tr.map(([a, b]) => tramoHtml(a, b)).join("")}<em class="ag-off">No disponible</em></div>
+        <button type="button" class="ag-mini" data-add title="Añadir tramo">+</button>
+      </div>`;
+    }).join("");
+
+    modal("Tu horario", `
+      <p class="ag-muted">Horas de España en las que aceptas coachings. Lo que ya tengas en tus calendarios se descuenta solo.</p>
+      <div class="ag-hgrid" id="hGrid">${filas}</div>
+      <div class="ag-row3 ag-opts">
+        <label class="ag-f"><span>Duración de la sesión</span><select id="oDur">${[60, 75, 90, 105, 120].map((v) => `<option value="${v}"${v === c.duracion ? " selected" : ""}>${v} min</option>`).join("")}</select></label>
+        <label class="ag-f"><span>Ofrecer horas cada</span><select id="oPaso">${[15, 30, 60].map((v) => `<option value="${v}"${v === c.paso ? " selected" : ""}>${v} min</option>`).join("")}</select></label>
+        <label class="ag-f"><span>Descanso entre sesiones</span><select id="oMargen">${[0, 10, 15, 30].map((v) => `<option value="${v}"${v === c.margen ? " selected" : ""}>${v ? v + " min" : "Ninguno"}</option>`).join("")}</select></label>
+        <label class="ag-f"><span>Antelación mínima</span><select id="oAnt">${[2, 6, 12, 24, 48].map((v) => `<option value="${v}"${v === c.antelacionHoras ? " selected" : ""}>${v} h</option>`).join("")}</select></label>
+        <label class="ag-f"><span>Mostrar hasta</span><select id="oVista">${[7, 14, 21, 30, 45].map((v) => `<option value="${v}"${v === c.diasVista ? " selected" : ""}>${v} días</option>`).join("")}</select></label>
+      </div>
+      <div class="ag-f"><span>Días libres <em>(sin coachings ese día)</em></span>
+        <div class="ag-blq"><input type="date" id="bFecha"><button type="button" class="btn btn-ghost ag-sm" id="bAdd">Añadir</button></div>
+        <div class="ag-chips" id="bList"></div>
+      </div>
+      ${cals.length ? `<div class="ag-f"><span>Calendarios que te ocupan</span><div class="ag-cals">${cals.map((k) => `<label class="ag-check"><input type="checkbox" value="${esc(k.id)}" ${c.ocupado.includes(k.id) ? "checked" : ""} ${k.nombre === "COACHING GRX" ? "disabled" : ""}> ${esc(k.nombre)}</label>`).join("")}</div></div>` : ""}
+      <div class="ag-mact">
+        <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+        <button type="button" class="btn btn-primary" id="hSave">Guardar horario</button>
+      </div>`);
+
+    const sync = (row) => {
+      const on = row.querySelector(".ag-hday input").checked;
+      const n = row.querySelectorAll(".ag-tramo").length;
+      if (on && !n) row.querySelector(".ag-off").insertAdjacentHTML("beforebegin", tramoHtml("16:00", "22:00"));
+      row.classList.toggle("off", !on);
+    };
+    $$(".ag-hrow").forEach((row) => {
+      sync(row);
+      row.querySelector(".ag-hday input").addEventListener("change", () => sync(row));
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("[data-add]")) {
+          const tr = row.querySelectorAll(".ag-tramo");
+          const ultimo = tr.length ? tr[tr.length - 1].querySelectorAll("input")[1].value : "16:00";
+          const fin = minToHm(Math.min(24 * 60 - 15, hmToMin(ultimo) + 120));
+          row.querySelector(".ag-off").insertAdjacentHTML("beforebegin", tramoHtml(ultimo, fin));
+          row.querySelector(".ag-hday input").checked = true;
+          row.classList.remove("off");
+        }
+        if (e.target.closest("[data-del]")) {
+          e.target.closest(".ag-tramo").remove();
+          if (!row.querySelectorAll(".ag-tramo").length) { row.querySelector(".ag-hday input").checked = false; row.classList.add("off"); }
+        }
+      });
+    });
+
+    let bloqueos = c.bloqueos.slice().sort();
+    const hoy = R.partes(new Date(), Z).fecha;
+    const pintarBloq = () => {
+      $("#bList").innerHTML = bloqueos.filter((f) => f >= hoy).map((f) => `<span class="ag-chip">${DIAS[R.dowDeFecha(f) - 1].slice(0, 3)} ${fFecha(f)}<button type="button" data-f="${f}" aria-label="Quitar">×</button></span>`).join("") || `<span class="ag-muted ag-small">Ninguno.</span>`;
+      $$("#bList button").forEach((b) => b.addEventListener("click", () => { bloqueos = bloqueos.filter((x) => x !== b.dataset.f); pintarBloq(); }));
+    };
+    pintarBloq();
+    $("#bAdd").addEventListener("click", () => {
+      const f = $("#bFecha").value;
+      if (f && !bloqueos.includes(f)) { bloqueos.push(f); bloqueos.sort(); pintarBloq(); }
+    });
+
+    $("#hSave").addEventListener("click", (ev) => {
+      const semana = {};
+      let mal = false;
+      $$(".ag-hrow").forEach((row) => {
+        const on = row.querySelector(".ag-hday input").checked;
+        semana[row.dataset.dow] = on ? [...row.querySelectorAll(".ag-tramo")].map((t) => {
+          const [a, b] = [...t.querySelectorAll("input")].map((i) => i.value);
+          if (!a || !b || a >= b) mal = true;
+          return [a, b];
+        }) : [];
+      });
+      if (mal) return toast("Hay un tramo con la hora de fin antes que la de inicio.", true);
+      const ocupado = cals.length ? [...$$(".ag-cals input:checked")].map((i) => i.value) : c.ocupado;
+      const config = {
+        duracion: Number($("#oDur").value), paso: Number($("#oPaso").value), margen: Number($("#oMargen").value),
+        antelacionHoras: Number($("#oAnt").value), diasVista: Number($("#oVista").value),
+        semana, bloqueos: bloqueos.filter((f) => f >= hoy), ocupado
+      };
+      accion(ev.currentTarget, { a: "config", config }, "Horario guardado.");
+    });
+  }
+  $("#bHorario").addEventListener("click", () => { if (st.datos) abrirHorario(); });
+
+  /* ---------- navegación ---------- */
+  $("#prevW").addEventListener("click", () => { st.lunes = R.sumarDias(st.lunes, -7); st.diaMovil = null; cargar(); });
+  $("#nextW").addEventListener("click", () => { st.lunes = R.sumarDias(st.lunes, 7); st.diaMovil = null; cargar(); });
+  $("#todayW").addEventListener("click", () => { st.lunes = lunesDe(R.partes(new Date(), Z).fecha); st.diaMovil = null; cargar(); });
+  $("#bLink").addEventListener("click", async () => {
+    const url = "https://grx.coach/reservar/";
+    try { await navigator.clipboard.writeText(url); toast("Copiado: " + url); } catch (e) { prompt("Enlace para los alumnos:", url); }
+  });
+  let ancho = movil();
+  window.addEventListener("resize", () => { if (movil() !== ancho) { ancho = movil(); pintar(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && st.token && !st.cargando) cargar(); });
+  setInterval(() => { if (!document.hidden && st.datos) pintarRejilla(); }, 60000);
+
+  if (R.demo) {
+    $("#demoBar").hidden = false;
+    $("#demoReset").addEventListener("click", () => { R.reiniciarDemo(); cargar(); });
+    if (!st.token) st.token = "demo";
+  }
+  cargar();
+})();

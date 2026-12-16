@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" data-i18n-ready="true">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reserva tu coaching de LoL | GRX</title>
+<meta name="description" content="Elige día y hora para tu coaching individual de League of Legends con GRX, jungla Grandmaster y head coach de Oxygen Gaming.">
+<meta name="theme-color" content="#0b0708">
+<link rel="canonical" href="https://grx.coach/reservar/">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:title" content="Reserva tu coaching de LoL con GRX">
+<meta property="og:description" content="Elige día y hora para tu coaching individual de League of Legends.">
+<meta property="og:image" content="https://grx.coach/assets/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="reservar.css">
+</head>
+<body class="rs-body">
+<div class="bg-fx" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../">
+      <img class="brand-mark" src="../assets/logo-mark.svg" alt="GRX">
+      <span class="brand-name">GRX COACHING</span>
+    </a>
+    <a class="rs-back" href="../" data-t="back">← Volver a grx.coach</a>
+    <div class="lang-switch" role="group" aria-label="Idioma">
+      <button type="button" class="lang-btn" data-lang="es">ES</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<p class="rs-demo" id="demoBar" hidden data-t="demo">Modo demo: los huecos y las reservas son de ejemplo y no se envían a nadie.</p>
+
+<main class="rs-wrap">
+  <section class="rs-card">
+    <aside class="rs-side">
+      <div class="rs-coach">
+        <img src="../assets/hero-portrait.webp" alt="" width="72" height="72">
+        <div>
+          <p class="rs-coach-name">Gonzalo “GRX”</p>
+          <p class="rs-coach-role" data-t="role">Jungla Grandmaster · Head coach de Oxygen Gaming</p>
+        </div>
+      </div>
+      <h1 class="rs-title" data-t="title">Reserva tu coaching</h1>
+      <ul class="rs-meta">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="metaTime">60–90 minutos</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H4z"/><path d="M9 20h6M12 16v4"/></svg><span data-t="metaWhere">Por Discord, compartiendo pantalla</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span id="tzLabel"></span></li>
+      </ul>
+
+      <div class="rs-summary" id="summary" hidden>
+        <p class="rs-summary-k" data-t="yourChoice">Tu reserva</p>
+        <p class="rs-summary-type" id="sumType"></p>
+        <p class="rs-summary-when" id="sumWhen"></p>
+        <p class="rs-summary-es" id="sumSpain"></p>
+      </div>
+
+      <p class="rs-note" data-t="note">Es una solicitud: el hueco queda reservado para ti y te confirmo por correo o Discord.</p>
+    </aside>
+
+    <div class="rs-main">
+      <ol class="rs-steps" id="steps">
+        <li data-step="1"><span>1</span><b data-t="s1">Sesión</b></li>
+        <li data-step="2"><span>2</span><b data-t="s2">Día y hora</b></li>
+        <li data-step="3"><span>3</span><b data-t="s3">Tus datos</b></li>
+      </ol>
+
+      <!-- PASO 1 -->
+      <div class="rs-pane" id="pane1">
+        <h2 class="rs-h" data-t="q1">¿Qué quieres reservar?</h2>
+        <div class="rs-types" id="types" role="radiogroup"></div>
+      </div>
+
+      <!-- PASO 2 -->
+      <div class="rs-pane" id="pane2" hidden>
+        <h2 class="rs-h" data-t="q2">Elige día y hora</h2>
+        <div class="rs-picker">
+          <div class="rs-cal">
+            <div class="rs-cal-head">
+              <button type="button" class="rs-icon" id="prevMonth" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <p id="monthLabel"></p>
+              <button type="button" class="rs-icon" id="nextMonth" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+            <div class="rs-dows" id="dows"></div>
+            <div class="rs-days" id="days"></div>
+          </div>
+          <div class="rs-times">
+            <p class="rs-times-day" id="timesDay"></p>
+            <div class="rs-times-list" id="times"></div>
+          </div>
+        </div>
+        <p class="rs-empty" id="noSlots" hidden data-t="noSlots">Ahora mismo no hay huecos libres. Escríbeme por Discord y lo cuadramos.</p>
+        <div class="rs-actions">
+          <button type="button" class="btn btn-ghost" data-go="1" data-t="backBtn">Atrás</button>
+          <button type="button" class="btn btn-primary" id="to3" disabled data-t="next">Continuar</button>
+        </div>
+      </div>
+
+      <!-- PASO 3 -->
+      <form class="rs-pane rs-form" id="pane3" hidden novalidate>
+        <h2 class="rs-h" data-t="q3">Tus datos</h2>
+        <div class="rs-grid">
+          <label class="rs-field"><span data-t="fName">Nombre o nick</span><input name="nombre" required maxlength="40" autocomplete="nickname"></label>
+          <label class="rs-field"><span data-t="fDiscord">Usuario de Discord</span><input name="discord" required maxlength="40" placeholder="tu_usuario"></label>
+          <label class="rs-field rs-span2"><span data-t="fEmail">Correo</span><input name="email" type="email" required maxlength="120" autocomplete="email"><small data-t="fEmailHint">Para mandarte la confirmación.</small></label>
+          <label class="rs-field"><span data-t="fRiot">Riot ID u OP.GG</span><input name="riot" maxlength="120" placeholder="Nombre#EUW"></label>
+          <label class="rs-field"><span data-t="fServer">Servidor</span>
+            <select name="servidor"><option>EUW</option><option>EUNE</option><option>NA</option><option>LAN</option><option>LAS</option><option>BR</option><option>OCE</option><option>TR</option><option>KR</option></select>
+          </label>
+          <fieldset class="rs-field rs-span2 rs-roles"><legend data-t="fRole">Tu rol</legend><div id="roles"></div></fieldset>
+          <label class="rs-field rs-span2"><span data-t="fGoal">¿Qué quieres mejorar?</span><textarea name="objetivo" rows="3" maxlength="600" data-tp="fGoalPh"></textarea></label>
+          <input class="rs-trap" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+        <p class="rs-error" id="formError" role="alert" hidden></p>
+        <div class="rs-actions">
+          <button type="button" class="btn btn-ghost" data-go="2" data-t="backBtn">Atrás</button>
+          <button type="submit" class="btn btn-primary" id="send" data-t="send">Enviar solicitud</button>
+        </div>
+      </form>
+
+      <!-- HECHO -->
+      <div class="rs-pane rs-done" id="pane4" hidden>
+        <div class="rs-done-mark"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2 class="rs-h" data-t="doneTitle">¡Solicitud enviada!</h2>
+        <p class="rs-done-when" id="doneWhen"></p>
+        <p data-t="doneBody">Te he guardado el hueco. Lo reviso y te confirmo por correo o por Discord. Mientras tanto, ten a mano una partida reciente o tu OP.GG.</p>
+        <div class="rs-discord">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.369A19.79 19.79 0 0 0 15.885 3c-.22.402-.457.94-.63 1.36a18.27 18.27 0 0 0-5.51 0A9.6 9.6 0 0 0 9.115 3a19.74 19.74 0 0 0-4.435 1.37C1.87 8.06 1.14 11.65 1.47 15.19a19.9 19.9 0 0 0 6.03 3.04c.49-.66.92-1.37 1.29-2.11-.71-.26-1.39-.59-2.03-.98.17-.12.34-.25.5-.38a14.2 14.2 0 0 0 12.06 0c.17.13.33.26.5.38-.64.39-1.32.72-2.03.98.37.74.8 1.45 1.29 2.11a19.85 19.85 0 0 0 6.03-3.04c.4-4.1-.66-7.66-2.8-10.82ZM9.68 13.28c-.83 0-1.5-.77-1.5-1.71 0-.94.66-1.71 1.5-1.71.85 0 1.52.78 1.5 1.71 0 .94-.65 1.71-1.5 1.71Zm6.64 0c-.83 0-1.5-.77-1.5-1.71 0-.94.66-1.71 1.5-1.71.85 0 1.52.78 1.5 1.71 0 .94-.65 1.71-1.5 1.71Z"/></svg>
+          <p class="rs-discord-k" data-t="dcKicker">Siguiente paso</p>
+          <p class="rs-discord-t" data-t="dcTitle">Únete a mi Discord</p>
+          <p class="rs-discord-b" data-t="dcBody">Ahí te escribo para confirmar y es donde hacemos la sesión. Si tienes dudas, escríbeme a gromixlol.</p>
+          <a class="btn btn-primary" href="https://discord.gg/baMFcSazEA" target="_blank" rel="noopener" data-t="dcBtn">Unirme al Discord</a>
+        </div>
+        <a class="rs-done-back" href="../" data-t="doneBack">Volver a grx.coach</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="reservar.js"></script>
+</body>
+</html>

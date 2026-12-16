@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" data-i18n-ready="true">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda | GRX</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0708">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="agenda.css">
+</head>
+<body class="ag-body">
+
+<!-- Acceso -->
+<div class="ag-login" id="login" hidden>
+  <form class="ag-login-box" id="loginForm">
+    <img src="../assets/logo-mark.svg" alt="" width="52" height="52">
+    <h1>Agenda GRX</h1>
+    <p>Panel privado de reservas.</p>
+    <input type="password" id="loginPass" placeholder="Contraseña" autocomplete="current-password" required>
+    <button class="btn btn-primary" type="submit">Entrar</button>
+    <p class="ag-login-err" id="loginErr" hidden>Contraseña incorrecta.</p>
+  </form>
+</div>
+
+<header class="ag-top">
+  <a class="ag-brand" href="../"><img src="../assets/logo-mark.svg" alt="" width="30" height="30"><span>Agenda</span></a>
+  <div class="ag-week">
+    <button class="ag-ico" id="prevW" type="button" aria-label="Semana anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="ag-today" id="todayW" type="button">Hoy</button>
+    <button class="ag-ico" id="nextW" type="button" aria-label="Semana siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <p class="ag-range" id="range"></p>
+  </div>
+  <div class="ag-acts">
+    <button class="ag-btn" id="bLink" type="button" title="Copiar el enlace para los alumnos"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Enlace</span></button>
+    <button class="ag-btn" id="bHorario" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Horario</span></button>
+    <button class="ag-btn pri" id="bAsignar" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Asignar</span></button>
+    <button class="ag-btn ghost" id="bSalir" type="button" title="Cerrar sesión en este dispositivo"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
+  </div>
+</header>
+<p class="ag-demo" id="demoBar" hidden>Modo demo: datos de ejemplo guardados solo en este navegador. <button type="button" id="demoReset">Reiniciar demo</button></p>
+
+<main class="ag-main">
+  <aside class="ag-side">
+    <section class="ag-box">
+      <h2>Solicitudes <span class="ag-count" id="pendCount">0</span></h2>
+      <div id="pending" class="ag-pending"></div>
+    </section>
+    <section class="ag-box">
+      <h2>Esta semana</h2>
+      <dl class="ag-stats" id="stats"></dl>
+    </section>
+    <section class="ag-box ag-legend">
+      <p><i class="lg-free"></i>Horas en tu horario</p>
+      <p><i class="lg-conf"></i>Coaching confirmado</p>
+      <p><i class="lg-pend"></i>Solicitud pendiente</p>
+      <p><i class="lg-busy"></i>Ocupado (otros calendarios)</p>
+    </section>
+  </aside>
+
+  <section class="ag-cal" id="cal">
+    <div class="ag-daytabs" id="dayTabs"></div>
+    <div class="ag-grid-wrap" id="gridWrap">
+      <div class="ag-grid" id="grid"></div>
+    </div>
+    <p class="ag-hint">Pulsa un hueco vacío para asignar un alumno a esa hora.</p>
+  </section>
+</main>
+
+<!-- Modal genérico -->
+<div class="ag-modal" id="modal" hidden>
+  <div class="ag-modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="ag-x" type="button" data-close aria-label="Cerrar">×</button>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="ag-toast" id="toast" role="status" hidden></div>
+
+<script src="../reservar/config.js"></script>
+<script src="../reservar/api.js"></script>
+<script src="agenda.js"></script>
+</body>
+</html>
