@@ -107,7 +107,9 @@
         nota(lab[1], { titulo: "⌛ Lista de espera · Esperando demo", estado: "espera", nombre: "Esperando demo", discord: "espera_demo", email: "espera@ejemplo.com", tipo: "individual", rol: "Mid" }),
         ev(lab[2], "16:00", 120, { cal: "principal", coaching: false, titulo: "Evento personal (demo)", estado: "ocupado" }),
         nota(sab[0], { titulo: "❔ Consulta · Finde demo (tarde)", estado: "consulta", franja: "tarde", nombre: "Finde demo", discord: "finde_demo", email: "finde@ejemplo.com", tipo: "pack3", rol: "ADC", objetivo: "Solo puedo los fines de semana." })
-      ]
+      ],
+      equipos: [{ id: "eq_1_1", recibido: new Date(Date.now() - 3 * 3600e3).toISOString(), nombre: "Capitán demo", discord: "capi_demo", email: "equipo@ejemplo.com",
+        equipo: "Equipo demo", formato: "clash", elo: "Esmeralda-Diamante", disponibilidad: "Martes y jueves por la tarde", objetivo: "Draft y comunicación en Clash.", idioma: "es" }]
     };
     guardarDemo(s);
     return s;
@@ -199,6 +201,10 @@
         return { ok: true };
       case "equipo":
         if (!d.nombre || !d.discord) throw new Error("faltan");
+        s.equipos = s.equipos || [];
+        s.equipos.unshift({ id: "eq_" + Date.now() + "_1", recibido: new Date().toISOString(), nombre: d.nombre, discord: d.discord, email: d.email,
+          equipo: d.equipo || "", formato: d.formato || "", elo: d.elo || "", disponibilidad: d.disponibilidad || "", objetivo: d.objetivo || "", idioma: d.idioma });
+        guardarDemo(s);
         return { ok: true };
       case "login":
         return { ok: true };
@@ -209,7 +215,8 @@
           ok: true, zona: ZONA, config: s.config, huecos: huecosDemo(s),
           eventos: s.eventos.filter((e) => Date.parse(e.fin) > desde && Date.parse(e.inicio) < hasta),
           pendientes: s.eventos.filter((e) => e.estado === "pendiente" && Date.parse(e.inicio) > Date.now()),
-          consultas: s.eventos.filter((e) => (e.estado === "consulta" || e.estado === "espera") && Date.parse(e.inicio) >= hoy0)
+          consultas: s.eventos.filter((e) => (e.estado === "consulta" || e.estado === "espera") && Date.parse(e.inicio) >= hoy0),
+          equipos: s.equipos || []
         };
       }
       case "aprobar": {
@@ -227,6 +234,7 @@
         return { ok: true, espera: esperaDe(e.inicio) };
       }
       case "quitar": {
+        if (String(d.id).startsWith("eq_")) { s.equipos = (s.equipos || []).filter((x) => x.id !== d.id); guardarDemo(s); return { ok: true }; }
         const e = buscar(d.id);
         if (e.estado !== "consulta" && e.estado !== "espera") throw new Error("no-es-consulta");
         s.eventos = s.eventos.filter((x) => x.id !== d.id);
@@ -236,6 +244,7 @@
       case "asignar":
         s.eventos.push({ id: uid(), cal: "coaching", coaching: true, estado: "confirmada", titulo: d.titulo || `Coaching · ${d.nombre}`,
           inicio: new Date(d.inicio).toISOString(), fin: new Date(d.fin).toISOString(), nombre: d.nombre, discord: d.discord, email: d.email, riot: d.riot });
+        if (d.quitar) s.equipos = (s.equipos || []).filter((x) => x.id !== d.quitar);
         if (d.quitar) s.eventos = s.eventos.filter((x) => !(x.id === d.quitar && (x.estado === "consulta" || x.estado === "espera")));
         guardarDemo(s);
         return { ok: true };

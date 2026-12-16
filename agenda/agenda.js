@@ -119,19 +119,59 @@
   const fechaDe = (e) => R.partes(new Date(e.inicio), Z).fecha;
   const fDiaTxt = (f) => `${DIAS[R.dowDeFecha(f) - 1]} ${fFecha(f)}`;
 
+  const FORMATO = { flex: "Flex", clash: "Clash", torneo: "Torneo o liga", otro: "Otro" };
+  const haceCuanto = (iso) => {
+    const min = Math.round((Date.now() - Date.parse(iso)) / 60000);
+    return min < 60 ? `hace ${Math.max(min, 1)} min` : min < 1440 ? `hace ${Math.round(min / 60)} h` : `hace ${Math.round(min / 1440)} días`;
+  };
+
   function pintarConsultas() {
     const lista = (st.datos.consultas || []).slice().sort((a, b) => a.inicio.localeCompare(b.inicio));
-    $("#consCount").textContent = lista.length;
-    $("#consCount").classList.toggle("hot", lista.length > 0);
+    const equipos = st.datos.equipos || [];
+    $("#consCount").textContent = lista.length + equipos.length;
+    $("#consCount").classList.toggle("hot", lista.length + equipos.length > 0);
     const box = $("#consultas");
-    if (!lista.length) { box.innerHTML = `<p class="ag-empty">Nadie esperando.</p>`; return; }
-    box.innerHTML = lista.map((e) => `
+    if (!lista.length && !equipos.length) { box.innerHTML = `<p class="ag-empty">Nadie esperando.</p>`; return; }
+    box.innerHTML = equipos.map((e) => `
+      <button type="button" class="ag-req team" data-eq="${esc(e.id)}">
+        <span class="ag-req-when">Sesión de equipo${e.formato ? " · " + esc(FORMATO[e.formato] || "") : ""} · ${esc(haceCuanto(e.recibido))}</span>
+        <b>${esc(e.equipo || e.nombre)}</b>
+        <span class="ag-req-meta">${e.equipo ? esc(e.nombre) + " · " : ""}Discord: ${esc(e.discord || "—")}</span>
+      </button>`).join("") + lista.map((e) => `
       <button type="button" class="ag-req ${e.estado === "espera" ? "wait" : "ask"}" data-id="${esc(e.id)}">
         <span class="ag-req-when">${esc(fDiaTxt(fechaDe(e)))} · ${e.estado === "espera" ? "Lista de espera" : "Bajo petición, " + esc(FRANJA[e.franja] || "")}</span>
         <b>${esc(e.nombre || e.titulo)}</b>
         <span class="ag-req-meta">Discord: ${esc(e.discord || "—")}${e.rol ? " · " + esc(e.rol) : ""}</span>
       </button>`).join("");
-    $$(".ag-req", box).forEach((b) => b.addEventListener("click", () => abrirConsulta(lista.find((x) => x.id === b.dataset.id))));
+    $$(".ag-req[data-id]", box).forEach((b) => b.addEventListener("click", () => abrirConsulta(lista.find((x) => x.id === b.dataset.id))));
+    $$(".ag-req[data-eq]", box).forEach((b) => b.addEventListener("click", () => abrirEquipo(equipos.find((x) => x.id === b.dataset.eq))));
+  }
+
+  function abrirEquipo(e) {
+    if (!e) return;
+    modal("Sesión de equipo · " + (e.equipo || e.nombre), `
+      <p class="ag-when">Recibida ${esc(fLarga(new Date(e.recibido)))}${e.idioma === "en" ? " · en inglés" : ""}</p>
+      <dl class="ag-kvs">
+        ${fila("Contacto", e.nombre)}
+        ${fila("Discord", e.discord)}
+        ${fila("Correo", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : "", true)}
+        ${fila("Equipo", e.equipo)}
+        ${fila("Para", FORMATO[e.formato])}
+        ${fila("Elo", e.elo)}
+        ${fila("Disponibilidad", e.disponibilidad)}
+        ${fila("Qué quieren", e.objetivo)}
+      </dl>
+      <p class="ag-muted ag-small" style="margin:0 0 4px">Al alumno no le llega ningún correo automático: contéstale por correo o escríbele por Discord.</p>
+      <div class="ag-mact">
+        <button type="button" class="btn btn-ghost ag-danger" id="eQuitar">Quitar de la lista</button>
+        <button type="button" class="btn btn-primary" id="eAsignar">Asignar hora</button>
+      </div>`);
+    $("#eQuitar").addEventListener("click", (ev) => {
+      if (!confirm(`¿Quitar la petición de ${e.equipo || e.nombre}? No se le avisa.`)) return;
+      accion(ev.currentTarget, { a: "quitar", id: e.id }, "Quitada de la lista.");
+    });
+    $("#eAsignar").addEventListener("click", () => abrirAsignar(null, null,
+      { nombre: e.equipo || e.nombre, discord: e.discord, email: e.email, quitar: e.id, equipo: true }));
   }
 
   function abrirConsulta(e) {
@@ -465,7 +505,7 @@
       const ini = R.enZona(f.fecha.value, f.hora.value, Z);
       const fin = new Date(ini.getTime() + Number(f.dur.value) * 60000);
       const n = f.n.value, de = f.de.value;
-      const titulo = `Coaching · ${f.nombre.value.trim()}${n && de ? ` (sesión ${n}/${de})` : n ? ` (sesión ${n})` : ""}`;
+      const titulo = `${pre.equipo ? "Coaching equipo · " : "Coaching · "}${f.nombre.value.trim()}${n && de ? ` (sesión ${n}/${de})` : n ? ` (sesión ${n})` : ""}`;
       accion(f.querySelector("[type=submit]"), {
         a: "asignar", inicio: ini.toISOString(), fin: fin.toISOString(), titulo,
         nombre: f.nombre.value.trim(), discord: f.discord.value.trim(), email: f.email.value.trim(),

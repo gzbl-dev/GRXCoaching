@@ -55,6 +55,8 @@
 - Sesión de equipo: no elige día ni hora. Es un formulario corto (contacto, equipo, para qué, elo,
   disponibilidad y qué quieren trabajar) que te llega por correo y Discord. Si respondes al correo,
   le contestas directamente. Al alumno no le llega nada. Máximo 3 mensajes por correo cada 6 h.
+  También sale en el panel, en «Consultas y lista de espera» (se guarda en Propiedades del script
+  con claves `eq_…` y se borra sola a los 60 días): «Asignar hora» o «Quitar de la lista».
 - Como mucho 2 solicitudes pendientes por correo. Hay un campo oculto que frena a los bots.
 - Los textos de los correos están al final de `Codigo.gs` (`CORREOS`).
 - Velocidad: los datos de cada evento van juntos en la etiqueta `grx_datos` (estado, correo, objetivo

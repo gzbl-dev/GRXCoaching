@@ -473,7 +473,39 @@ function equipo_(d) {
     'Idioma de la web: ' + (d.idioma === 'en' ? 'inglés' : 'español')
   ].join('\n');
   avisarme_('Sesión de equipo: ' + (equipo || nombre) + (formato ? ' (' + FORMATOS[formato] + ')' : ''), cuerpo, email);
+  // Se guarda también para verla en el panel («Consultas»). No va al calendario porque no tiene fecha.
+  try {
+    var id = 'eq_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    PropertiesService.getScriptProperties().setProperty(id, JSON.stringify({
+      id: id, recibido: new Date().toISOString(), nombre: nombre, discord: discord, email: email, equipo: equipo,
+      formato: formato, elo: elo, disponibilidad: disponibilidad, objetivo: objetivo, idioma: d.idioma === 'en' ? 'en' : 'es' }));
+  } catch (x) {}
   return { ok: true };
+}
+
+/** Peticiones de equipo guardadas (las de más de 60 días se borran solas). */
+function equipos_() {
+  var props = PropertiesService.getScriptProperties(), todas = props.getProperties(), lista = [];
+  var limite = Date.now() - 60 * 86400 * 1000;
+  Object.keys(todas).forEach(function (k) {
+    if (k.indexOf('eq_') !== 0) return;
+    try {
+      var o = JSON.parse(todas[k]);
+      if (Date.parse(o.recibido) < limite) props.deleteProperty(k);
+      else lista.push(o);
+    } catch (x) { props.deleteProperty(k); }
+  });
+  return lista.sort(function (a, b) { return a.recibido < b.recibido ? 1 : -1; });
+}
+
+function equiposSeguro_() {
+  try { return equipos_(); } catch (x) { return []; }
+}
+
+function quitarEquipo_(id) {
+  if (!/^eq_\d+_\d+$/.test(String(id))) return false;
+  PropertiesService.getScriptProperties().deleteProperty(String(id));
+  return true;
 }
 
 /** Quién está en lista de espera el día de esa fecha. */
@@ -498,6 +530,7 @@ function avisarListaEspera_(inicio) {
 }
 
 function quitar_(d) {
+  if (quitarEquipo_(d.id)) return { ok: true };
   var ev = eventoCoaching_(d.id);
   var e = ev.getTag('grx_estado');
   if (e !== 'consulta' && e !== 'espera') throw new Error('no-es-consulta');
@@ -558,7 +591,7 @@ function semana_(d) {
   var consultas = coach.getEvents(hoy, new Date(Date.now() + 120 * 86400 * 1000))
     .filter(function (ev) { var e = ev.getTag('grx_estado'); return e === 'consulta' || e === 'espera'; })
     .map(function (ev) { return datosEvento_(ev, coach.getId(), true); });
-  return { ok: true, zona: ZONA, config: c, eventos: eventos, pendientes: pendientes, consultas: consultas, huecos: calcularHuecos_(c) };
+  return { ok: true, zona: ZONA, config: c, eventos: eventos, pendientes: pendientes, consultas: consultas, equipos: equiposSeguro_(), huecos: calcularHuecos_(c) };
 }
 
 function eventoCoaching_(id) {
@@ -634,7 +667,7 @@ function asignar_(d) {
   var ev = cal_().createEvent(titulo, inicio, fin, { description: desc });
   guardarDatos_(ev, { estado: 'confirmada', email: d.email ? limpio_(d.email, 120) : '', nombre: nombre,
                       discord: d.discord ? limpio_(d.discord, 40) : '', opgg: opgg });
-  if (d.quitar) {
+  if (d.quitar && !quitarEquipo_(d.quitar)) {
     try {
       var q = cal_().getEventById(String(d.quitar));
       if (q && /^(consulta|espera)$/.test(q.getTag('grx_estado') || '')) q.deleteEvent();

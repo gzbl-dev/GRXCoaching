@@ -70,6 +70,7 @@
   transition: background 0.15s;
 }
 .ag-req:hover { background: rgb(var(--goldhi-rgb) / 0.14); }
+.ag-req.team { border-style: solid; border-color: rgb(var(--goldhi-rgb) / 0.55); }
 .ag-req.wait { border-style: solid; border-color: rgb(var(--gold-rgb) / 0.8); background: rgb(var(--gold-rgb) / 0.14); }
 .ag-req-when { font-size: 0.78rem; color: var(--gold-bright); font-weight: 700; }
 .ag-req-when::first-letter { text-transform: uppercase; }

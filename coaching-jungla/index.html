@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coaching de jungla LoL · Jungla Grandmaster | GRX</title>
-<meta name="description" content="Coaching de jungla en LoL, 1 a 1 y en español, con GRX: jungla Grandmaster y head coach de Oxygen Gaming. Pathing, ganks, objetivos y shotcalling. Desde 15€.">
+<meta name="description" content="Coaching de jungla en LoL, individual y en español, con GRX: jungla Grandmaster y head coach de Oxygen Gaming. Pathing, ganks, objetivos y shotcalling. Desde 15€.">
 <meta name="author" content="Gonzalo &quot;GRX&quot; Bernal">
 <meta name="theme-color" content="#0b0708">
 <link rel="canonical" href="https://grx.coach/coaching-jungla/">
 
 <meta property="og:site_name" content="GRX Coaching">
 <meta property="og:title" content="Coaching de jungla LoL · Jungla Grandmaster | GRX">
-<meta property="og:description" content="Coaching de jungla en LoL, 1 a 1 y en español, con GRX: jungla Grandmaster y head coach de Oxygen Gaming. Pathing, ganks, objetivos y shotcalling.">
+<meta property="og:description" content="Coaching de jungla en LoL, individual y en español, con GRX: jungla Grandmaster y head coach de Oxygen Gaming. Pathing, ganks, objetivos y shotcalling.">
 <meta property="og:url" content="https://grx.coach/coaching-jungla/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
@@ -50,6 +50,24 @@
       <span class="brand-name">GRX COACHING</span>
     </a>
 
+    <div class="tools-menu" id="toolsMenu">
+      <button type="button" class="tools-btn" id="toolsBtn" aria-expanded="false" aria-controls="toolsPanel" aria-haspopup="true">
+        <svg class="tools-grid" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" opacity=".55"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <span class="tools-label">Herramientas</span>
+        <svg class="tools-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tools-panel" id="toolsPanel" hidden>
+        <a class="tool-item" href="../mapa/">
+          <span class="tool-logo"><img src="../assets/tools/pizarra.svg" alt="" width="40" height="40"></span>
+          <span class="tool-text"><b>Pizarra táctica</b><small>Explica jugadas sobre la Grieta</small></span>
+        </a>
+        <a class="tool-item" href="../scouting/">
+          <span class="tool-logo"><img src="../assets/tools/scouting.svg" alt="" width="40" height="40"></span>
+          <span class="tool-text"><b><span>Scouting</span> <svg class="tool-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></b><small>Para equipos, con contraseña</small></span>
+        </a>
+      </div>
+    </div>
+
     <nav class="nav" id="nav">
       <a href="#que-trabajamos">Qué trabajamos</a>
       <a href="#por-que-yo">Sobre mí</a>
@@ -73,7 +91,7 @@
       <div class="jh-text">
         <p class="eyebrow">Coaching de jungla · League of Legends</p>
         <h1>Coaching de jungla en LoL con un <span class="accent">Grandmaster</span></h1>
-        <p class="jh-lead">Reviso tus partidas contigo, 1 a 1 y en español, y te enseño a decidir como un jungla de alto elo.</p>
+        <p class="jh-lead">Reviso tus partidas contigo, en sesiones individuales y en español, y te enseño a decidir como un jungla de alto elo.</p>
         <div class="hero-actions">
           <a href="#packs" class="btn btn-primary">Reserva tu sesión</a>
           <a href="#video" class="btn btn-ghost">Ver un coaching completo</a>
@@ -334,7 +352,7 @@
       <div class="jhead center">
         <p class="section-eyebrow center">Packs</p>
         <h2>Elige cuántas sesiones quieres</h2>
-        <p>Sesiones de 60 a 90 minutos por Discord, compartiendo pantalla. Me escribes y cuadramos día y hora.</p>
+        <p>Sesiones individuales o en equipo, de 60 a 90 minutos por Discord y sobre tus propias partidas. Eliges el pack y un hueco libre en mi agenda.</p>
       </div>
 
       <div class="pricing-grid">
@@ -347,7 +365,7 @@
             <li>Análisis de pathing y objetivos</li>
             <li>~60-90 min</li>
           </ul>
-          <a href="https://discord.gg/baMFcSazEA" target="_blank" rel="noopener" class="btn btn-outline">Reservar</a>
+          <a href="../reservar/?tipo=individual" class="btn btn-outline">Reservar</a>
         </div>
 
         <div class="price-card featured">
@@ -360,7 +378,7 @@
             <li>Plan de mejora personalizado</li>
             <li>~60-90 min</li>
           </ul>
-          <a href="https://discord.gg/baMFcSazEA" target="_blank" rel="noopener" class="btn btn-primary">Reservar</a>
+          <a href="../reservar/?tipo=pack3" class="btn btn-primary">Reservar</a>
         </div>
 
         <div class="price-card">
@@ -372,14 +390,64 @@
             <li>Mejor precio por sesión</li>
             <li>~60-90 min</li>
           </ul>
-          <a href="https://discord.gg/baMFcSazEA" target="_blank" rel="noopener" class="btn btn-outline">Reservar</a>
+          <a href="../reservar/?tipo=pack5" class="btn btn-outline">Reservar</a>
+        </div>
+
+        <div class="price-card price-card-team">
+          <div class="team-head">
+            <h3>Sesión de equipo</h3>
+            <p class="price"><span class="from">Desde</span><span class="amount">25€</span><span class="per">/ sesión</span></p>
+            <p class="price-note">Para equipos de flex o 5 man</p>
+          </div>
+          <ul class="price-features">
+            <li>VOD review del equipo</li>
+            <li>Análisis de comunicación y macro</li>
+            <li>Estrategias de draft</li>
+            <li>Plan de mejora grupal</li>
+          </ul>
+          <div class="team-cta">
+            <p>El precio depende del equipo y del formato. Escríbeme y lo cuadramos.</p>
+            <a href="../reservar/?tipo=equipo" class="btn btn-outline">Háblame</a>
+          </div>
         </div>
       </div>
+      <p class="packs-discord">¿Prefieres hablarlo antes de reservar? <a href="https://discord.gg/baMFcSazEA" target="_blank" rel="noopener" class="link-inline">Únete al Discord ↗</a> y escríbeme a <strong>gromixlol</strong>.</p>
+    </div>
+  </section>
+
+  <!-- CÓMO FUNCIONA -->
+  <section id="proceso" class="section reveal">
+    <div class="container">
+      <div class="jhead center">
+        <h2>De reservar a tu primera sesión</h2>
+        <p>Sin intermediarios ni esperas. Tres pasos y estamos dentro.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num">1</span>
+          <h3>Elige tu hora</h3>
+          <p>Escoge tu pack y un hueco libre en mi agenda. Cuéntame tu elo, tus campeones de jungla y qué crees que te está frenando.</p>
+        </li>
+        <li class="step">
+          <span class="step-num">2</span>
+          <h3>Únete al Discord</h3>
+          <p>Ahí te confirmo la sesión y resolvemos cualquier duda. ¿Prefieres hablarlo antes de reservar? Escríbeme a gromixlol.</p>
+        </li>
+        <li class="step">
+          <span class="step-num">3</span>
+          <h3>Sesión individual</h3>
+          <p>De 60 a 90 minutos compartiendo pantalla: tus rutas, tus ganks y cómo decidiría en tu lugar un jungla de alto elo.</p>
+        </li>
+      </ol>
+
+      <p class="steps-note center"><strong>Qué traer:</strong> una partida reciente de jungla (replay o tu perfil de op.gg) y ganas de que te señalen lo que estás haciendo mal.</p>
+      <p class="center steps-cta"><a href="#packs" class="btn btn-primary">Elige tu hora</a></p>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section id="faq" class="section reveal">
+  <section id="faq" class="section section-alt reveal">
     <div class="container container-narrow">
       <h2 class="center">Dudas sobre el coaching de jungla</h2>
 
@@ -401,20 +469,28 @@
           <div class="faq-body"><p>Con una ya te llevas errores concretos que corregir. Con el pack de 3 podemos comprobar entre sesiones si estás aplicando lo trabajado y ajustar el plan.</p></div>
         </details>
         <details class="faq-item">
+          <summary>¿Haces coaching de equipo?</summary>
+          <div class="faq-body"><p>Sí. Para equipos de flex o 5 man: revisamos vuestras partidas juntos, la comunicación, la macro y el draft. El precio depende del equipo y del formato.</p></div>
+        </details>
+        <details class="faq-item">
           <summary>¿En qué idioma es?</summary>
           <div class="faq-body"><p>Español o inglés, el que prefieras. Dilo al escribirme.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>¿Y si no puedo asistir a la hora acordada?</summary>
+          <div class="faq-body"><p>Avísame con antelación y la movemos sin problema. Entiendo que a veces surgen cosas.</p></div>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- CTA FINAL -->
-  <section class="section section-alt reveal">
+  <!-- CTA FINAL / CONTACTO -->
+  <section id="contacto" class="section reveal">
     <div class="container">
       <div class="jcta">
         <div>
           <h2>¿Revisamos tu próxima partida?</h2>
-          <p>Escríbeme por privado a <strong>gromixlol</strong> o entra en mi servidor de Discord y cuadramos tu primera sesión.</p>
+          <p>Escríbeme por privado a <strong>gromixlol</strong> en Discord, al correo <a href="mailto:gzlbernal@gmail.com" class="link-inline">gzlbernal@gmail.com</a> o por <a href="https://x.com/gromix_lol" target="_blank" rel="noopener" class="link-inline">X ↗</a>, y cuadramos tu primera sesión.</p>
         </div>
         <a href="https://discord.gg/baMFcSazEA" target="_blank" rel="noopener" class="btn btn-primary">Escríbeme en Discord</a>
       </div>
@@ -474,7 +550,7 @@
       "@id": "https://grx.coach/coaching-jungla/#service",
       "name": "Coaching de jungla de League of Legends",
       "serviceType": "Coaching de jungla de League of Legends",
-      "description": "Sesiones 1 a 1 de jungla en League of Legends sobre tus propias partidas: pathing, ganks, tracking del jungla rival, control de objetivos y shotcalling.",
+      "description": "Sesiones individuales de jungla en League of Legends sobre tus propias partidas: pathing, ganks, tracking del jungla rival, control de objetivos y shotcalling.",
       "provider": {
         "@type": "Person",
         "@id": "https://grx.coach/#gonzalo",
@@ -486,7 +562,8 @@
       "offers": [
         { "@type": "Offer", "name": "Sesion individual", "price": "15", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://grx.coach/coaching-jungla/#packs" },
         { "@type": "Offer", "name": "Pack 3 sesiones", "price": "40", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://grx.coach/coaching-jungla/#packs" },
-        { "@type": "Offer", "name": "Pack 5 sesiones", "price": "60", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://grx.coach/coaching-jungla/#packs" }
+        { "@type": "Offer", "name": "Pack 5 sesiones", "price": "60", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://grx.coach/coaching-jungla/#packs" },
+        { "@type": "Offer", "name": "Sesion de equipo", "priceSpecification": { "@type": "PriceSpecification", "minPrice": "25", "priceCurrency": "EUR" }, "availability": "https://schema.org/InStock", "url": "https://grx.coach/coaching-jungla/#packs" }
       ]
     },
     {
@@ -497,7 +574,9 @@
         { "@type": "Question", "name": "¿Me ayudas con un campeón concreto?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Trabajamos sobre las partidas que traigas con tu campeón: su clear, sus ventanas de poder y cómo encaja en tu forma de jugar." } },
         { "@type": "Question", "name": "¿Cómo es una sesión?", "acceptedAnswer": { "@type": "Answer", "text": "Por Discord con pantalla compartida, entre 60 y 90 minutos. Revisamos partidas tuyas reales: pathing, ganks, tracking, control de objetivos y los errores que se repiten." } },
         { "@type": "Question", "name": "¿Cuántas sesiones necesito?", "acceptedAnswer": { "@type": "Answer", "text": "Con una ya te llevas errores concretos que corregir. Con el pack de 3 podemos comprobar entre sesiones si estás aplicando lo trabajado y ajustar el plan." } },
-        { "@type": "Question", "name": "¿En qué idioma es?", "acceptedAnswer": { "@type": "Answer", "text": "Español o inglés, el que prefieras." } }
+        { "@type": "Question", "name": "¿Haces coaching de equipo?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Para equipos de flex o 5 man: revisamos vuestras partidas juntos, la comunicación, la macro y el draft. El precio depende del equipo y del formato." } },
+        { "@type": "Question", "name": "¿En qué idioma es?", "acceptedAnswer": { "@type": "Answer", "text": "Español o inglés, el que prefieras." } },
+        { "@type": "Question", "name": "¿Y si no puedo asistir a la hora acordada?", "acceptedAnswer": { "@type": "Answer", "text": "Avísame con antelación y la movemos sin problema." } }
       ]
     },
     {

@@ -3,7 +3,7 @@ const LANG_KEY = "grx-lang";
 const translations = {
   es: {
     "meta.title": "Coaching LoL en español · Coach de jungla Grandmaster | GRX",
-    "meta.description": "Coaching de LoL 1 a 1 en español para todos los roles con GRX, jungla Grandmaster y head coach de Oxygen Gaming. VOD review y macro sobre tus partidas. Desde 15€.",
+    "meta.description": "Coaching individual de LoL en español para todos los roles con GRX, jungla Grandmaster y head coach de Oxygen Gaming. VOD review y macro sobre tus partidas. Desde 15€.",
     "nav.work": "Qué trabajamos",
     "nav.about": "Sobre mí",
     "nav.content": "Contenido",
@@ -212,7 +212,7 @@ const translations = {
   },
   en: {
     "meta.title": "LoL Coaching · Grandmaster Jungle Coach | GRX",
-    "meta.description": "1-on-1 LoL coaching for every role with GRX, Grandmaster jungler and Oxygen Gaming head coach. VOD review and macro on your own games. From €15.",
+    "meta.description": "Individual LoL coaching for every role with GRX, Grandmaster jungler and Oxygen Gaming head coach. VOD review and macro on your own games. From €15.",
     "nav.work": "What we work on",
     "nav.about": "About",
     "nav.content": "Content",
@@ -285,7 +285,7 @@ const translations = {
     "why.y2022": "UCAM Esports Academy<span>Competitive debut as a jungler</span>",
     "why.y2023": "Superliga with UCAM Esports<span>Substitute on the first team, in Spain's top league</span>",
     "why.y2024": "Back-to-back University League champion<span>With UCAM University</span>",
-    "why.y2026": "Three-time university champion and top 3 in Circuito Tormenta<span>And I start combining it with 1-on-1 coaching</span>",
+    "why.y2026": "Three-time university champion and top 3 in Circuito Tormenta<span>And I start combining it with individual coaching</span>",
     "why.today": "Now",
     "why.now": "Oxygen Gaming head coach<span>Number 1 in Circuito Tormenta · <a href=\"https://x.com/GamingOxygen/status/2118726121470447859\" target=\"_blank\" rel=\"noopener\" class=\"link-inline\">see the announcement ↗</a></span>",
     "why.leaguepedia": "My Leaguepedia ↗",
@@ -315,9 +315,9 @@ const translations = {
     "content.watchYt": "Watch on YouTube ↗",
     "content.subscribe": "Subscribe to the channel ↗",
     "content.v2.thumbAlt": "Thumbnail: coaching a jungler on Bel'Veth",
-    "content.v2.tag": "1-on-1 coaching · Jungle · in Spanish",
+    "content.v2.tag": "Individual coaching · Jungle · in Spanish",
     "content.v2.title": "How to win the early game as a jungler: Bel'Veth coaching",
-    "content.v2.body": "1-on-1 coaching with Sagiri, a Diamond-peak jungler, playing Bel'Veth. We build the game plan from minute one:",
+    "content.v2.body": "Individual coaching with Sagiri, a Diamond-peak jungler, playing Bel'Veth. We build the game plan from minute one:",
     "content.v2.f1": "Which way to full clear",
     "content.v2.f2": "When to invade the enemy jungler",
     "content.v2.f3": "The ward that saves you from invades",
