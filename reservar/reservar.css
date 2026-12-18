@@ -402,3 +402,18 @@
 .rs-form.is-team .rs-team { display: flex; }
 .rs-form.is-team fieldset.rs-team { display: block; }
 .rs-form.is-team .rs-solo { display: none; }
+
+/* Aviso de «Ya tengo un pack» (paso 2): solo para quien ya ha comprado un pack */
+.rs-packnote {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap;
+  margin: -6px 0 18px; padding: 12px 16px; border-radius: 14px;
+  border: 1px solid rgb(var(--goldhi-rgb) / 0.35); background: rgb(var(--goldhi-rgb) / 0.06);
+}
+.rs-packnote[hidden] { display: none; }
+.rs-packnote p { margin: 0; font-size: 0.9rem; color: var(--muted); flex: 1 1 260px; }
+.rs-packnote-btn {
+  flex: none; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--gold-bright); background: transparent; color: var(--gold-bright);
+  font: 700 0.88rem var(--font-body, inherit);
+}
+.rs-packnote-btn:hover { background: rgb(var(--goldhi-rgb) / 0.12); }

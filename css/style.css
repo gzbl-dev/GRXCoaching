@@ -1437,3 +1437,7 @@ html[data-lang="en"]:not([data-i18n-ready]) body {
 }
 .packs-discord strong { color: var(--text); }
 .steps-cta { margin: 26px 0 0; }
+
+
+/* «¿Ya tienes un pack?» bajo las tarjetas de Packs (lleva a reservar/?tipo=pack) */
+.packs-pack { margin-top: 10px; }

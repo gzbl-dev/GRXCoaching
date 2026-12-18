@@ -14,6 +14,7 @@
       noteAsk: "Es una consulta: si tengo hueco, te escribo por Discord.",
       s1: "Sesión", s2: "Día y hora", s3: "Tus datos",
       q1: "¿Qué quieres reservar?", q2: "Elige día y hora", q3: "Tus datos",
+      packNote: "Esta opción es solo si ya has comprado un pack de 3 o 5 sesiones y quieres reservar la siguiente. ¿Aún no tienes pack?", packNoteBtn: "Elige tu sesión →",
       noSlots: "Ahora mismo no hay huecos libres. Escríbeme por Discord y lo cuadramos.",
       backBtn: "Atrás", next: "Continuar", send: "Enviar solicitud", sending: "Enviando…",
       fName: "Nombre o nick", fDiscord: "Usuario de Discord", fEmail: "Correo", fEmailHint: "Para mandarte la confirmación.", fEmailHintCode: "Te llegará un código para confirmar la reserva.",
@@ -73,6 +74,7 @@
       noteAsk: "This is an enquiry: if I have a slot, I will message you on Discord.",
       s1: "Session", s2: "Date & time", s3: "Your details",
       q1: "What would you like to book?", q2: "Pick a date and time", q3: "Your details",
+      packNote: "This option is only if you have already bought a 3 or 5-session pack and want to book the next one. No pack yet?", packNoteBtn: "Choose your session →",
       noSlots: "There are no free slots right now. Message me on Discord and we will sort it out.",
       backBtn: "Back", next: "Continue", send: "Send request", sending: "Sending…",
       fName: "Name or nickname", fDiscord: "Discord username", fEmail: "Email", fEmailHint: "To send you the confirmation.", fEmailHintCode: "You will get a code to confirm the booking.",
@@ -202,6 +204,8 @@
     if (!quieto && window.innerWidth < 860) $(".rs-main").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   $$("[data-go]").forEach((b) => b.addEventListener("click", () => irA(Number(b.dataset.go))));
+  // «Ya tengo un pack» es solo para quien ya lo ha comprado: si no, vuelve a elegir sesión
+  $("#packNoteBack").addEventListener("click", () => { st.tipo = null; st.dia = null; st.hora = null; pintarTipos(); irA(1); });
   $$("#steps li").forEach((li) => li.addEventListener("click", () => {
     const s = Number(li.dataset.step);
     if (s < st.paso && st.paso < 4) irA(s);
@@ -378,6 +382,7 @@
 
   /* ---------- resumen lateral ---------- */
   function pintarResumen() {
+    $("#packNote").hidden = st.tipo !== "pack";
     const hay = st.tipo && st.paso > 1;
     $("#summary").hidden = !hay;
     if (!hay) return;
