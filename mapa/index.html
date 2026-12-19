@@ -6,7 +6,7 @@
 <title>Pizarra táctica de LoL | GRX</title>
 <meta name="description" content="Pizarra táctica de League of Legends de GRX: coloca campeones, dibuja rotaciones, marca visión y explica jugadas paso a paso sobre la Grieta del Invocador.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#090d14">
+<meta name="theme-color" content="#0b0708">
 <link rel="icon" type="image/svg+xml" href="../assets/tools/pizarra.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,11 +39,11 @@
         <marker id="ah-t" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#0ac8b9"/></marker>
         <clipPath id="tokclip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>
       </defs>
-      <image href="../assets/lol/map/rift-tactico.webp" x="0" y="0" width="1000" height="1000"/>
+      <image id="bg" href="../assets/lol/map/rift-tactico.webp" x="0" y="0" width="1000" height="1000"/>
       <g id="l-towers"></g><g id="l-camps"></g><g id="l-obj"></g>
       <g id="l-items"></g><g id="l-draft"></g><g id="l-tokens"></g>
     </svg>
-    <button class="zoomb" id="zoomb" type="button" title="Volver al 100 % (tecla 0)" hidden>100 %</button>
+    <button class="zoomb" id="zoomb" type="button" title="Volver al mapa entero (tecla 0)" hidden>100 %</button>
     <div class="caption" id="caption" hidden></div>
     <input id="textin" class="textin" hidden aria-label="Texto">
   </section>
@@ -61,11 +61,21 @@
       <div class="row2"><button class="btn" id="p-lane" type="button">Fase de líneas</button><button class="btn" id="p-base" type="button">En base</button><button class="btn" id="p-hide" type="button">Quitar fichas</button></div>
     </div>
     <div class="box">
-      <h2>Capas</h2>
-      <div class="chk" id="layers"></div>
-      <button class="btn wide" id="b-clear" type="button">Borrar dibujos de esta escena</button>
+      <h2>Medir tiempos</h2>
+      <div class="mset">
+        <label>Velocidad<input id="m-ms" type="number" inputmode="numeric" min="100" max="1500" step="5" value="345"></label>
+        <label>Recall (s)<input id="m-rc" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="8"></label>
+      </div>
+      <div class="seg" id="m-side" role="group" aria-label="Fuente a la que baseas"><span>Basear a</span><button type="button" data-side="b" aria-pressed="true">Azul</button><button type="button" data-side="r" aria-pressed="false">Rojo</button></div>
+      <div class="mout" id="meas-out"></div>
     </div>
-    <p class="hint">Zoom: Ctrl + rueda (o + y −), arrastra el fondo con Mover o la rueda pulsada para desplazarte, 0 vuelve al 100 %. Atajos: V mover · P lápiz · A flecha · C zona · T texto · W ward · Q control · E borrar · ← → escenas · Supr borra lo seleccionado. Doble clic en una ficha para elegir campeón.</p>
+    <div class="box">
+      <h2>Mapa y capas</h2>
+      <div class="seg" id="mapstyle" role="group" aria-label="Estilo del mapa"></div>
+      <div class="chk" id="layers"></div>
+      <button class="btn wide" id="b-clear" type="button" title="Borra dibujos, wards y medidas de esta escena (Mayús + Supr)">Limpiar mapa</button>
+    </div>
+    <p class="hint"><b>Teclas 1–9</b> = herramientas en el orden de la barra (1 mover · 2 lápiz · 3 flecha · 4 círculo · 5 borrar · 6 medir · 7 ward · 8 control · 9 texto). Zoom con la rueda, + y − o pellizcando; arrastra el fondo con Mover (o la rueda pulsada) para desplazarte, también sin zoom; 0 vuelve al mapa entero. ← → escenas · Supr borra lo seleccionado · Mayús + Supr limpia el mapa. Doble clic en una ficha para elegir campeón. Medir no cuenta bonus de velocidad, teleport ni ralentizaciones.</p>
   </aside>
 </main>
 <dialog id="picker" aria-label="Elegir campeón">
@@ -85,6 +95,7 @@
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../assets/lol/champs.js"></script>
+<script src="paso.js"></script>
 <script src="mapa.js"></script>
 </body>
 </html>

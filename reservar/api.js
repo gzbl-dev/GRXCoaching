@@ -256,6 +256,33 @@
         guardarDemo(s);
         return { ok: true, espera: esperaDe(e.inicio) };
       }
+      case "mover": {
+        const e = buscar(d.id);
+        const antes = e.inicio;
+        e.inicio = new Date(d.inicio).toISOString();
+        e.fin = new Date(d.fin).toISOString();
+        if (e.recordado && e.recordado !== "no-hacia-falta") delete e.recordado;
+        guardarDemo(s);
+        return { ok: true, espera: partes(new Date(antes), ZONA).fecha !== partes(new Date(e.inicio), ZONA).fecha ? esperaDe(antes) : [] };
+      }
+      case "historial":
+        return { ok: true, sesiones: s.eventos.filter((e) => e.coaching && !e.diaEntero && (e.estado === "confirmada" || e.estado === "pendiente")) };
+      case "titulo":
+      case "editar": {
+        const e = buscar(d.id);
+        ["titulo", "nombre", "discord", "email"].forEach((k) => {
+          if (d[k] === undefined) return;
+          if (d[k]) e[k] = String(d[k]); else if (k !== "titulo" && k !== "nombre") delete e[k];
+        });
+        guardarDemo(s);
+        return Object.assign({ ok: true }, e);
+      }
+      case "pagado": {
+        const e = buscar(d.id);
+        if (d.pagado) e.pagado = String(d.pagado); else delete e.pagado;
+        guardarDemo(s);
+        return { ok: true, pagado: e.pagado || "" };
+      }
       case "quitar": {
         if (String(d.id).startsWith("eq_")) { s.equipos = (s.equipos || []).filter((x) => x.id !== d.id); guardarDemo(s); return { ok: true }; }
         const e = buscar(d.id);

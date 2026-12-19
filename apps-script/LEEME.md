@@ -75,6 +75,27 @@ Sin la Calendar API todo sigue funcionando, solo que más lento.
   le contestas directamente. Al alumno no le llega nada. Máximo 3 mensajes por correo cada 6 h.
   También sale en el panel, en «Consultas y lista de espera» (se guarda en Propiedades del script
   con claves `eq_…` y se borra sola a los 60 días): «Asignar hora» o «Quitar de la lista».
+- **Cambiar hora** (en una sesión o una solicitud del panel): mueve el evento en COACHING GRX. En las
+  confirmadas puedes avisar al alumno con el correo «cambiada» (lleva la nueva hora y el .ics), y el
+  recordatorio se vuelve a programar para la nueva hora. Si la pasas a otro día y el día viejo tenía lista
+  de espera, te llega el aviso de «Hueco liberado».
+- **Pagos**: cada sesión confirmada se puede marcar «Pagada» o «Sin pagar». Se guarda en el evento
+  (etiqueta `grx_pagado`), así que se ve igual desde el móvil. En la caja «Pagos» del panel conectas tu
+  Excel de finanzas: el navegador lee la hoja «Coaching Ingresos» (el archivo no sale de tu ordenador)
+  y cruza cada sesión con los cobros por el nick entre paréntesis — `FRANCISCO S. R. (kikosioke)` — y
+  por el importe (60 € = pack 5, 40 € = pack 3, 15 € = suelta; «Pack 3» en Notas manda sobre el importe).
+  Lo que cuadra sale en dorado para que lo confirmes con un clic; nada se marca solo. En Chrome/Edge
+  recuerda el archivo y basta con «Actualizar».
+- **Numerar packs**: el panel pide el historial de sesiones (acción `historial`: un año atrás y 4 meses
+  vista) y reparte los cobros por orden: cada Bizum da sus sesiones y cada sesión gasta una del cobro más
+  antiguo que aún tenga. Así, si alguien pagó un pack de 5 y ya lleva 2, la siguiente sale como «3/5» al
+  aprobar la solicitud o al asignarla a mano. La caja «Pagos» lista también lo pagado y aún sin reservar
+  (pulsando se abre «Asignar» con la sesión que toca) y los nicks con sesiones sin ningún cobro (90 días).
+  Tu marca manda: «Sin pagar» no gasta cobros y «Pagada» desde el Excel se queda con ese Bizum. Si el
+  título no lleva el número bien, la ficha ofrece «Poner este título».
+- **Editar datos** (sesiones y solicitudes): corrige nombre, título, Discord y correo (acción `editar`).
+  No se avisa al alumno. El nombre corregido es el que usan después los correos y el cruce con el Excel.
+- El .ics de los correos lleva SEQUENCE, para que al cambiar la hora Apple/Outlook actualicen el evento.
 - Como mucho 2 solicitudes pendientes por correo. Hay un campo oculto que frena a los bots.
 - Los textos de los correos están al final de `Codigo.gs` (`CORREOS`).
 - Velocidad: los datos de cada evento van juntos en la etiqueta `grx_datos` (estado, correo, objetivo

@@ -83,6 +83,11 @@ function doPost(e) {
       case 'rechazar':    return rechazar_(d);
       case 'asignar':     return asignar_(d);
       case 'cancelar':    return cancelar_(d);
+      case 'mover':       return mover_(d);
+      case 'pagado':      return pagado_(d);
+      case 'historial':   return historial_();
+      case 'titulo':
+      case 'editar':      return editar_(d);
       case 'quitar':      return quitar_(d);
       case 'config':      return guardarConfig_(d.config);
       case 'calendarios': return calendarios_();
@@ -812,7 +817,7 @@ function datosEvento_(e, calId, esCoaching) {
   };
   if (esCoaching) {
     var j = datosDe_(e);
-    ['tipo', 'nombre', 'discord', 'email', 'riot', 'servidor', 'opgg', 'rol', 'objetivo', 'idioma', 'zona', 'recordado', 'franja'].forEach(function (k) {
+    ['tipo', 'nombre', 'discord', 'email', 'riot', 'servidor', 'opgg', 'rol', 'objetivo', 'idioma', 'zona', 'recordado', 'franja', 'pagado'].forEach(function (k) {
       var v = e.tags['grx_' + k] || j[k];
       if (v) o[k] = v;
     });
@@ -851,6 +856,18 @@ function semana_(d) {
     .filter(function (e) { var s = e.tags.grx_estado; return s === 'consulta' || s === 'espera'; })
     .map(function (e) { return datosEvento_(e, coachId, true); });
   return { ok: true, zona: ZONA, config: c, eventos: eventos, pendientes: pendientes, consultas: consultas, equipos: equiposSeguro_(), huecos: huecosPublicos_().huecos };
+}
+
+/** Todas las sesiones (confirmadas y solicitudes) de un año atrás a 4 meses vista, para numerar los packs con el Excel. */
+function historial_() {
+  var desde = new Date(Date.now() - 365 * 86400 * 1000), hasta = new Date(Date.now() + 120 * 86400 * 1000);
+  var coachId = calId_();
+  var sesiones = leer_(coachId, desde, hasta).filter(function (e) { return !e.diaEntero; }).map(function (e) {
+    var o = datosEvento_(e, coachId, true);
+    return { id: o.id, inicio: o.inicio, titulo: o.titulo, estado: o.estado, tipo: o.tipo || '', nombre: o.nombre || '',
+             discord: o.discord || '', riot: o.riot || '', pagado: o.pagado || '' };
+  }).filter(function (o) { return o.estado === 'confirmada' || o.estado === 'pendiente'; });
+  return { ok: true, sesiones: sesiones };
 }
 
 function eventoCoaching_(id) {
@@ -906,6 +923,71 @@ function cancelar_(d) {
   ev.deleteEvent();
   CacheService.getScriptCache().remove('huecos');
   return { ok: true, espera: avisarListaEspera_(inicio) };
+}
+
+/** Cambia el día, la hora o la duración de una sesión (confirmada o solicitud). */
+function mover_(d) {
+  var ev = eventoCoaching_(d.id);
+  if (ev.isAllDayEvent()) throw new Error('dia-entero');
+  var inicio = new Date(d.inicio), fin = new Date(d.fin);
+  if (isNaN(inicio) || isNaN(fin) || fin <= inicio || fin - inicio > 6 * 3600 * 1000) throw new Error('hora');
+  var antes = ev.getStartTime();
+  ev.setTime(inicio, fin);
+  var estado = ev.getTag('grx_estado') || 'confirmada';
+  if (estado === 'confirmada' && inicio.getTime() !== antes.getTime()) {
+    // El recordatorio vuelve a tocar para la nueva hora (o no hace falta si queda muy cerca).
+    if (inicio.getTime() - Date.now() < RECORDATORIO_HORAS * 3600 * 1000) ev.setTag('grx_recordado', 'no-hacia-falta');
+    else if (ev.getTag('grx_recordado')) ev.deleteTag('grx_recordado');
+  }
+  CacheService.getScriptCache().remove('huecos');
+  var email = ev.getTag('grx_email');
+  if (email && d.avisar && estado === 'confirmada') {
+    correoAlumno_(email, dato_(ev, 'idioma') || 'es', 'cambiada', datosCorreo_(ev, d.nota));
+  }
+  var otroDia = Utilities.formatDate(antes, ZONA, 'yyyy-MM-dd') !== Utilities.formatDate(inicio, ZONA, 'yyyy-MM-dd');
+  return { ok: true, espera: otroDia ? avisarListaEspera_(antes) : [] };
+}
+
+/**
+ * Corrige los datos de una sesión o solicitud: título, nombre, Discord y correo (solo los que vengan).
+ * Sirve para nombres mal escritos o para poner bien el número del pack.
+ */
+function editar_(d) {
+  var ev = eventoCoaching_(d.id);
+  var out = { ok: true };
+  if (d.titulo !== undefined) {
+    var t = limpio_(d.titulo, 120);
+    if (!t) throw new Error('faltan');
+    ev.setTitle(t);
+    out.titulo = t;
+  }
+  var j = juntos_(ev), cambia = false;
+  ['nombre', 'discord'].forEach(function (k) {
+    if (d[k] === undefined) return;
+    var v = limpio_(d[k], 40);
+    if (k === 'nombre' && !v) throw new Error('faltan');
+    if (ev.getTag('grx_' + k)) ev.setTag('grx_' + k, v); // eventos antiguos: una etiqueta por dato
+    if (v) j[k] = v; else delete j[k];
+    cambia = true;
+    out[k] = v;
+  });
+  if (cambia) ev.setTag('grx_datos', JSON.stringify(j));
+  if (d.email !== undefined) {
+    var email = limpio_(d.email, 120);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('correo');
+    if (email) ev.setTag('grx_email', email); else if (ev.getTag('grx_email')) ev.deleteTag('grx_email');
+    out.email = email;
+  }
+  return out;
+}
+
+/** Marca de pago: «no» = sin pagar, cualquier otro texto = pagada (ese texto es la nota), vacío = sin marcar. */
+function pagado_(d) {
+  var ev = eventoCoaching_(d.id);
+  var v = limpio_(d.pagado, 80);
+  if (v) ev.setTag('grx_pagado', v);
+  else if (ev.getTag('grx_pagado')) ev.deleteTag('grx_pagado');
+  return { ok: true, pagado: v };
 }
 
 function asignar_(d) {
@@ -1018,7 +1100,12 @@ var CORREOS = {
       'Hola {nombre}:',
       'La sesión del <b>{cuando}</b> queda cancelada.',
       '{nota}',
-      'Puedes elegir otra hora en la web.'] }
+      'Puedes elegir otra hora en la web.'] },
+    cambiada: { asunto: 'Cambio de hora de tu coaching · {cuando}', botones: ['discord', 'calendario'], parrafos: [
+      'Hola {nombre}:',
+      'Tu sesión pasa al <b>{cuando}</b>. La hacemos por Discord, como siempre.',
+      '{nota}',
+      'Si esa hora no te viene bien, avísame por Discord.'] }
   },
   en: {
     codigo: { asunto: 'Confirm your coaching session · code {codigo}', botones: ['confirmar'], parrafos: [
@@ -1056,7 +1143,12 @@ var CORREOS = {
       'Hi {nombre},',
       'The session on <b>{cuando}</b> is cancelled.',
       '{nota}',
-      'You can pick another time on the website.'] }
+      'You can pick another time on the website.'] },
+    cambiada: { asunto: 'New time for your coaching · {cuando}', botones: ['discord', 'calendario'], parrafos: [
+      'Hi {nombre},',
+      'Your session moves to <b>{cuando}</b>. We will do it on Discord as usual.',
+      '{nota}',
+      'If that time does not work for you, let me know on Discord.'] }
   }
 };
 
@@ -1086,6 +1178,8 @@ function ics_(datos, idioma) {
   var texto = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GRX Coaching//Reservas//ES', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     'UID:' + String(datos.id || datos.inicio.getTime()).replace(/[^\w.-]/g, '') + '@grx.coach',
+    // SEQUENCE sube con el tiempo: si la sesión cambia de hora, Apple/Outlook actualizan el evento en vez de duplicarlo.
+    'SEQUENCE:' + Math.floor(Date.now() / 60000), 'LAST-MODIFIED:' + utc_(new Date()),
     'DTSTAMP:' + utc_(new Date()), 'DTSTART:' + utc_(datos.inicio), 'DTEND:' + utc_(datos.fin),
     'SUMMARY:' + esc(idioma === 'en' ? 'LoL coaching with GRX' : 'Coaching de LoL con GRX'),
     'DESCRIPTION:' + esc('Discord: ' + DISCORD), 'LOCATION:Discord',
@@ -1133,13 +1227,13 @@ function correoAlumno_(email, idioma, clave, datos) {
       return '<a href="' + html_(enlaces[b]) + '" style="display:inline-block;margin:0 8px 10px 0;padding:12px 20px;border-radius:999px;background:' +
         BOTONES[b].color + ';color:' + BOTONES[b].texto + ';font-weight:700;text-decoration:none">' + BOTONES[b][idioma] + '</a>';
     }).join('') + '</div>' +
-    (clave === 'confirmada' ? '<p style="margin:10px 0 0;color:#8a7a76;font-size:12px">' +
+    (clave === 'confirmada' || clave === 'cambiada' ? '<p style="margin:10px 0 0;color:#8a7a76;font-size:12px">' +
       (idioma === 'en' ? 'An .ics file is attached for Apple Calendar or Outlook.' : 'Va adjunto un archivo .ics para Apple Calendar u Outlook.') + '</p>' : '') +
     '</div><div style="padding:14px 24px;background:#faf6f4;color:#8a7a76;font-size:12px">GRX · <a href="' + WEB + '" style="color:#A92538">grx.coach</a></div>' +
     '</div></div>';
 
   var opciones = { name: 'GRX Coaching', htmlBody: html };
-  if (clave === 'confirmada' && datos.fin) opciones.attachments = [ics_(datos, idioma)];
+  if ((clave === 'confirmada' || clave === 'cambiada') && datos.fin) opciones.attachments = [ics_(datos, idioma)];
   try { MailApp.sendEmail(email, rellenar(p.asunto, false), texto, opciones); } catch (x) { console.error(x); }
 }
 

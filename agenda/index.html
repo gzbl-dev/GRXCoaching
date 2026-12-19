@@ -58,11 +58,16 @@
       <h2>Esta semana</h2>
       <dl class="ag-stats" id="stats"></dl>
     </section>
+    <section class="ag-box">
+      <h2>Pagos <span class="ag-count" id="payCount">0</span></h2>
+      <div id="pagos" class="ag-pagos"></div>
+    </section>
     <section class="ag-box ag-legend">
       <p><i class="lg-free"></i>Horas en tu horario</p>
       <p><i class="lg-conf"></i>Coaching confirmado</p>
       <p><i class="lg-pend"></i>Solicitud pendiente</p>
       <p><i class="lg-busy"></i>Ocupado (otros calendarios)</p>
+      <p><i class="lg-pay ok">€</i>Pagada · <i class="lg-pay biz">€</i>Bizum en el Excel · <i class="lg-pay no">€</i>Sin pagar</p>
     </section>
   </aside>
 
@@ -88,6 +93,7 @@
 
 <script src="../reservar/config.js"></script>
 <script src="../reservar/api.js"></script>
+<script src="pagos.js"></script>
 <script src="agenda.js"></script>
 </body>
 </html>

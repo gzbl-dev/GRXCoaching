@@ -330,7 +330,7 @@
 .rs-verify-k { margin: 0; font-size: 0.75rem; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 800; color: var(--gold-bright); }
 .rs-verify .rs-h { margin-top: 4px; }
 .rs-verify-b { color: var(--muted); max-width: 460px; margin: 0 auto 20px; }
-.rs-verify-b b { color: var(--text); word-break: break-all; }
+.rs-verify-b b { color: var(--text); overflow-wrap: anywhere; }
 .rs-code { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .rs-code input {
   width: 220px; max-width: 100%;

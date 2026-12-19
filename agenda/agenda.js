@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   const R = window.GRXReservas;
+  const P = window.GRXPagos;
   const Z = R.ZONA;
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => (el || document).querySelectorAll(s);
@@ -26,7 +27,10 @@
     lunes: lunesDe(R.partes(new Date(), Z).fecha),
     datos: null,
     diaMovil: null,
-    cargando: false
+    cargando: false,
+    historial: null,   // todas las sesiones (año atrás → 4 meses vista), para numerar packs con el Excel
+    histError: false,
+    cuadre: null
   };
 
   /* ---------- utilidades ---------- */
@@ -115,6 +119,7 @@
     if (g) { st.datos = g.datos; pintar(); }
     st.cargando = true;
     $("#cal").classList.toggle("is-loading", !g);
+    if (fresco === true || (!st.historial && !st.histError)) cargarHistorial();
     try {
       const datos = await pedirSemana(lunes);
       if (n === ultima) { st.datos = datos; pintar(); precargar(); }
@@ -125,17 +130,222 @@
     }
   }
 
+  async function cargarHistorial() {
+    try {
+      st.historial = (await api({ a: "historial" })).sesiones || [];
+      st.histError = false;
+    } catch (e) {
+      st.histError = String(e.message) !== "token";
+    }
+    if (st.datos) pintar();
+  }
+
+  /** Sesiones de todas las semanas que se conocen (lo de la semana abierta manda, es lo más fresco). */
+  function todasLasSesiones() {
+    const m = new Map();
+    const vale = (e) => e && !e.diaEntero && (e.coaching !== false) && (e.estado === "confirmada" || e.estado === "pendiente");
+    (st.historial || []).forEach((e) => { if (vale(e)) m.set(e.id, e); });
+    (st.datos ? st.datos.eventos.concat(st.datos.pendientes || []) : []).forEach((e) => { if (vale(e)) m.set(e.id, e); });
+    return [...m.values()];
+  }
+  const infoPago = (e) => (st.cuadre && e ? st.cuadre.porSesion.get(e.id) || null : null);
+
   /* ---------- pintado ---------- */
   function pintar() {
     const d = st.datos;
     if (!d) return;
+    st.cuadre = P.cuadrar(todasLasSesiones());
     const fin = R.sumarDias(st.lunes, 6);
     const [y] = fin.split("-");
     $("#range").textContent = `${fFecha(st.lunes)} – ${fFecha(fin)} ${y}`;
     pintarPendientes();
     pintarConsultas();
     pintarStats();
+    pintarPagos();
     pintarRejilla();
+  }
+
+  /* ---------- pagos ---------- */
+  /** Solo las sesiones confirmadas llevan pago. k: si | no | bizum | nada */
+  function estadoPago(e) {
+    if (!e || !e.coaching || e.diaEntero || e.estado !== "confirmada") return null;
+    const r = P.datos ? infoPago(e) : null;
+    if (e.pagado === "no") return { k: "no", txt: "Sin pagar", r };
+    if (e.pagado) return { k: "si", txt: e.pagado === "si" ? "Pagada" : "Pagada · " + e.pagado, r };
+    if (r && r.estado === "cuadra") return { k: "bizum", txt: "Bizum en el Excel (sin marcar)", r };
+    return { k: "nada", txt: "Sin marcar", r };
+  }
+  const yaEmpezo = (e) => Date.parse(e.inicio) < Date.now();
+
+  function pintarPagos() {
+    const box = $("#pagos");
+    const d = P.datos;
+    const sesiones = st.datos.eventos.filter((e) => estadoPago(e)).sort((a, b) => a.inicio.localeCompare(b.inicio));
+    // Por cobrar: marcadas «sin pagar», o ya hechas sin marca y sin Bizum que cuadre.
+    const debe = sesiones.filter((e) => { const p = estadoPago(e); return p.k === "no" || (p.k === "nada" && yaEmpezo(e)); });
+    const marcar = sesiones.filter((e) => estadoPago(e).k === "bizum");
+    $("#payCount").textContent = debe.length;
+    $("#payCount").classList.toggle("hot", debe.length > 0);
+    const excel = d
+      ? `<p class="ag-pay-src"><b>${esc(d.archivo)}</b> · ${d.cobros.length} cobros · leído ${esc(haceCuanto(new Date(d.leido).toISOString()))}</p>
+         <div class="ag-pay-btns"><button type="button" class="btn btn-ghost ag-sm" id="pRe">Actualizar</button><button type="button" class="ag-link" id="pOtro">Otro archivo</button></div>`
+      : `<p class="ag-muted ag-small">Conecta tu Excel de finanzas (hoja «Coaching Ingresos») y cruzo los Bizum con las sesiones por el nick entre paréntesis y el importe. Se lee solo en este navegador, no se sube a ningún sitio.</p>
+         <div class="ag-pay-btns"><button type="button" class="btn btn-primary ag-sm" id="pElegir">Conectar Excel</button></div>`;
+    const item = (e, cls, txt) => `<button type="button" class="ag-payrow ${cls}" data-id="${esc(e.id)}"><span>${esc(fDiaTxt(fechaDe(e)).slice(0, 3))} ${esc(hm(new Date(e.inicio)))}</span><b>${esc(e.nombre || P.nick(e))}</b><em>${esc(txt)}</em></button>`;
+    const lista = debe.map((e) => item(e, "no", estadoPago(e).k === "no" ? "sin pagar" : "sin Bizum"))
+      .concat(marcar.map((e) => item(e, "biz", estadoPago(e).r.nota)));
+    const hace = (f) => (Date.now() - Date.parse(f)) / 86400000;
+    const quedan = st.historial && d ? st.cuadre.bolsas.filter((b) => b.quedan > 0 && hace(b.pago.fecha) <= (b.de > 1 ? 150 : 45))
+      .sort((a, b) => b.pago.fecha.localeCompare(a.pago.fecha)) : [];
+    const aviso = d && !st.historial
+      ? `<p class="ag-warn ag-small">${st.histError ? "El script de Google aún no da el historial: actualízalo (LEEME.md) para numerar los packs." : "Cargando el historial de sesiones…"}</p>` : "";
+    const restos = quedan.length ? `<p class="ag-pay-sum">Pagado y sin reservar <span class="ag-muted">· pulsa para asignar</span></p><div class="ag-paylist">${quedan.map((b) => `
+      <button type="button" class="ag-payrow left" data-nick="${esc(b.nick)}"><span>${esc(P.fCorta(b.pago.fecha))}</span><b title="${esc(b.cliente)}">${esc(b.nick)}</b>
+      <em>${b.de > 1 ? `Pack ${b.de} · lleva ${b.usadas} · le quedan ${b.quedan}` : `Sesión suelta (${esc(P.euros(b.pago.importe))}) sin sesión`}</em></button>`).join("")}</div>` : "";
+    // Nicks de sesiones recientes que no casan con ningún cobro: suele ser el mismo alumno escrito distinto.
+    const huerfanas = st.historial && d ? st.cuadre.sinCobro.filter((g) => hace(g.ultima) <= 90 && hace(g.ultima) >= 0) : [];
+    const sinCobro = huerfanas.length ? `<details class="ag-orphans"><summary>Sesiones sin ningún cobro con ese nick (${huerfanas.length})</summary>
+      <p class="ag-muted ag-small">Últimos 90 días. Si es alguien que sí te pagó, pon su nick igual en el paréntesis del Excel o márcala pagada a mano.</p>
+      <div class="ag-paylist">${huerfanas.map((g) => `<button type="button" class="ag-payrow no" data-sem="${esc(g.ultima)}"><span>${esc(P.fCorta(g.ultima.slice(0, 10)))}</span><b>${esc(g.nick)}</b><em>${g.n} sesi${g.n > 1 ? "ones" : "ón"} · ir a la última</em></button>`).join("")}</div></details>` : "";
+    box.innerHTML = excel + aviso + restos + sinCobro + (sesiones.length
+      ? `<p class="ag-pay-sum">Esta semana: <b>${sesiones.filter((e) => estadoPago(e).k === "si").length}</b> pagadas de ${sesiones.length}</p>` +
+        (lista.length ? `<div class="ag-paylist">${lista.join("")}</div>` : `<p class="ag-empty">Todo cobrado.</p>`)
+      : "");
+    $$(".ag-payrow[data-id]", box).forEach((b) => b.addEventListener("click", () => abrirEvento(st.datos.eventos.find((x) => x.id === b.dataset.id))));
+    $$(".ag-payrow[data-nick]", box).forEach((b) => b.addEventListener("click", () => abrirAsignar(st.diaMovil, null, { nombre: b.dataset.nick })));
+    $$(".ag-payrow[data-sem]", box).forEach((b) => b.addEventListener("click", () => {
+      const f = R.partes(new Date(b.dataset.sem), Z).fecha;
+      st.lunes = lunesDe(f);
+      st.diaMovil = f;
+      cargar();
+    }));
+    const leer = async (fn, btn) => {
+      if (btn) { btn.disabled = true; btn.textContent = "Leyendo…"; }
+      try {
+        const r = await fn();
+        if (r) toast(`Excel leído: ${r.cobros.length} cobros.`);
+      } catch (err) {
+        if (err.message !== "cancelado") toast("No he podido leer el Excel: " + err.message, true, 7000);
+      }
+      pintar();
+    };
+    if ($("#pElegir")) $("#pElegir").addEventListener("click", (ev) => leer(P.elegir, ev.currentTarget));
+    if ($("#pOtro")) $("#pOtro").addEventListener("click", () => leer(P.elegir));
+    if ($("#pRe")) $("#pRe").addEventListener("click", (ev) => leer(() => (P.recuerda ? P.releer(true) : P.elegir()), ev.currentTarget));
+  }
+
+  /** Guarda la marca sin recargar la semana (si falla, la deshace). */
+  async function marcarPago(e, valor) {
+    const antes = e.pagado;
+    const poner = (v) => {
+      [e].concat((st.historial || []).filter((h) => h.id === e.id)).forEach((o) => { if (v) o.pagado = v; else delete o.pagado; });
+    };
+    poner(valor);
+    pintar();
+    abrirEvento(e);
+    try {
+      await api({ a: "pagado", id: e.id, pagado: valor });
+      toast(valor === "no" ? "Marcada como sin pagar." : valor ? "Marcada como pagada." : "Marca quitada.");
+    } catch (err) {
+      poner(antes);
+      pintar();
+      if (!$("#modal").hidden) abrirEvento(e);
+      toast("No se ha guardado el pago: " + err.message, true);
+    }
+  }
+
+  function bloquePago(e) {
+    const p = estadoPago(e);
+    if (!p) return "";
+    const r = p.r;
+    const pista = !P.datos ? `<p class="ag-muted ag-small">Conecta el Excel en «Pagos» (barra lateral) para ver sus Bizum aquí.</p>`
+      : r ? `<p class="ag-pay-hint ${r.estado}">${esc(r.texto)}${r.cliente ? ` <span class="ag-muted">«${esc(r.cliente)}»</span>` : ""}</p>` : "";
+    const valorSi = r && r.estado === "cuadra" ? r.nota : "si";
+    const nuevoTit = r && r.estado === "cuadra" && r.de > 1 && !r.titOk ? P.tituloCon(e.titulo, r.k, r.de) : "";
+    return `<div class="ag-pay ${p.k}">
+      <p class="ag-pay-st"><i class="lg-pay ${p.k === "si" ? "ok" : p.k === "bizum" ? "biz" : p.k === "no" ? "no" : ""}">€</i><b>${esc(p.txt)}</b></p>
+      ${pista}
+      ${r && r.ultima ? `<p class="ag-pay-fin">Última sesión de su pack: buen momento para ofrecerle otro.</p>` : ""}
+      ${nuevoTit ? `<p class="ag-pay-tit">Título según el Excel: <b>${esc(nuevoTit)}</b> <button type="button" class="ag-link" id="mTit">Poner este título</button></p>` : ""}
+      <div class="ag-pay-btns">
+        ${p.k !== "si" ? `<button type="button" class="btn btn-primary ag-sm" data-pago="${esc(valorSi)}">${r && r.estado === "cuadra" ? "Marcar pagada (" + esc(r.nota) + ")" : "Marcar pagada"}</button>` : ""}
+        ${p.k !== "no" ? `<button type="button" class="btn btn-ghost ag-sm" data-pago="no">Sin pagar</button>` : ""}
+        ${e.pagado ? `<button type="button" class="ag-link" data-pago="">Quitar marca</button>` : ""}
+      </div>
+    </div>`;
+  }
+  function enlazarPago(e) {
+    $$("[data-pago]", $("#modalBody")).forEach((b) => b.addEventListener("click", () => marcarPago(e, b.dataset.pago)));
+    const t = $("#mTit");
+    if (t) t.addEventListener("click", () => cambiarTitulo(e, t.previousElementSibling.textContent));
+  }
+
+  /** Corrige título/nombre/Discord/correo. Como marcarPago: se ve al momento y, si Google falla, se deshace. */
+  async function guardarCambios(e, cambios, ok) {
+    // La misma sesión puede estar en la semana, en «Solicitudes» y en el historial: se cambian todas.
+    const copias = () => [...new Set([e].concat(...[st.historial, st.datos.eventos, st.datos.pendientes].map((l) => (l || []).filter((h) => h.id === e.id))))];
+    const antes = {};
+    Object.keys(cambios).forEach((k) => { antes[k] = e[k]; });
+    const poner = (o) => copias().forEach((x) => Object.keys(o).forEach((k) => { if (o[k]) x[k] = o[k]; else delete x[k]; }));
+    poner(cambios);
+    pintar();
+    abrirEvento(e);
+    try {
+      await api(Object.assign({ a: "editar", id: e.id }, cambios));
+      toast(ok);
+    } catch (err) {
+      poner(antes);
+      pintar();
+      if (!$("#modal").hidden) abrirEvento(e);
+      toast(err.message === "correo" ? "Ese correo no es válido." : "No se ha guardado: " + err.message, true);
+    }
+  }
+  const cambiarTitulo = (e, titulo) => guardarCambios(e, { titulo }, "Título cambiado: " + titulo);
+
+  /** Nombre que sale en el título («Coaching · Nombre (sesión 2/5)», «⏳ Solicitud · Nombre (…)»). */
+  const nombreEnTitulo = (t) => String(t || "").replace(/^✓\s*/, "").replace(/^[^·]*·\s*/, "").replace(/\s*\(.*$/, "").trim();
+
+  function abrirEditar(e) {
+    const conf = e.estado === "confirmada";
+    const viejo = e.nombre || nombreEnTitulo(e.titulo);
+    modal("Editar datos · " + (viejo || "sesión"), `
+      <form id="fEd" class="ag-form">
+        <label class="ag-f"><span>Nombre del alumno</span><input name="nombre" required maxlength="40" value="${esc(viejo)}"></label>
+        ${conf ? `<label class="ag-f"><span>Título en el calendario</span><input name="titulo" required maxlength="120" value="${esc(e.titulo.replace(/^✓ /, ""))}"></label>` : ""}
+        <div class="ag-row2">
+          <label class="ag-f"><span>Discord</span><input name="discord" maxlength="40" value="${esc(e.discord || "")}"></label>
+          <label class="ag-f"><span>Correo</span><input name="email" type="email" maxlength="120" value="${esc(e.email || "")}"></label>
+        </div>
+        <p class="ag-muted ag-small">${conf ? "El título cambia solo al cambiar el nombre; puedes retocarlo." : "Al aprobarla, el título se hace con este nombre."} No se le avisa de nada.</p>
+        <div class="ag-mact">
+          <button type="button" class="btn btn-ghost" id="eVolver">Volver</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>`);
+    const f = $("#fEd");
+    // Mientras no toques el título a mano, sigue al nombre.
+    let tituloAMano = false;
+    if (f.titulo) {
+      f.titulo.addEventListener("input", () => { tituloAMano = true; });
+      f.nombre.addEventListener("input", () => {
+        if (tituloAMano || !viejo) return;
+        f.titulo.value = e.titulo.replace(/^✓ /, "").replace(viejo, f.nombre.value.trim() || viejo);
+      });
+    }
+    $("#eVolver").addEventListener("click", () => abrirEvento(e));
+    f.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const nombre = f.nombre.value.trim();
+      if (!nombre) return;
+      const cambios = {};
+      if (nombre !== (e.nombre || viejo)) cambios.nombre = nombre;
+      if (f.discord.value.trim() !== (e.discord || "")) cambios.discord = f.discord.value.trim();
+      if (f.email.value.trim() !== (e.email || "")) cambios.email = f.email.value.trim();
+      const titulo = f.titulo ? f.titulo.value.trim() : viejo && cambios.nombre ? e.titulo.replace(viejo, nombre) : "";
+      if (titulo && titulo !== e.titulo) cambios.titulo = titulo;
+      if (!Object.keys(cambios).length) return abrirEvento(e);
+      guardarCambios(e, cambios, "Datos guardados.");
+    });
   }
 
   const FRANJA = { manana: "por la mañana", tarde: "por la tarde", igual: "a cualquier hora" };
@@ -356,8 +566,10 @@
         const hold = e.estado === "sinconfirmar";
         const cls = !e.coaching ? "busy" : hold ? "hold" : e.estado === "pendiente" ? "pend" : "conf";
         const titulo = !e.coaching ? e.titulo || "Ocupado" : e.estado === "pendiente" || hold ? e.nombre || e.titulo.replace(/^(⏳ Solicitud|🔒 Sin confirmar) · /, "") : e.titulo.replace(/^✓ /, "");
+        const pg = estadoPago(e);
+        const pk = !pg ? "" : pg.k === "si" ? "ok" : pg.k === "bizum" ? "biz" : pg.k === "no" || yaEmpezo(e) ? "no" : "";
         html += `<button type="button" class="ag-ev ${cls}${h < 44 ? " short" : ""}" data-id="${esc(e.id)}" style="top:${top}px;height:${h}px;left:calc(${x.lane * w}% + 2px);width:calc(${w}% - 4px)">
-          <span class="ag-ev-t">${esc(hm(new Date(e.inicio)))}–${esc(hm(new Date(e.fin)))}</span>
+          ${pk ? `<i class="ag-ev-pay ${pk}" title="${esc(pg.txt)}">€</i>` : ""}<span class="ag-ev-t">${esc(hm(new Date(e.inicio)))}–${esc(hm(new Date(e.fin)))}</span>
           <b>${e.estado === "pendiente" ? "Solicitud · " : hold ? "Sin confirmar · " : ""}${esc(titulo)}</b></button>`;
       });
       if (f === hoy) {
@@ -460,16 +672,23 @@
     }
 
     if (e.estado === "pendiente") {
-      const sug = `${e.tipo === "equipo" ? "Coaching equipo · " : "Coaching · "}${e.nombre || ""}${SUFIJO[e.tipo] || ""}`;
+      const ip = P.datos ? infoPago(e) : null;
+      const num = ip && ip.estado === "cuadra" && ip.de > 1 && e.tipo !== "equipo" ? ` (sesión ${ip.k}/${ip.de})` : null;
+      const sug = `${e.tipo === "equipo" ? "Coaching equipo · " : "Coaching · "}${e.nombre || ""}${num || SUFIJO[e.tipo] || ""}`;
       modal("Solicitud de " + (e.nombre || "alumno"), `
-        <p class="ag-when">${esc(cuando)}</p>${datos}${descripcion}
+        <p class="ag-when">${esc(cuando)}</p>${ip ? `<p class="ag-pay-hint ${ip.estado}">Excel: ${esc(ip.texto)}</p>` : ""}${ip && ip.ultima ? `<p class="ag-pay-fin">Última sesión de su pack: buen momento para ofrecerle otro.</p>` : ""}${datos}${descripcion}
         <label class="ag-f"><span>Título en el calendario</span><input id="mTitulo" value="${esc(sug)}"></label>
         <label class="ag-f"><span>Mensaje para el alumno <em>(opcional, va en el correo)</em></span><textarea id="mNota" rows="2"></textarea></label>
         ${e.email ? `<label class="ag-check"><input type="checkbox" id="mAvisar" checked> Avisarle por correo</label>` : ""}
         <div class="ag-mact">
+          <button type="button" class="btn btn-ghost" id="mEditar">Editar datos</button>
+          <button type="button" class="btn btn-ghost" id="mMover">Cambiar hora</button>
           <button type="button" class="btn btn-ghost" id="mNo">Rechazar</button>
           <button type="button" class="btn btn-primary" id="mSi">Aprobar</button>
-        </div>`);
+        </div>
+        <p class="ag-muted ag-small">Si le cambias la hora antes de aprobar, el correo de confirmación ya lleva la nueva.</p>`);
+      $("#mMover").addEventListener("click", () => abrirMover(e));
+      $("#mEditar").addEventListener("click", () => abrirEditar(e));
       const avisar = () => ($("#mAvisar") ? $("#mAvisar").checked : false);
       $("#mSi").addEventListener("click", (ev) => accion(ev.currentTarget, { a: "aprobar", id: e.id, titulo: $("#mTitulo").value.trim(), nota: $("#mNota").value.trim(), avisar: avisar() }, "Aprobada y apuntada en COACHING GRX."));
       $("#mNo").addEventListener("click", (ev) => {
@@ -480,17 +699,73 @@
     }
 
     modal(e.titulo.replace(/^✓ /, ""), `
-      <p class="ag-when">${esc(cuando)}</p>${datos}${descripcion}
+      <p class="ag-when">${esc(cuando)}</p>${bloquePago(e)}${datos}${descripcion}
       ${e.email ? `<label class="ag-f"><span>Mensaje si la cancelas <em>(opcional)</em></span><textarea id="mNota" rows="2"></textarea></label>
       <label class="ag-check"><input type="checkbox" id="mAvisar" checked> Avisarle por correo si la cancelo</label>` : ""}
       <div class="ag-mact">
         <button type="button" class="btn btn-ghost ag-danger" id="mCancel">Cancelar sesión</button>
+        <button type="button" class="btn btn-ghost" id="mEditar">Editar datos</button>
+        <button type="button" class="btn btn-ghost" id="mMover">Cambiar hora</button>
         <button type="button" class="btn btn-primary" data-close>Cerrar</button>
       </div>
-      <p class="ag-muted ag-small">Para moverla de hora o cambiar el texto, edítala en Google Calendar.</p>`);
+      <p class="ag-muted ag-small">Nombre, título, Discord o correo mal puestos: «Editar datos». La descripción, en Google Calendar.</p>`);
+    enlazarPago(e);
+    $("#mMover").addEventListener("click", () => abrirMover(e));
+    $("#mEditar").addEventListener("click", () => abrirEditar(e));
     $("#mCancel").addEventListener("click", (ev) => {
       if (!confirm(`¿Cancelar «${e.titulo}»? Se borra del calendario.`)) return;
       accion(ev.currentTarget, { a: "cancelar", id: e.id, nota: $("#mNota") ? $("#mNota").value.trim() : "", avisar: $("#mAvisar") ? $("#mAvisar").checked : false }, (r) => "Sesión cancelada." + avisoEspera(r));
+    });
+  }
+
+  /* ---------- cambiar hora ---------- */
+  function abrirMover(e) {
+    const ini = new Date(e.inicio), fin = new Date(e.fin);
+    const p = R.partes(ini, Z);
+    const dur = Math.round((fin - ini) / 60000);
+    const durs = [...new Set([45, 60, 75, 90, 105, 120, dur])].sort((a, b) => a - b);
+    const conf = e.estado === "confirmada";
+    modal("Cambiar hora · " + (e.nombre || e.titulo.replace(/^✓ /, "")), `
+      <p class="ag-when">Ahora: ${esc(fLarga(ini))}–${esc(hm(fin))}</p>
+      <form id="fMov" class="ag-form">
+        <div class="ag-row3">
+          <label class="ag-f"><span>Día</span><input type="date" name="fecha" value="${p.fecha}" required></label>
+          <label class="ag-f"><span>Hora</span><input type="time" name="hora" value="${p.hora}" step="300" required></label>
+          <label class="ag-f"><span>Duración</span><select name="dur">${durs.map((d) => `<option value="${d}"${d === dur ? " selected" : ""}>${d} min</option>`).join("")}</select></label>
+        </div>
+        ${conf && e.email ? `<label class="ag-check"><input type="checkbox" name="avisar"> Avisarle por correo del cambio (con la nueva hora y el .ics)</label>
+        <label class="ag-f"><span>Mensaje <em>(opcional, va en el correo)</em></span><textarea name="nota" rows="2" maxlength="500"></textarea></label>` : ""}
+        ${conf && !e.email ? `<p class="ag-muted ag-small">No tiene correo: avísale tú por Discord.</p>` : ""}
+        <p class="ag-warn" id="mWarn" hidden></p>
+        <div class="ag-mact">
+          <button type="button" class="btn btn-ghost" id="mVolver">Volver</button>
+          <button type="submit" class="btn btn-primary">Guardar hora</button>
+        </div>
+      </form>`);
+    const f = $("#fMov");
+    const rango = () => {
+      const a = R.enZona(f.fecha.value, f.hora.value, Z);
+      return [a, new Date(a.getTime() + Number(f.dur.value) * 60000)];
+    };
+    const choque = () => {
+      if (!f.fecha.value || !f.hora.value) return;
+      const [a, b] = rango();
+      const x = (st.datos ? st.datos.eventos : []).find((o) => o.id !== e.id && !o.diaEntero && Date.parse(o.inicio) < b && Date.parse(o.fin) > a);
+      $("#mWarn").hidden = !x;
+      if (x) $("#mWarn").textContent = `Ojo: se solapa con «${x.titulo}».`;
+    };
+    ["fecha", "hora", "dur"].forEach((n) => f[n].addEventListener("change", choque));
+    choque();
+    $("#mVolver").addEventListener("click", () => abrirEvento(e));
+    f.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      if (!f.fecha.value || !f.hora.value) return;
+      const [a, b] = rango();
+      if (a.getTime() === ini.getTime() && b.getTime() === fin.getTime()) return abrirEvento(e);
+      const avisar = !!(f.avisar && f.avisar.checked);
+      accion(f.querySelector("[type=submit]"), {
+        a: "mover", id: e.id, inicio: a.toISOString(), fin: b.toISOString(), avisar, nota: f.nota ? f.nota.value.trim() : ""
+      }, (r) => `Hora cambiada: ${fLarga(a)}.${avisar ? " Le he avisado por correo." : ""}` + avisoEspera(r));
     });
   }
 
@@ -509,6 +784,7 @@
           <label class="ag-f"><span>Duración</span><select name="dur">${durs.map((d) => `<option value="${d}"${d === c.duracion ? " selected" : ""}>${d} min</option>`).join("")}</select></label>
         </div>
         <label class="ag-f"><span>Alumno</span><input name="nombre" required maxlength="40" placeholder="Nick" value="${esc(pre.nombre || "")}"></label>
+        <p class="ag-pay-hint" id="aPack" hidden></p>
         <div class="ag-row2">
           <label class="ag-f"><span>Sesión nº <em>(opcional)</em></span><input name="n" type="number" min="1" max="20" inputmode="numeric"></label>
           <label class="ag-f"><span>de</span><select name="de"><option value="">—</option><option>3</option><option>5</option></select></label>
@@ -539,6 +815,28 @@
     };
     ["fecha", "hora", "dur"].forEach((n) => f[n].addEventListener("change", choque));
     choque();
+    // Con el Excel: al poner el nick, propone qué sesión de su pack es.
+    let auto = false;
+    const numerar = () => {
+      const nombre = f.nombre.value.trim();
+      $("#aPack").hidden = true;
+      if (!P.datos || !nombre || !f.fecha.value || !f.hora.value || (f.n.value && !auto)) return;
+      const nueva = { id: "__nueva", titulo: "Coaching · " + nombre, nombre, discord: f.discord.value.trim(), estado: "confirmada",
+                      inicio: R.enZona(f.fecha.value, f.hora.value, Z).toISOString() };
+      const r = P.cuadrar(todasLasSesiones().concat(nueva)).porSesion.get("__nueva");
+      if (!r || r.estado === "nada") { if (auto) { f.n.value = ""; f.de.value = ""; } return; }
+      $("#aPack").hidden = false;
+      $("#aPack").className = "ag-pay-hint " + r.estado;
+      $("#aPack").textContent = "Excel: " + r.texto;
+      if (r.estado === "cuadra" && r.de > 1) {
+        f.n.value = r.k;
+        f.de.value = [...f.de.options].some((o) => o.value === String(r.de)) ? String(r.de) : "";
+        auto = true;
+      }
+    };
+    ["nombre", "fecha", "hora", "discord"].forEach((n) => f[n].addEventListener("change", numerar));
+    f.n.addEventListener("input", () => { auto = false; });
+    numerar();
     f.addEventListener("submit", (ev) => {
       ev.preventDefault();
       if (!f.fecha.value || !f.hora.value || !f.nombre.value.trim()) return;
@@ -672,4 +970,5 @@
     if (!st.token) st.token = "demo";
   }
   cargar();
+  if (P.recuerda) P.releer(false).then((r) => { if (r && st.datos) pintar(); }).catch(() => {});
 })();
