@@ -53,6 +53,11 @@
     return ((new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7) + 1;
   }
 
+  /** Lunes de la semana de una fecha. */
+  const lunesDe = (fecha) => sumarDias(fecha, 1 - dowDeFecha(fecha));
+  /** Igual que horarioDe_() del script: el horario propio de esa semana o, si no tiene, el normal. */
+  const horarioDe = (c, fecha) => (c.semanas && c.semanas[lunesDe(fecha)]) || c;
+
   /* ---------- backend real ---------- */
   async function real(metodo, datos) {
     let r;
@@ -130,9 +135,9 @@
       const fecha = sumarDias(hoy, i);
       if (c.bloqueos.includes(fecha)) continue;
       const dow = dowDeFecha(fecha);
-      const tramos = c.semana[dow] || [];
+      const hor = horarioDe(c, fecha), tramos = hor.semana[dow] || [];
       if (!tramos.length) {
-        if (i > 0 && (c.bajoPeticion || []).includes(dow)) peticion.push(fecha);
+        if (i > 0 && (hor.bajoPeticion || []).includes(dow)) peticion.push(fecha);
         continue;
       }
       let posibles = 0, libres = 0;
@@ -228,6 +233,13 @@
           equipo: d.equipo || "", formato: d.formato || "", elo: d.elo || "", disponibilidad: d.disponibilidad || "", objetivo: d.objetivo || "", idioma: d.idioma });
         guardarDemo(s);
         return { ok: true };
+      case "revision":
+        if (!d.nombre || !d.discord || !d.riot) throw new Error("faltan");
+        s.equipos = s.equipos || [];
+        s.equipos.unshift({ id: "eq_" + Date.now() + "_1", tipo: "revision", recibido: new Date().toISOString(), nombre: d.nombre, discord: d.discord, email: d.email,
+          riot: d.riot, partida: d.partida || "", rol: d.rol || "", objetivo: d.objetivo || "", idioma: d.idioma });
+        guardarDemo(s);
+        return { ok: true };
       case "login":
         return { ok: true };
       case "semana": {
@@ -315,6 +327,8 @@
     enZona,
     sumarDias,
     dowDeFecha,
+    lunesDe,
+    horarioDe,
     get: (a) => (demo ? falso("GET", { a }) : real("GET", { a })),
     post: (datos) => (demo ? falso("POST", datos) : real("POST", datos)),
     reiniciarDemo: () => { try { localStorage.removeItem(DEMO_KEY); } catch (e) {} }

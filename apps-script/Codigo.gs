@@ -29,6 +29,7 @@ var CONFIRMAR_MIN = 30;
 var MAX_SIN_CONFIRMAR = 5;   // reservas sin confirmar a la vez, entre todos (frena a quien se invente correos)
 var MAX_CODIGOS_DIA = 40;    // correos con código al día (Google deja ~100 correos diarios en total)
 var MAX_REENVIOS = 3;        // veces que el alumno puede pedir que se le reenvíe el código
+var OBJETIVO_MAX = 2000;     // caracteres del comentario del alumno (igual que el maxlength de reservar/index.html)
 var MAX_INTENTOS = 5;        // códigos mal escritos antes de tener que pedir otro correo
 
 var TIPOS = {
@@ -49,6 +50,7 @@ var CONFIG_BASE = {
   antelacionHoras: 12,   // no se puede reservar con menos antelación
   diasVista: 21,         // cuántos días hacia delante se muestran
   semana: { '1': [], '2': [], '3': [], '4': [], '5': [], '6': [], '7': [] }, // 1 = lunes
+  semanas: {},           // semanas con horario propio: { '2026-12-21' (su lunes): { semana: {1: [...], …}, bajoPeticion: [6] } }
   bloqueos: [],          // ['2026-12-24', ...] días sin coaching
   bajoPeticion: [],      // días de la semana sin horario que el alumno puede consultar (6 = sábado, 7 = domingo)
   ocupado: null          // ids de calendarios que bloquean huecos (null = COACHING GRX + principal)
@@ -72,6 +74,7 @@ function doPost(e) {
     if (d.a === 'consulta') return interes_(d, 'consulta');
     if (d.a === 'espera') return interes_(d, 'espera');
     if (d.a === 'equipo') return equipo_(d);
+    if (d.a === 'revision') return revision_(d);
     if (d.a === 'confirmar') return confirmar_(d);
     if (d.a === 'reenviar') return reenviar_(d);
     if (d.a === 'anular') return anular_(d);
@@ -136,22 +139,48 @@ function guardarConfig_(nueva) {
   c.margen = entero_(nueva.margen, 0, 120, 0);
   c.antelacionHoras = entero_(nueva.antelacionHoras, 0, 24 * 14, 12);
   c.diasVista = entero_(nueva.diasVista, 1, 90, 21);
-  c.semana = {};
-  for (var dia = 1; dia <= 7; dia++) {
-    var tramos = (nueva.semana && nueva.semana[dia]) || [];
-    c.semana[dia] = tramos.filter(function (t) {
-      return t && /^\d\d:\d\d$/.test(t[0]) && /^\d\d:\d\d$/.test(t[1]) && t[0] < t[1];
-    }).map(function (t) { return [t[0], t[1]]; });
-  }
-  c.bloqueos = (nueva.bloqueos || []).filter(function (f) { return /^\d{4}-\d\d-\d\d$/.test(f); });
-  c.bajoPeticion = (nueva.bajoPeticion || []).map(Number).filter(function (n, i, a) {
-    return n >= 1 && n <= 7 && !c.semana[n].length && a.indexOf(n) === i;
+  var normal = limpiarHorario_(nueva);
+  c.semana = normal.semana;
+  // Semanas con horario propio. Las que ya han pasado se borran; si el panel no las manda, se conservan.
+  var semanas = nueva.semanas || config_().semanas || {};
+  var estaSemana = lunesDe_(Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd'));
+  c.semanas = {};
+  Object.keys(semanas).forEach(function (l) {
+    if (/^\d{4}-\d\d-\d\d$/.test(l) && lunesDe_(l) === l && l >= estaSemana) c.semanas[l] = limpiarHorario_(semanas[l]);
   });
+  c.bloqueos = (nueva.bloqueos || []).filter(function (f) { return /^\d{4}-\d\d-\d\d$/.test(f); });
+  c.bajoPeticion = normal.bajoPeticion;
   c.ocupado = (nueva.ocupado || []).map(String);
   if (c.ocupado.indexOf(cal_().getId()) < 0) c.ocupado.unshift(cal_().getId());
   PropertiesService.getScriptProperties().setProperty('CONFIG', JSON.stringify(c));
   CacheService.getScriptCache().remove('huecos');
   return { ok: true, config: c };
+}
+
+/** Tramos válidos por día y días bajo petición (solo los que no tienen horas). */
+function limpiarHorario_(h) {
+  var semana = {};
+  for (var dia = 1; dia <= 7; dia++) {
+    semana[dia] = ((h && h.semana && h.semana[dia]) || []).filter(function (t) {
+      return t && /^\d\d:\d\d$/.test(t[0]) && /^\d\d:\d\d$/.test(t[1]) && t[0] < t[1];
+    }).map(function (t) { return [t[0], t[1]]; });
+  }
+  var pet = ((h && h.bajoPeticion) || []).map(Number).filter(function (n, i, a) {
+    return n >= 1 && n <= 7 && !semana[n].length && a.indexOf(n) === i;
+  });
+  return { semana: semana, bajoPeticion: pet };
+}
+
+/** Lunes de la semana de una fecha: '2026-12-24' → '2026-12-21'. */
+function lunesDe_(fecha) {
+  var p = fecha.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Horario que vale para una fecha: el propio de su semana o, si no tiene, el normal. */
+function horarioDe_(c, fecha) {
+  return (c.semanas && c.semanas[lunesDe_(fecha)]) || c;
 }
 
 function calendarios_() {
@@ -280,9 +309,9 @@ function dia_(c, fecha, i, ocup, minimo) {
   var out = { huecos: [], posibles: 0, peticion: false };
   if (c.bloqueos.indexOf(fecha) >= 0) return out;
   var dow = Number(Utilities.formatDate(Utilities.parseDate(fecha + ' 12:00', ZONA, 'yyyy-MM-dd HH:mm'), ZONA, 'u')); // 1 = lunes … 7 = domingo
-  var tramos = c.semana[dow] || [];
+  var hor = horarioDe_(c, fecha), tramos = hor.semana[dow] || [];
   if (!tramos.length) {
-    out.peticion = i > 0 && (c.bajoPeticion || []).indexOf(dow) >= 0;
+    out.peticion = i > 0 && (hor.bajoPeticion || []).indexOf(dow) >= 0;
     return out;
   }
   var dur = c.duracion * 60000, margen = c.margen * 60000, paso = c.paso * 60000;
@@ -391,7 +420,7 @@ function solicitar_(d) {
   var riot = limpio_(d.riot, 120);
   var servidor = limpio_(d.servidor, 6).toUpperCase();
   var rol = ROLES.indexOf(d.rol) >= 0 ? d.rol : '';
-  var objetivo = limpio_(String(d.objetivo || '').replace(/\r?\n/g, ' '), 600);
+  var objetivo = limpio_(String(d.objetivo || '').replace(/\r?\n/g, ' '), OBJETIVO_MAX);
   var zona = zonaValida_(d.zona);
   if (!nombre || !discord) throw new Error('faltan');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('email');
@@ -647,7 +676,7 @@ function interes_(d, clase) {
   var riot = limpio_(d.riot, 120);
   var servidor = limpio_(d.servidor, 6).toUpperCase();
   var rol = ROLES.indexOf(d.rol) >= 0 ? d.rol : '';
-  var objetivo = limpio_(String(d.objetivo || '').replace(/\r?\n/g, ' '), 600);
+  var objetivo = limpio_(String(d.objetivo || '').replace(/\r?\n/g, ' '), OBJETIVO_MAX);
   var franja = clase === 'consulta' ? (FRANJAS[d.franja] ? d.franja : 'igual') : '';
   var fecha = String(d.fecha || '');
   if (!nombre || !discord) throw new Error('faltan');
@@ -711,7 +740,7 @@ function equipo_(d) {
   var formato = FORMATOS[d.formato] ? d.formato : '';
   var elo = limpio_(d.elo, 60);
   var disponibilidad = limpio_(String(d.disponibilidad || '').replace(/\r?\n/g, ' '), 300);
-  var objetivo = limpio_(String(d.objetivo || '').replace(/\r?\n/g, ' '), 800);
+  var objetivo = limpio_(String(d.objetivo || '').replace(/\r?\n/g, ' '), OBJETIVO_MAX);
   if (!nombre || !discord) throw new Error('faltan');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('email');
   // Como mucho 3 mensajes por correo cada 6 horas.
@@ -744,7 +773,46 @@ function equipo_(d) {
   return { ok: true };
 }
 
-/** Peticiones de equipo guardadas (las de más de 60 días se borran solas). */
+/**
+ * Revisión en vídeo (OP.GG + una partida, sin llamada): tampoco lleva hora. Te llega por correo y Discord
+ * y sale en el panel junto a las peticiones de equipo (misma clave eq_…, con tipo «revision»).
+ */
+function revision_(d) {
+  if (d.web) return { ok: true }; // campo trampa para bots
+  var nombre = limpio_(d.nombre, 40), discord = limpio_(d.discord, 40), email = limpio_(d.email, 120);
+  var riot = limpio_(d.riot, 120), opgg = enlaceOpgg_(riot, limpio_(d.servidor, 6).toUpperCase());
+  var partida = limpio_(d.partida, 300), rol = limpio_(d.rol, 20), objetivo = limpio_(d.objetivo, OBJETIVO_MAX);
+  if (!nombre || !discord || !riot) throw new Error('faltan');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('email');
+  // Como mucho 3 peticiones por correo cada 6 horas.
+  var cache = CacheService.getScriptCache(), clave = 'rev_' + email.toLowerCase();
+  var n = Number(cache.get(clave) || 0);
+  if (n >= 3) throw new Error('limite');
+  cache.put(clave, String(n + 1), 6 * 3600);
+
+  avisarme_('Revisión de partida (9,99 €): ' + nombre, [
+    'Revisión de OP.GG + partida desde grx.coach/reservar. Responde a este correo para contestarle o escríbele por Discord.',
+    'Falta: cobrarle (Bizum o PayPal)' + (partida ? '.' : ' y que te pase la partida.'),
+    '',
+    'Nombre: ' + nombre,
+    'Discord: ' + discord,
+    'Correo: ' + email,
+    'OP.GG: ' + (opgg || riot),
+    'Partida: ' + (partida || '— (te la pasa por Discord)'),
+    'Rol: ' + (rol || '—'),
+    'En qué fijarse: ' + (objetivo || '—'),
+    'Idioma de la web: ' + (d.idioma === 'en' ? 'inglés' : 'español')
+  ].join('\n'), email);
+  try {
+    var id = 'eq_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    PropertiesService.getScriptProperties().setProperty(id, JSON.stringify({
+      id: id, tipo: 'revision', recibido: new Date().toISOString(), nombre: nombre, discord: discord, email: email,
+      riot: riot, opgg: opgg, partida: partida, rol: rol, objetivo: objetivo, idioma: d.idioma === 'en' ? 'en' : 'es' }));
+  } catch (x) {}
+  return { ok: true };
+}
+
+/** Peticiones de equipo y revisiones guardadas (las de más de 60 días se borran solas). */
 function equipos_() {
   var props = PropertiesService.getScriptProperties(), todas = props.getProperties(), lista = [];
   var limite = Date.now() - 60 * 86400 * 1000;
@@ -821,6 +889,12 @@ function datosEvento_(e, calId, esCoaching) {
       var v = e.tags['grx_' + k] || j[k];
       if (v) o[k] = v;
     });
+    // La etiqueta solo guarda el principio del comentario (Google limita su tamaño): el texto entero está en la descripción.
+    var ent = o.objetivo && String(e.descripcion || '').match(/^Objetivo: ([^\n]*)/m);
+    if (ent) {
+      var texto = ent[1].split(/<br/i)[0].trim();
+      if (texto.length > o.objetivo.length && texto.indexOf(o.objetivo.trim()) === 0) o.objetivo = texto;
+    }
     if (estado === 'sinconfirmar' && j.caduca) o.caduca = new Date(Number(j.caduca)).toISOString();
   }
   return o;
@@ -1050,13 +1124,28 @@ function datosCorreo_(ev, nota) {
            zona: dato_(ev, 'zona', j) || '', nota: limpio_(nota, 500), id: ev.getId() };
 }
 
+/** Parte un texto en mensajes de como mucho max caracteres (Discord no admite más de 2000), sin cortar palabras. */
+function trozos_(texto, max) {
+  var out = [];
+  while (texto.length > max) {
+    var k = Math.max(texto.lastIndexOf('\n', max), texto.lastIndexOf(' ', max));
+    if (k < max / 2) k = max;
+    out.push(texto.slice(0, k));
+    texto = texto.slice(k).trim();
+  }
+  if (texto) out.push(texto);
+  return out;
+}
+
 function avisarme_(asunto, cuerpo, responderA) {
   try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), asunto, cuerpo, responderA ? { replyTo: responderA, name: 'GRX Reservas' } : { name: 'GRX Reservas' }); } catch (x) {}
   var hook = PropertiesService.getScriptProperties().getProperty('DISCORD_WEBHOOK');
   if (hook) {
     try {
-      UrlFetchApp.fetch(hook, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-        payload: JSON.stringify({ content: '**' + asunto + '**\n' + cuerpo.slice(0, 1800), allowed_mentions: { parse: [] } }) });
+      trozos_('**' + asunto + '**\n' + cuerpo, 1900).forEach(function (t) {
+        UrlFetchApp.fetch(hook, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+          payload: JSON.stringify({ content: t, allowed_mentions: { parse: [] } }) });
+      });
     } catch (x) {}
   }
 }

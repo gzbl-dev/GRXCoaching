@@ -687,6 +687,24 @@
       </div>
 
       <div class="pricing-grid">
+        <div class="price-card price-card-team price-card-rev">
+          <div class="team-head">
+            <h3 data-i18n="packs.rev.title">Revisión de tu partida</h3>
+            <p class="price"><span class="amount">9,99€</span></p>
+            <p class="price-note" data-i18n="packs.rev.note">OP.GG + VOD review en vídeo, sin llamada</p>
+          </div>
+          <ul class="price-features">
+            <li data-i18n="packs.rev.f1">Una partida tuya, analizada al detalle</li>
+            <li data-i18n="packs.rev.f2">Repaso de tu OP.GG</li>
+            <li data-i18n="packs.rev.f3">La ves las veces que quieras</li>
+            <li data-i18n="packs.rev.f4">Lista en menos de 48 horas</li>
+          </ul>
+          <div class="team-cta">
+            <p data-i18n="packs.rev.cta">Me pasas tu OP.GG y una partida grabada desde tu POV o una replay. Yo te hago una revisión en vídeo analizando cada detalle y te la envío.</p>
+            <a href="reservar/?tipo=revision" class="btn btn-outline" data-i18n="packs.rev.book">Pedir revisión</a>
+          </div>
+        </div>
+
         <div class="price-card">
           <h3 data-i18n="packs.single.title">Sesión individual</h3>
           <p class="price"><span class="amount">15€</span><span class="per" data-i18n="packs.perSession">/ sesión</span></p>
@@ -704,7 +722,7 @@
           <span class="badge" data-i18n="packs.popular">MÁS POPULAR</span>
           <h3 data-i18n="packs.3.title">Pack 3 sesiones</h3>
           <p class="price"><span class="amount">40€</span><span class="per" data-i18n="packs.perPack">/ pack</span></p>
-          <p class="price-note" data-i18n="packs.3.note">13,3€ por sesión · ahorras 11%</p>
+          <p class="price-note" data-i18n="packs.3.note">13,3€ por sesión · ahorras 5€</p>
           <ul class="price-features">
             <li data-i18n="packs.3.f1">Todo lo de la sesión suelta</li>
             <li data-i18n="packs.3.f2">Seguimiento de progresión entre sesiones</li>
@@ -717,7 +735,7 @@
         <div class="price-card">
           <h3 data-i18n="packs.5.title">Pack 5 sesiones</h3>
           <p class="price"><span class="amount">60€</span><span class="per" data-i18n="packs.perPack">/ pack</span></p>
-          <p class="price-note" data-i18n="packs.5.note">12€ por sesión · ahorras 20%</p>
+          <p class="price-note" data-i18n="packs.5.note">12€ por sesión · ahorras 15€</p>
           <ul class="price-features">
             <li data-i18n="packs.5.f1">Todo lo del pack de 3 sesiones</li>
             <li data-i18n="packs.5.f2">Mejora sostenida a medio plazo</li>
@@ -725,24 +743,6 @@
             <li data-i18n="packs.duration">~60-90 min</li>
           </ul>
           <a href="reservar/?tipo=pack5" class="btn btn-outline" data-i18n="packs.book">Reservar</a>
-        </div>
-
-        <div class="price-card price-card-team">
-          <div class="team-head">
-            <h3 data-i18n="packs.team.title">Sesión de equipo</h3>
-            <p class="price"><span class="from" data-i18n="packs.from">Desde</span><span class="amount">25€</span><span class="per" data-i18n="packs.perSession">/ sesión</span></p>
-            <p class="price-note" data-i18n="packs.team.note">Para equipos de flex o 5 man</p>
-          </div>
-          <ul class="price-features">
-            <li data-i18n="packs.team.f1">VOD review del equipo</li>
-            <li data-i18n="packs.team.f2">Análisis de comunicación y macro</li>
-            <li data-i18n="packs.team.f3">Estrategias de draft</li>
-            <li data-i18n="packs.team.f4">Plan de mejora grupal</li>
-          </ul>
-          <div class="team-cta">
-            <p data-i18n="packs.team.cta">El precio depende del equipo y del formato. Escríbeme y lo cuadramos.</p>
-            <a href="reservar/?tipo=equipo" class="btn btn-outline" data-i18n="packs.team.book">Háblame</a>
-          </div>
         </div>
       </div>
       <p class="packs-discord packs-pack" data-i18n="packs.havePack" data-i18n-html>¿Ya tienes un pack? <a href="reservar/?tipo=pack" class="link-inline">Reserva aquí tu siguiente sesión →</a></p>
@@ -813,7 +813,11 @@
         </details>
         <details class="faq-item">
           <summary data-i18n="faq.q7">¿Y si no puedo asistir a la hora acordada?</summary>
-          <div class="faq-body"><p data-i18n="faq.a7">Avísame con antelación y la movemos sin problema. Entiendo que a veces surgen cosas.</p></div>
+          <div class="faq-body"><p data-i18n="faq.a7">Avísame con antelación y la movemos sin problema. Y si no conseguimos cuadrar otra hora, te devuelvo el dinero de la sesión que no se haya hecho.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary data-i18n="faq.q8">¿Cómo se paga?</summary>
+          <div class="faq-body"><p data-i18n="faq.a8">Por Bizum o PayPal. Si necesitas otra forma de pago, escríbeme y lo vemos.</p></div>
         </details>
       </div>
     </div>
@@ -970,6 +974,16 @@
             "availability": "https://schema.org/InStock",
             "url": "https://grx.coach/#packs",
             "category": "Coaching de League of Legends"
+          },
+          {
+            "@type": "Offer",
+            "name": "Revisión de tu partida (vídeo)",
+            "price": "9.99",
+            "priceCurrency": "EUR",
+            "description": "Revisión de OP.GG y de una partida grabada o replay, sin llamada: vídeo con el análisis en menos de 48 horas.",
+            "availability": "https://schema.org/InStock",
+            "url": "https://grx.coach/#packs",
+            "category": "Coaching de League of Legends"
           }
         ]
       }
@@ -1031,7 +1045,15 @@
           "name": "¿Y si no puedo asistir a la hora acordada?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Avísame con antelación y la movemos sin problema. Entiendo que a veces surgen cosas."
+            "text": "Avísame con antelación y la movemos sin problema. Y si no conseguimos cuadrar otra hora, te devuelvo el dinero de la sesión que no se haya hecho."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo se paga?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Por Bizum o PayPal. Si necesitas otra forma de pago, escríbeme y lo vemos."
           }
         }
       ]

@@ -49,6 +49,14 @@
       fGoalTeam: "¿Qué queréis trabajar?", fGoalPhTeam: "Qué os falla como equipo, roles, si jugáis torneos…",
       sendTeam: "Enviar", sumTeam: "Te escribo para cuadrar día y hora", noteTeam: "Con 5 personas es más fácil cuadrarlo hablando: te contesto por correo o por Discord.",
       doneTitleTeam: "¡Mensaje enviado!", doneBodyTeam: "Lo leo y te contesto por correo o por Discord para cuadrar la sesión con tu equipo.",
+      q3Rev: "Pásame tu partida", fEmailHintRev: "Aquí o por Discord te mando el vídeo.", fRiotRev: "Tu OP.GG o Riot ID",
+      fGame: "Enlace a la partida", fGamePh: "YouTube (oculto), Drive, Twitch…", fGameHint: "Grabada desde tu POV. Si es una replay (.rofl), déjalo vacío y me la pasas por Discord.",
+      fGoalRev: "¿En qué quieres que me fije?", fGoalPhRev: "Opcional: campeón, minuto de una jugada, qué crees que te frena…",
+      metaTimeRev: "Vídeo listo en menos de 48 horas", metaWhereRev: "Sin llamada: lo ves cuando quieras",
+      sendRev: "Pedir revisión", sumRev: "Vídeo en menos de 48 horas", noteRev: "Te escribo por correo o por Discord para el pago (Bizum o PayPal). Las 48 horas cuentan desde que tengo la partida y el pago.",
+      doneTitleRev: "¡Revisión pedida!", doneBodyRev: "Te escribo por correo o por Discord para el pago (Bizum o PayPal). En cuanto lo tenga junto con tu partida, te mando el vídeo en menos de 48 horas.",
+      dcBodyRev: "Ahí me puedes pasar la replay y te aviso cuando el vídeo esté listo. Si tienes dudas, escríbeme a gromixlol.",
+      errRiot: "Pon tu OP.GG o tu Riot ID (Nombre#EUW).", errLimiteRev: "Ya me has enviado varias peticiones. Espera a que te conteste.",
       dcKicker: "Siguiente paso", dcTitle: "Únete a mi Discord", dcBody: "Ahí te escribo para confirmar y es donde hacemos la sesión. Si tienes dudas, escríbeme a gromixlol.", dcBtn: "Unirme al Discord",
       doneBack: "Volver a grx.coach", pickDay: "Elige un día", noTimes: "No quedan horas este día.",
       spain: "{h} en España", loading: "Cargando huecos…", loadError: "No he podido cargar los huecos. Recarga la página o escríbeme por Discord.",
@@ -56,6 +64,7 @@
       errLimite: "Ya tienes dos solicitudes pendientes. Espera a que te conteste.", errGen: "No se ha podido enviar. Inténtalo otra vez o escríbeme por Discord.",
       perSession: "/ sesión", perPack: "/ pack", from: "desde",
       types: {
+        revision: ["Revisión de tu partida", "9,99\u00a0€", "Sin llamada: me pasas una partida y tu OP.GG y te mando la revisión en vídeo"],
         individual: ["Sesión individual", "15\u00a0€", "Para probar o resolver dudas puntuales"],
         pack3: ["Pack 3 sesiones", "40\u00a0€", "Reservas aquí la primera; las siguientes, cuando quieras"],
         pack5: ["Pack 5 sesiones", "60\u00a0€", "Reservas aquí la primera; las siguientes, cuando quieras"],
@@ -109,6 +118,14 @@
       fGoalTeam: "What do you want to work on?", fGoalPhTeam: "What goes wrong as a team, roles, whether you play tournaments…",
       sendTeam: "Send", sumTeam: "I will message you to set a day and time", noteTeam: "With 5 people it is easier to sort out by talking: I will reply by email or on Discord.",
       doneTitleTeam: "Message sent!", doneBodyTeam: "I will read it and reply by email or on Discord to set up the session with your team.",
+      q3Rev: "Send me your game", fEmailHintRev: "I will send the video here or on Discord.", fRiotRev: "Your OP.GG or Riot ID",
+      fGame: "Link to the game", fGamePh: "YouTube (unlisted), Drive, Twitch…", fGameHint: "Recorded from your POV. If it is a replay (.rofl), leave this empty and send it to me on Discord.",
+      fGoalRev: "What should I look at?", fGoalPhRev: "Optional: champion, minute of a play, what you think is holding you back…",
+      metaTimeRev: "Video ready in under 48 hours", metaWhereRev: "No call: watch it whenever you want",
+      sendRev: "Request a review", sumRev: "Video in under 48 hours", noteRev: "I will message you by email or on Discord about payment (Bizum or PayPal). The 48 hours start once I have the game and the payment.",
+      doneTitleRev: "Review requested!", doneBodyRev: "I will message you by email or on Discord about payment (Bizum or PayPal). Once I have it and your game, I will send you the video in under 48 hours.",
+      dcBodyRev: "You can send me the replay there and I will let you know when the video is ready. Any questions, message me at gromixlol.",
+      errRiot: "Enter your OP.GG or Riot ID (Name#EUW).", errLimiteRev: "You have already sent me several requests. Wait for my reply.",
       dcKicker: "Next step", dcTitle: "Join my Discord", dcBody: "That is where I will message you to confirm and where we do the session. Any questions, message me at gromixlol.", dcBtn: "Join the Discord",
       doneBack: "Back to grx.coach", pickDay: "Pick a day", noTimes: "No times left on this day.",
       spain: "{h} in Spain", loading: "Loading times…", loadError: "I could not load the times. Reload the page or message me on Discord.",
@@ -116,6 +133,7 @@
       errLimite: "You already have two pending requests. Wait for my reply.", errGen: "It could not be sent. Try again or message me on Discord.",
       perSession: "/ session", perPack: "/ pack", from: "from",
       types: {
+        revision: ["Review of your game", "€9.99", "No call: send me a game and your OP.GG and I send you a video review"],
         individual: ["Single session", "€15", "To try it out or solve specific doubts"],
         pack3: ["3-session pack", "€40", "Book the first one here, the rest whenever you want"],
         pack5: ["5-session pack", "€60", "Book the first one here, the rest whenever you want"],
@@ -178,6 +196,8 @@
 
   /* ---------- pasos ---------- */
   const esEquipo = () => st.tipo === "equipo";
+  const esRevision = () => st.tipo === "revision";
+  const sinHora = () => esEquipo() || esRevision();
   // El servidor (Apps Script) tarda más la primera vez que se le llama tras un rato parado.
   // Al abrir el formulario le mandamos un aviso para que esté despierto cuando el alumno pulse Enviar.
   let ultimoAviso = 0;
@@ -187,8 +207,8 @@
     R.get("ping").catch(() => {});
   }
   function irA(n, quieto) {
-    // La sesión de equipo no elige día ni hora: del paso 1 va directa al formulario y vuelve al 1.
-    if (n === 2 && esEquipo()) n = st.paso === 3 ? 1 : 3;
+    // La sesión de equipo y la revisión no eligen día ni hora: del paso 1 van directas al formulario y vuelven al 1.
+    if (n === 2 && sinHora()) n = st.paso === 3 ? 1 : 3;
     st.paso = n;
     if (n === 3) despertar();
     modoEquipo();
@@ -212,19 +232,25 @@
   }));
 
   function modoEquipo() {
-    const eq = esEquipo();
-    $('#steps li[data-step="2"]').hidden = eq;
-    $("#step3n").textContent = eq ? "2" : "3";
+    const eq = esEquipo(), rev = esRevision();
+    $('#steps li[data-step="2"]').hidden = eq || rev;
+    $("#step3n").textContent = eq || rev ? "2" : "3";
+    $("#pane3").classList.toggle("is-rev", rev);
     $("#pane3").classList.toggle("is-team", eq);
     const pon = (sel, k) => { const el = $(sel); el.dataset.t = k; el.textContent = t(k); };
-    pon("#q3", eq ? "q3Team" : "q3");
+    pon("#q3", eq ? "q3Team" : rev ? "q3Rev" : "q3");
     pon("#lName", eq ? "fNameTeam" : "fName");
-    pon("#lEmailHint", eq ? "fEmailHintTeam" : modo() === "hora" || !st.dia ? "fEmailHintCode" : "fEmailHint");
-    pon("#lGoal", eq ? "fGoalTeam" : "fGoal");
-    pon("#note", eq ? "noteTeam" : modo() === "consulta" || modo() === "espera" ? "noteAsk" : "note");
-    $("#tGoal").dataset.tp = eq ? "fGoalPhTeam" : "fGoalPh";
+    pon("#lEmailHint", eq ? "fEmailHintTeam" : rev ? "fEmailHintRev" : modo() === "hora" || !st.dia ? "fEmailHintCode" : "fEmailHint");
+    pon("#lGoal", eq ? "fGoalTeam" : rev ? "fGoalRev" : "fGoal");
+    pon("#lRiot", rev ? "fRiotRev" : "fRiot");
+    pon("#metaTime", rev ? "metaTimeRev" : "metaTime");
+    pon("#metaWhere", rev ? "metaWhereRev" : "metaWhere");
+    pon("#dcBody", rev ? "dcBodyRev" : "dcBody");
+    $("#tzLabel").parentNode.hidden = rev;
+    pon("#note", eq ? "noteTeam" : rev ? "noteRev" : modo() === "consulta" || modo() === "espera" ? "noteAsk" : "note");
+    $("#tGoal").dataset.tp = eq ? "fGoalPhTeam" : rev ? "fGoalPhRev" : "fGoalPh";
     $("#tGoal").placeholder = t($("#tGoal").dataset.tp);
-    if (eq) pon("#send", "sendTeam");
+    if (eq || rev) pon("#send", eq ? "sendTeam" : "sendRev");
   }
 
   function pintarFormatos() {
@@ -388,7 +414,7 @@
     if (!hay) return;
     $("#sumType").textContent = t("types")[st.tipo][0] + (t("types")[st.tipo][1] ? ` · ${t("types")[st.tipo][1]}` : "");
     const m = modo();
-    if (esEquipo()) { $("#sumWhen").textContent = t("sumTeam"); $("#sumSpain").textContent = ""; return; }
+    if (sinHora()) { $("#sumWhen").textContent = t(esEquipo() ? "sumTeam" : "sumRev"); $("#sumSpain").textContent = ""; return; }
     $("#sumWhen").textContent = m === "consulta" ? `${fDiaFecha(st.dia)} · ${t("sumAsk").replace("{f}", t("franjas")[st.franja])}`
       : m === "espera" ? `${fDiaFecha(st.dia)} · ${t("sumWait")}`
       : st.hora ? `${fDiaLargo(st.hora, zonaLocal)} · ${fHora(st.hora, zonaLocal)}` : "";
@@ -418,34 +444,42 @@
     e.hidden = !msg;
   }
 
+  // Contador del comentario: solo aparece cuando queda poco sitio.
+  $("#tGoal").addEventListener("input", (ev) => {
+    const n = ev.target.value.length, max = ev.target.maxLength;
+    $("#goalCount").hidden = n < max * 0.8;
+    $("#goalCount").textContent = `${n} / ${max}`;
+  });
+
   $("#pane3").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const f = ev.target;
     const datos = Object.fromEntries(new FormData(f).entries());
     if (!datos.nombre.trim() || !datos.discord.trim()) return error(t("errFaltan"));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email.trim())) return error(t("errEmail"));
+    if (esRevision() && !datos.riot.trim()) return error(t("errRiot"));
     error("");
     const btn = $("#send");
     if (btn.disabled) return;
     btn.disabled = true;
-    const m = esEquipo() ? "equipo" : modo();
+    const m = sinHora() ? st.tipo : modo();
     const comun = { tipo: st.tipo, idioma: lang, zona: zonaLocal };
     // Se pasa a la pantalla final al momento («Enviando…») y se confirma cuando contesta el servidor.
     // Si falla, se vuelve al formulario con el aviso: nunca se da por reservado sin respuesta.
-    $("#doneWhen").textContent = m === "equipo" ? (datos.equipo || "").trim()
+    $("#doneWhen").textContent = m === "equipo" ? (datos.equipo || "").trim() : m === "revision" ? ""
       : m === "hora" ? `${fDiaLargo(st.hora, zonaLocal)} · ${fHora(st.hora, zonaLocal)}`
       : m === "consulta" ? `${fDiaFecha(st.dia)} · ${t("franjas")[st.franja]}` : fDiaFecha(st.dia);
     pantallaFinal("savingTitle", "savingBody", true);
     irA(4);
     try {
-      if (m === "equipo") await R.post(Object.assign(datos, comun, { a: "equipo" }));
+      if (m === "equipo" || m === "revision") await R.post(Object.assign(datos, comun, { a: m }));
       else if (m === "hora") {
         const r = await R.post(Object.assign(datos, comun, { a: "solicitar", inicio: st.hora.toISOString() }));
         return pedirCodigo(r, datos.email.trim(), $("#doneWhen").textContent);
       }
       else await R.post(Object.assign(datos, comun, { a: m, fecha: st.dia, franja: st.franja }));
-      pantallaFinal(m === "equipo" ? "doneTitleTeam" : m === "consulta" ? "doneTitleAsk" : m === "espera" ? "doneTitleWait" : "doneTitle",
-        m === "equipo" ? "doneBodyTeam" : m === "consulta" ? "doneBodyAsk" : m === "espera" ? "doneBodyWait" : "doneBody", false);
+      pantallaFinal(m === "equipo" ? "doneTitleTeam" : m === "revision" ? "doneTitleRev" : m === "consulta" ? "doneTitleAsk" : m === "espera" ? "doneTitleWait" : "doneTitle",
+        m === "equipo" ? "doneBodyTeam" : m === "revision" ? "doneBodyRev" : m === "consulta" ? "doneBodyAsk" : m === "espera" ? "doneBodyWait" : "doneBody", false);
     } catch (e) {
       irA(3, true);
       const m = String(e.message);
@@ -455,7 +489,7 @@
         await cargar();
         setTimeout(() => irA(2), 1400);
       } else {
-        error(m === "faltan" ? t("errFaltan") : m === "email" ? t("errEmail") : m === "limite" ? t("errLimite") : m === "saturado" ? t("errSaturado") : t("errGen"));
+        error(m === "faltan" ? t("errFaltan") : m === "email" ? t("errEmail") : m === "limite" ? t(esRevision() ? "errLimiteRev" : "errLimite") : m === "saturado" ? t("errSaturado") : t("errGen"));
       }
     } finally {
       btn.disabled = false;

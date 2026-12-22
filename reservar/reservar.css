@@ -402,6 +402,12 @@
 .rs-form.is-team .rs-team { display: flex; }
 .rs-form.is-team fieldset.rs-team { display: block; }
 .rs-form.is-team .rs-solo { display: none; }
+/* revisión en vídeo: los datos de siempre más el enlace a la partida */
+.rs-count { text-align: right; }
+.rs-count[hidden] { display: none; }
+.rs-form .rs-rev { display: none; }
+.rs-form.is-rev .rs-rev { display: flex; }
+.rs-meta li[hidden] { display: none; }
 
 /* Aviso de «Ya tengo un pack» (paso 2): solo para quien ya ha comprado un pack */
 .rs-packnote {

@@ -619,6 +619,11 @@ html[data-lang="en"]:not([data-i18n-ready]) body {
 .team-cta { display: flex; flex-direction: column; gap: 16px; }
 .team-cta p { margin: 0; font-size: 0.92rem; color: var(--muted); }
 .pricing-grid .price-card:nth-child(4) { transition-delay: 0.36s; }
+.pricing-grid .price-card:nth-child(5) { transition-delay: 0.48s; }
+.price-card-rev {
+  border-color: rgb(var(--gold-rgb) / 0.4);
+  background: linear-gradient(90deg, rgb(var(--gold-rgb) / 0.08), var(--panel) 50%);
+}
 
 .price-features {
   display: flex;

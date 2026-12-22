@@ -47,6 +47,8 @@ Sin la Calendar API todo sigue funcionando, solo que más lento.
 
 - Huecos libres = tu horario semanal − lo que haya en los calendarios marcados como
   «ocupado» (por defecto COACHING GRX y el principal). Los eventos de día entero no bloquean.
+- **Horario por semanas**: en «Horario» eliges si cambias el horario normal (todas las semanas) o solo una
+  semana concreta. La semana con horario propio manda sobre el normal; al pasar, se borra sola.
 - Al reservar se crea «🔒 Sin confirmar · Nombre (tipo)» en gris en COACHING GRX, que bloquea el
   hueco 30 minutos, y al alumno le llega un correo con un código de 6 cifras y un botón.
   Si lo confirma (código en la web o botón del correo) pasa a «⏳ Solicitud · Nombre (tipo)» en
@@ -75,6 +77,12 @@ Sin la Calendar API todo sigue funcionando, solo que más lento.
   le contestas directamente. Al alumno no le llega nada. Máximo 3 mensajes por correo cada 6 h.
   También sale en el panel, en «Consultas y lista de espera» (se guarda en Propiedades del script
   con claves `eq_…` y se borra sola a los 60 días): «Asignar hora» o «Quitar de la lista».
+- **Comentario del alumno**: hasta 2000 caracteres (`OBJETIVO_MAX` en `Codigo.gs` y `maxlength` en
+  `reservar/index.html`; cámbialos a la vez). Si no cabe en un mensaje de Discord, llega en varios.
+- **Revisión de partida** (9,99 €, OP.GG + una partida, sin llamada): formulario sin día ni hora, como el de
+  equipo. Te llega por correo y Discord y sale en «Consultas y lista de espera» hasta que pulses «Hecha,
+  quitar de la lista» (o a los 60 días). Al alumno no le llega nada: escríbele tú para el pago. El plazo
+  de 48 h está en los textos de `js/i18n.js`, `index.html` y `reservar/`.
 - **Cambiar hora** (en una sesión o una solicitud del panel): mueve el evento en COACHING GRX. En las
   confirmadas puedes avisar al alumno con el correo «cambiada» (lleva la nueva hora y el .ics), y el
   recordatorio se vuelve a programar para la nueva hora. Si la pasas a otro día y el día viejo tenía lista
@@ -84,15 +92,16 @@ Sin la Calendar API todo sigue funcionando, solo que más lento.
   Excel de finanzas: el navegador lee la hoja «Coaching Ingresos» (el archivo no sale de tu ordenador)
   y cruza cada sesión con los cobros por el nick entre paréntesis — `FRANCISCO S. R. (kikosioke)` — y
   por el importe (60 € = pack 5, 40 € = pack 3, 15 € = suelta; «Pack 3» en Notas manda sobre el importe).
-  Lo que cuadra sale en dorado para que lo confirmes con un clic; nada se marca solo. En Chrome/Edge
+  Lo que cuadra sale en dorado y ya elegido en el desplegable «Pago»: en una sesión se marca al pulsar
+  «Guardar pack y pago»; al aprobar una solicitud o apuntar una sesión se guarda con ella. En Chrome/Edge
   recuerda el archivo y basta con «Actualizar».
 - **Numerar packs**: el panel pide el historial de sesiones (acción `historial`: un año atrás y 4 meses
   vista) y reparte los cobros por orden: cada Bizum da sus sesiones y cada sesión gasta una del cobro más
   antiguo que aún tenga. Así, si alguien pagó un pack de 5 y ya lleva 2, la siguiente sale como «3/5» al
   aprobar la solicitud o al asignarla a mano. La caja «Pagos» lista también lo pagado y aún sin reservar
   (pulsando se abre «Asignar» con la sesión que toca) y los nicks con sesiones sin ningún cobro (90 días).
-  Tu marca manda: «Sin pagar» no gasta cobros y «Pagada» desde el Excel se queda con ese Bizum. Si el
-  título no lleva el número bien, la ficha ofrece «Poner este título».
+  Tu marca manda: «Sin pagar» y «Pagada (fuera del Excel)» no gastan cobros, y elegir un cobro liga la
+  sesión a él aunque el nick no coincida. Al guardar, el título se pone con el número elegido.
 - **Editar datos** (sesiones y solicitudes): corrige nombre, título, Discord y correo (acción `editar`).
   No se avisa al alumno. El nombre corregido es el que usan después los correos y el cruce con el Excel.
 - El .ics de los correos lleva SEQUENCE, para que al cambiar la hora Apple/Outlook actualicen el evento.

@@ -225,13 +225,26 @@
   const fCorta = (iso) => { const [, m, d] = iso.split("-"); return `${Number(d)}/${Number(m)}`; };
   const euros = (n) => (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + " €";
 
+  /** Texto de la marca de pago que liga una sesión a un cobro: «Bizum 60 € · 13/12 · Real Juanma». */
+  const marcaDe = (p, nick) => `${p.metodo || "Pago"} ${euros(p.importe)} · ${fCorta(p.fecha)} · ${nick}`.slice(0, 80);
+  // «Bizum 60 € · 13/12 …» → { importe, d, m } (también las marcas antiguas, sin el nick al final).
+  const marcaCobro = (v) => {
+    const m = String(v || "").match(/(\d+(?:[.,]\d+)?)\s*€\s*·\s*(\d{1,2})\/(\d{1,2})/);
+    return m ? { importe: Number(m[1].replace(",", ".")), d: Number(m[2]), m: Number(m[3]) } : null;
+  };
+
   /**
-   * Reparte los cobros entre las sesiones, por orden: cada cobro da tantas sesiones como su pack
-   * (60 € = 5, 40 € = 3, 15 € = 1) y cada sesión gasta una del cobro más antiguo que aún tenga,
-   * siempre que el cobro no sea de más de 7 días después de la sesión.
-   * sesiones: [{ id, inicio, titulo, nombre, discord, riot, tipo }] de todas las semanas.
-   * Devuelve { porSesion: Map(id → info), bolsas: [{ cliente, pago, de, usadas, quedan }] }.
-   * info: { estado: "cuadra" | "revisar" | "nada", texto, k, de, quedan, pago, nota, cliente }
+   * Reparte los cobros entre las sesiones:
+   *  1. Las sesiones con marca de un cobro («Bizum 60 € · 13/12 · Real Juanma», elegida en el desplegable
+   *     de la ficha) van a ese cobro aunque el nick no coincida. «Sin pagar» y «Pagada (fuera del Excel)»
+   *     no gastan ninguno.
+   *  2. El resto, por nick y por orden: cada sesión gasta una del cobro más antiguo que aún tenga,
+   *     siempre que el cobro no sea de más de 7 días después de la sesión.
+   *  3. El título manda en el número: si dice «sesión 2/5», es la 2.ª aunque la 1.ª no esté en el
+   *     calendario o lleve otro nick, y el pack cuenta 2 usadas (le quedan 3).
+   * sesiones: [{ id, inicio, titulo, nombre, discord, riot, tipo, pagado }] de todas las semanas.
+   * Devuelve { porSesion: Map(id → info), bolsas: [{ cliente, nick, pago, de, usadas, quedan, marca, ids }], sinCobro }.
+   * info: { estado: "cuadra" | "revisar" | "nada", texto, k, de, quedan, pago, nota, cliente, marca, marcada }
    */
   function cuadrar(sesiones) {
     const porSesion = new Map(), bolsas = [];
@@ -244,57 +257,85 @@
       if (!clientes.has(p.cliente)) clientes.set(p.cliente, []);
       clientes.get(p.cliente).push(Object.assign({ sesiones: sesiones_(p) }, p));
     });
-    // Tu marca manda: «no» no gasta ningún cobro, y una marca hecha desde el Excel
-    // («Bizum 60 € · 13/12 …») se queda con ese cobro concreto.
-    const marcaCobro = (v) => {
-      const m = String(v || "").match(/(\d+(?:[.,]\d+)?)\s*€\s*·\s*(\d{1,2})\/(\d{1,2})/);
-      return m ? { importe: Number(m[1].replace(",", ".")), d: Number(m[2]), m: Number(m[3]) } : null;
-    };
+    const porCliente = new Map(), todas = [];
     clientes.forEach((pagos, cliente) => {
-      const ks = clavesCliente(cliente);
-      const suyas = lista.filter((x) => !porSesion.has(x.e.id) && coincide(x.ks, ks));
-      const bs = pagos.sort((a, b) => a.fecha.localeCompare(b.fecha)).map((p) => ({ cliente, pago: p, de: p.sesiones, ids: [] }));
-      const libres = [];
+      const nick = nickCliente(cliente), ks = clavesCliente(cliente);
+      const bs = pagos.sort((a, b) => a.fecha.localeCompare(b.fecha))
+        .map((p) => ({ cliente, nick, ks, pago: p, de: p.sesiones, ids: [], marca: marcaDe(p, nick) }));
+      porCliente.set(cliente, bs);
+      todas.push(...bs);
+    });
+    // Usadas de un cobro: las sesiones que tiene o el número más alto que diga un título, lo que sea mayor.
+    const usadas = (b) => b.ids.reduce((m, x) => {
+      const s = sesionDe(x.e);
+      return Math.max(m, s.n && (!s.de || s.de === b.de) ? s.n : 0);
+    }, b.ids.length);
+
+    // 1) Tu marca manda.
+    lista.forEach((x) => {
+      if (x.e.pagado === "no") { porSesion.set(x.e.id, { no: true, x }); return; }
+      if (x.e.pagado === "si") { porSesion.set(x.e.id, { fuera: true, x }); return; }
+      const mc = marcaCobro(x.e.pagado);
+      if (!mc) return;
+      const cand = todas.filter((b) => b.pago.importe === mc.importe &&
+        Number(b.pago.fecha.slice(8)) === mc.d && Number(b.pago.fecha.slice(5, 7)) === mc.m);
+      if (!cand.length) return;
+      const nm = norm(x.e.pagado);
+      const b = cand.find((b) => nm.endsWith(norm(b.nick))) || cand.find((b) => coincide(x.ks, b.ks)) ||
+        cand.find((b) => usadas(b) < b.de) || cand[0];
+      b.ids.push(x);
+      porSesion.set(x.e.id, { b, x, marcada: true });
+    });
+
+    // 2) Por nick, en orden.
+    porCliente.forEach((bs, cliente) => {
+      const suyas = lista.filter((x) => !porSesion.has(x.e.id) && coincide(x.ks, bs[0].ks));
       suyas.forEach((x) => {
-        if (x.e.pagado === "no") { porSesion.set(x.e.id, { no: true, x }); return; }
-        const mc = marcaCobro(x.e.pagado);
-        const b = mc && bs.find((b) => b.ids.length < b.de && b.pago.importe === mc.importe &&
-          Number(b.pago.fecha.slice(8)) === mc.d && Number(b.pago.fecha.slice(5, 7)) === mc.m);
-        if (b) { b.ids.push(x); porSesion.set(x.e.id, { b, x }); } else libres.push(x);
-      });
-      libres.forEach((x) => {
         const t = Date.parse(x.fecha);
-        const b = bs.find((b) => b.ids.length < b.de && Date.parse(b.pago.fecha) - t <= 7 * DIA);
+        const b = bs.find((b) => usadas(b) < b.de && Date.parse(b.pago.fecha) - t <= 7 * DIA);
         if (b) { b.ids.push(x); porSesion.set(x.e.id, { b, x }); }
         else porSesion.set(x.e.id, { b: null, x, cliente, ultimo: bs[bs.length - 1] });
       });
-      bs.forEach((b) => {
-        b.ids.sort((p, q) => p.e.inicio.localeCompare(q.e.inicio));
-        b.ids.forEach((x, i) => { porSesion.get(x.e.id).k = i + 1; });
-        bolsas.push({ cliente, nick: nickCliente(cliente), pago: b.pago, de: b.de, usadas: b.ids.length, quedan: b.de - b.ids.length });
-      });
     });
+
+    // 3) Numerar: el título manda; las que no dicen nada siguen a la anterior.
+    todas.forEach((b) => {
+      b.ids.sort((p, q) => p.e.inicio.localeCompare(q.e.inicio));
+      let k = 0;
+      b.ids.forEach((x) => {
+        const s = sesionDe(x.e);
+        k = s.n && (!s.de || s.de === b.de) ? s.n : k + 1;
+        porSesion.get(x.e.id).k = k;
+      });
+      b.usadas = Math.min(usadas(b), b.de);
+      bolsas.push({ cliente: b.cliente, nick: b.nick, pago: b.pago, de: b.de, usadas: b.usadas, quedan: b.de - b.usadas,
+                    marca: b.marca, ids: b.ids.map((x) => x.e.id) });
+    });
+
     // Textos, ya con todo repartido (para saber cuántas le quedan).
     porSesion.forEach((r, id) => {
       const s = sesionDe(r.x.e);
-      const ojo = (k, de) => (s.n && (s.n !== k || (s.de && s.de !== de)) ? ` Ojo: el título dice ${s.n}${s.de ? "/" + s.de : ""}.` : "");
       if (r.no) {
         porSesion.set(id, { estado: "revisar", texto: "La marcaste sin pagar: no gasta ningún cobro del Excel." });
+      } else if (r.fuera) {
+        porSesion.set(id, { estado: "nada", texto: "Pagada por otra vía: no gasta ningún cobro del Excel." });
       } else if (r.b) {
-        const p = r.b.pago, quedan = r.b.de - r.b.ids.length;
+        const p = r.b.pago, de = r.b.de, k = r.k, quedan = de - r.b.usadas;
+        const ojo = s.n && s.de && s.de !== de ? ` Ojo: el título dice ${s.n}/${s.de} y el cobro es de ${de}.` : "";
         porSesion.set(id, {
-          estado: "cuadra", k: r.k, de: r.b.de, quedan, pago: p, cliente: r.b.cliente, ultima: r.b.de > 1 && r.k === r.b.de,
-          titOk: !(s.n !== r.k || (r.b.de > 1 && s.de !== r.b.de)),
-          nota: `${p.metodo || "Pago"} ${euros(p.importe)} · ${fCorta(p.fecha)}${r.b.de > 1 ? ` · ${r.k}/${r.b.de}` : ""}`,
-          texto: r.b.de > 1
-            ? `${r.k}ª de ${r.b.de} del pack (${desc(p)}). ${quedan ? `Le quedan ${quedan} sin reservar.` : r.k === r.b.de ? "Con esta lo termina." : "Las demás ya están reservadas."}${ojo(r.k, r.b.de)}`
-            : `Sesión suelta: ${desc(p)}.${ojo(1, 1)}`
+          estado: "cuadra", k, de, quedan, pago: p, cliente: r.b.cliente, marca: r.b.marca, marcada: !!r.marcada,
+          ultima: de > 1 && k >= de,
+          titOk: de > 1 ? s.n === k && s.de === de : !s.n,
+          nota: `${p.metodo || "Pago"} ${euros(p.importe)} · ${fCorta(p.fecha)}${de > 1 ? ` · ${k}/${de}` : ""}`,
+          texto: de > 1
+            ? `${k}ª de ${de} del pack (${desc(p)}). ${quedan > 0 ? `Le quedan ${quedan}.` : "Con esta lo termina."}${ojo}`
+            : `Sesión suelta: ${desc(p)}.${ojo}`
         });
       } else {
         const u = r.ultimo;
         porSesion.set(id, u ? {
           estado: "revisar", pago: u.pago, cliente: r.cliente,
-          texto: `Sus cobros ya cubren otras sesiones. Último: ${desc(u.pago)}, ${u.ids.length} de ${u.de} usadas.`
+          texto: `Sus cobros ya cubren otras sesiones. Último: ${desc(u.pago)}, ${u.usadas} de ${u.de} usadas.`
         } : { estado: "nada", texto: "No hay ningún cobro suyo en el Excel." });
       }
     });
@@ -325,6 +366,7 @@
     recuerda: !!window.showOpenFilePicker,
     elegir, releer, olvidar, cuadrar, euros, fCorta,
     nick: (e) => nickDeTitulo(e.titulo),
+    sesionDe, marcaCobro,
     /** El título con el número de sesión puesto: «Coaching · X (sesión 3/5)». */
     tituloCon: (t, k, de) => String(t || "").replace(/^✓\s*/, "").replace(/\s*\(sesi[oó]n[^)]*\)/i, "") + (de > 1 ? ` (sesión ${k}/${de})` : "")
   };

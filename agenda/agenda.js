@@ -234,53 +234,159 @@
     if ($("#pRe")) $("#pRe").addEventListener("click", (ev) => leer(() => (P.recuerda ? P.releer(true) : P.elegir()), ev.currentTarget));
   }
 
-  /** Guarda la marca sin recargar la semana (si falla, la deshace). */
-  async function marcarPago(e, valor) {
-    const antes = e.pagado;
-    const poner = (v) => {
-      [e].concat((st.historial || []).filter((h) => h.id === e.id)).forEach((o) => { if (v) o.pagado = v; else delete o.pagado; });
+  /* ---------- pack y pago (ficha de sesión, solicitud y asignar) ---------- */
+  function estadoPagoHtml(e) {
+    const p = estadoPago(e);
+    if (!p) return "";
+    return `<div class="ag-pay ${p.k}"><p class="ag-pay-st"><i class="lg-pay ${p.k === "si" ? "ok" : p.k === "bizum" ? "biz" : p.k === "no" ? "no" : ""}">€</i><b>${esc(p.txt)}</b></p></div>`;
+  }
+
+  /**
+   * Opciones del desplegable «Pago»: sin marcar, sin pagar, pagada fuera del Excel y los cobros del Excel
+   * (primero los de su nick, luego los que aún tienen sesiones libres). El valor de un cobro es su marca
+   * («Bizum 60 € · 13/12 · Real Juanma»), que es lo que se guarda en la sesión y la liga a ese cobro.
+   */
+  function opcionesPago(e, nombre, elegido) {
+    const P_ = st.cuadre ? st.cuadre.bolsas : [];
+    const hace = (f) => (Date.now() - Date.parse(f)) / 86400000;
+    const ks = [nombre, e && e.discord, e && P.nick(e)].map((x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "")).filter((k) => k.length >= 3);
+    const suyo = (b) => { const n = b.nick.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); return ks.some((k) => k === n || (Math.min(k.length, n.length) >= 4 && (k.includes(n) || n.includes(k)))); };
+    const esta = (b) => e && b.ids.includes(e.id);
+    const vale = P_.filter((b) => esta(b) || b.marca === elegido || suyo(b) || (b.quedan > 0 && hace(b.pago.fecha) <= (b.de > 1 ? 150 : 45)));
+    vale.sort((a, b) => (esta(b) - esta(a)) || (suyo(b) - suyo(a)) || b.pago.fecha.localeCompare(a.pago.fecha));
+    const lab = (b) => `${b.nick} · ${b.pago.metodo || "Pago"} ${P.euros(b.pago.importe)} · ${P.fCorta(b.pago.fecha)} · ` +
+      (b.de > 1 ? `pack ${b.de}: lleva ${b.usadas}, quedan ${b.quedan}` : b.quedan > 0 ? "suelta, sin usar" : "suelta, usada");
+    const fijos = [["", "Sin marcar"], ["no", "Sin pagar"], ["si", "Pagada (fuera del Excel)"]];
+    const conocida = !elegido || fijos.some(([v]) => v === elegido) || vale.some((b) => b.marca === elegido);
+    return fijos.map(([v, t]) => `<option value="${v}"${v === elegido ? " selected" : ""}>${t}</option>`).join("") +
+      (conocida ? "" : `<option value="${esc(elegido)}" selected>Pagada · ${esc(elegido)}</option>`) +
+      (vale.length ? `<optgroup label="Cobros del Excel">${vale.map((b) => `<option value="${esc(b.marca)}"${b.marca === elegido ? " selected" : ""}>${esc(lab(b))}</option>`).join("")}</optgroup>` : "");
+  }
+  const bolsaDe = (marca) => (st.cuadre ? st.cuadre.bolsas.find((b) => b.marca === marca) : null) || null;
+
+  /** Valores de partida: lo que diga el título; si no, lo que salga del Excel. */
+  function packInicial(e) {
+    const s = P.sesionDe(e);
+    const r = P.datos ? infoPago(e) : null;
+    const cuadra = r && r.estado === "cuadra";
+    let pago = e.pagado || "";
+    if (pago && pago !== "no" && pago !== "si" && cuadra && r.marca && P.marcaCobro(pago)) pago = r.marca; // marca antigua → la de hoy
+    const propuesto = !e.pagado && cuadra && r.marca ? r.marca : "";
+    const de = s.de || (cuadra ? r.de : 1) || 1;
+    const n = s.n || (cuadra ? r.k : 1) || 1;
+    return { pago: pago || propuesto, propuesto: !!propuesto, n, de, r };
+  }
+
+  /**
+   * Bloque «Pack y pago». modo: "sesion" (con botón Guardar), "solicitud" o "asignar" (se guarda al aprobar/apuntar).
+   * Devuelve el HTML; enlazarPack() lo conecta.
+   */
+  function bloquePack(e, modo, nombre) {
+    const i = e ? packInicial(e) : { pago: "", n: 1, de: 1, propuesto: false, r: null };
+    const r = i.r;
+    const pista = !P.datos ? `<p class="ag-muted ag-small">Conecta el Excel en «Pagos» (barra lateral) para elegir su cobro aquí.</p>`
+      : r && r.texto ? `<p class="ag-pay-hint ${r.estado}">Excel: ${esc(r.texto)}${r.cliente ? ` <span class="ag-muted">«${esc(r.cliente)}»</span>` : ""}</p>` : "";
+    const des = [...new Set([1, 3, 5, i.de])].sort((a, b) => a - b);
+    return `<div class="ag-pack" data-modo="${modo}">
+      <p class="ag-pack-h">Pack y pago</p>
+      ${pista}
+      <label class="ag-f"><span>Pago${i.propuesto ? ` <em>(propuesto por el nick: guarda para marcarla)</em>` : ""}</span>
+        <select id="pkPago">${opcionesPago(e, nombre || (e && e.nombre), i.pago)}</select></label>
+      <div class="ag-row3 ag-pack-row">
+        <label class="ag-f"><span>Sesión nº</span><select id="pkN"></select></label>
+        <label class="ag-f"><span>De</span><select id="pkDe">${des.map((d) => `<option value="${d}"${d === i.de ? " selected" : ""}>${d === 1 ? "Suelta" : "Pack " + d}</option>`).join("")}</select></label>
+        <div class="ag-pack-q"><span>Le quedan</span><b id="pkQ">—</b></div>
+      </div>
+      <p class="ag-pack-fin" id="pkFin" hidden>Última sesión de su pack: buen momento para ofrecerle otro.</p>
+      ${modo === "sesion" ? `<p class="ag-small ag-muted" id="pkTit"></p>
+      <div class="ag-pay-btns"><button type="button" class="btn btn-primary ag-sm" id="pkSave" disabled>Guardar pack y pago</button></div>` : ""}
+    </div>`;
+  }
+
+  /**
+   * Conecta el bloque. titulo(): título base; alCambiar(t): qué hacer con el título nuevo (solicitud/asignar).
+   * Devuelve { valores() → { pago, n, de, titulo } }.
+   */
+  function enlazarPack(e, opts) {
+    const box = $(".ag-pack", $("#modalBody"));
+    if (!box) return null;
+    const sPago = $("#pkPago", box), sN = $("#pkN", box), sDe = $("#pkDe", box);
+    const ini = e ? packInicial(e) : { pago: "", n: 1, de: 1 };
+    const llenarN = (n) => {
+      const de = Number(sDe.value);
+      const max = Math.max(de, n || 1);
+      sN.innerHTML = [...Array(max)].map((_, k) => `<option value="${k + 1}"${k + 1 === n ? " selected" : ""}>${k + 1}</option>`).join("");
+      sN.disabled = de === 1;
     };
-    poner(valor);
+    const titulo = () => {
+      const de = Number(sDe.value), n = Number(sN.value);
+      return P.tituloCon(opts.titulo(), n, de);
+    };
+    const pintar_ = () => {
+      const de = Number(sDe.value), n = Number(sN.value);
+      $("#pkQ", box).textContent = de > 1 ? (de - n > 0 ? `${de - n} de ${de}` : "ninguna") : "—";
+      $("#pkFin", box).hidden = !(de > 1 && n >= de);
+      const t = titulo();
+      if (opts.alCambiar) opts.alCambiar(t);
+      if ($("#pkTit", box)) {
+        const cambia = e && (t !== e.titulo.replace(/^✓ /, "") || sPago.value !== (e.pagado || ""));
+        $("#pkTit", box).textContent = "Título: " + t;
+        $("#pkSave", box).disabled = !cambia;
+      }
+    };
+    llenarN(ini.n);
+    sDe.addEventListener("change", () => { llenarN(Math.min(Number(sN.value) || 1, Number(sDe.value)) || 1); pintar_(); });
+    sN.addEventListener("change", pintar_);
+    sPago.addEventListener("change", () => {
+      const b = bolsaDe(sPago.value);
+      const hint = $(".ag-pay-hint", box);
+      if (hint) {
+        hint.className = "ag-pay-hint " + (b ? "cuadra" : sPago.value === "no" ? "revisar" : "");
+        hint.textContent = b ? `Ligada al cobro de ${b.nick} (${b.pago.metodo || "Pago"} ${P.euros(b.pago.importe)} · ${P.fCorta(b.pago.fecha)}).`
+          : sPago.value === "no" ? "Sin pagar: no gasta ningún cobro del Excel." : sPago.value === "si" ? "Pagada por otra vía: no gasta ningún cobro del Excel." : hint.textContent;
+      }
+      if (b) {
+        // Al elegir un cobro: su tamaño de pack y, si esta sesión aún no está en él, la siguiente que toca.
+        const r = e ? infoPago(e) : null;
+        const n = r && r.estado === "cuadra" && r.marca === b.marca ? r.k : Math.min(b.usadas + 1, b.de);
+        if (![...sDe.options].some((o) => o.value === String(b.de))) sDe.insertAdjacentHTML("beforeend", `<option value="${b.de}">Pack ${b.de}</option>`);
+        sDe.value = String(b.de);
+        llenarN(b.de > 1 ? n : 1);
+      }
+      pintar_();
+    });
+    pintar_();
+    if ($("#pkSave", box)) $("#pkSave", box).addEventListener("click", () => {
+      const cambios = {};
+      const t = titulo();
+      if (t !== e.titulo.replace(/^✓ /, "")) cambios.titulo = t;
+      if (sPago.value !== (e.pagado || "")) cambios.pagado = sPago.value;
+      if (Object.keys(cambios).length) guardarPack(e, cambios);
+    });
+    return { valores: () => ({ pago: sPago.value, n: Number(sN.value), de: Number(sDe.value), titulo: titulo() }) };
+  }
+
+  /** Guarda título y marca de pago. Como guardarCambios: se ve al momento y, si Google falla, se deshace. */
+  async function guardarPack(e, cambios) {
+    const copias = () => [...new Set([e].concat(...[st.historial, st.datos.eventos, st.datos.pendientes].map((l) => (l || []).filter((h) => h.id === e.id))))];
+    const antes = { titulo: e.titulo, pagado: e.pagado || "" };
+    const poner = (o) => copias().forEach((x) => Object.keys(o).forEach((k) => { if (o[k]) x[k] = o[k]; else delete x[k]; }));
+    poner(cambios);
     pintar();
     abrirEvento(e);
     try {
-      await api({ a: "pagado", id: e.id, pagado: valor });
-      toast(valor === "no" ? "Marcada como sin pagar." : valor ? "Marcada como pagada." : "Marca quitada.");
+      if (cambios.titulo !== undefined) await api({ a: "editar", id: e.id, titulo: cambios.titulo });
+      if (cambios.pagado !== undefined) await api({ a: "pagado", id: e.id, pagado: cambios.pagado });
+      toast(cambios.pagado === "no" ? "Guardado: sin pagar." : cambios.pagado ? "Guardado y marcada como pagada." : "Guardado.");
     } catch (err) {
       poner(antes);
       pintar();
       if (!$("#modal").hidden) abrirEvento(e);
-      toast("No se ha guardado el pago: " + err.message, true);
+      toast("No se ha guardado: " + err.message, true);
     }
   }
 
-  function bloquePago(e) {
-    const p = estadoPago(e);
-    if (!p) return "";
-    const r = p.r;
-    const pista = !P.datos ? `<p class="ag-muted ag-small">Conecta el Excel en «Pagos» (barra lateral) para ver sus Bizum aquí.</p>`
-      : r ? `<p class="ag-pay-hint ${r.estado}">${esc(r.texto)}${r.cliente ? ` <span class="ag-muted">«${esc(r.cliente)}»</span>` : ""}</p>` : "";
-    const valorSi = r && r.estado === "cuadra" ? r.nota : "si";
-    const nuevoTit = r && r.estado === "cuadra" && r.de > 1 && !r.titOk ? P.tituloCon(e.titulo, r.k, r.de) : "";
-    return `<div class="ag-pay ${p.k}">
-      <p class="ag-pay-st"><i class="lg-pay ${p.k === "si" ? "ok" : p.k === "bizum" ? "biz" : p.k === "no" ? "no" : ""}">€</i><b>${esc(p.txt)}</b></p>
-      ${pista}
-      ${r && r.ultima ? `<p class="ag-pay-fin">Última sesión de su pack: buen momento para ofrecerle otro.</p>` : ""}
-      ${nuevoTit ? `<p class="ag-pay-tit">Título según el Excel: <b>${esc(nuevoTit)}</b> <button type="button" class="ag-link" id="mTit">Poner este título</button></p>` : ""}
-      <div class="ag-pay-btns">
-        ${p.k !== "si" ? `<button type="button" class="btn btn-primary ag-sm" data-pago="${esc(valorSi)}">${r && r.estado === "cuadra" ? "Marcar pagada (" + esc(r.nota) + ")" : "Marcar pagada"}</button>` : ""}
-        ${p.k !== "no" ? `<button type="button" class="btn btn-ghost ag-sm" data-pago="no">Sin pagar</button>` : ""}
-        ${e.pagado ? `<button type="button" class="ag-link" data-pago="">Quitar marca</button>` : ""}
-      </div>
-    </div>`;
-  }
-  function enlazarPago(e) {
-    $$("[data-pago]", $("#modalBody")).forEach((b) => b.addEventListener("click", () => marcarPago(e, b.dataset.pago)));
-    const t = $("#mTit");
-    if (t) t.addEventListener("click", () => cambiarTitulo(e, t.previousElementSibling.textContent));
-  }
-
-  /** Corrige título/nombre/Discord/correo. Como marcarPago: se ve al momento y, si Google falla, se deshace. */
+  /** Corrige título/nombre/Discord/correo. Como guardarPack: se ve al momento y, si Google falla, se deshace. */
   async function guardarCambios(e, cambios, ok) {
     // La misma sesión puede estar en la semana, en «Solicitudes» y en el historial: se cambian todas.
     const copias = () => [...new Set([e].concat(...[st.historial, st.datos.eventos, st.datos.pendientes].map((l) => (l || []).filter((h) => h.id === e.id))))];
@@ -300,7 +406,6 @@
       toast(err.message === "correo" ? "Ese correo no es válido." : "No se ha guardado: " + err.message, true);
     }
   }
-  const cambiarTitulo = (e, titulo) => guardarCambios(e, { titulo }, "Título cambiado: " + titulo);
 
   /** Nombre que sale en el título («Coaching · Nombre (sesión 2/5)», «⏳ Solicitud · Nombre (…)»). */
   const nombreEnTitulo = (t) => String(t || "").replace(/^✓\s*/, "").replace(/^[^·]*·\s*/, "").replace(/\s*\(.*$/, "").trim();
@@ -367,7 +472,7 @@
     if (!lista.length && !equipos.length) { box.innerHTML = `<p class="ag-empty">Nadie esperando.</p>`; return; }
     box.innerHTML = equipos.map((e) => `
       <button type="button" class="ag-req team" data-eq="${esc(e.id)}">
-        <span class="ag-req-when">Sesión de equipo${e.formato ? " · " + esc(FORMATO[e.formato] || "") : ""} · ${esc(haceCuanto(e.recibido))}</span>
+        <span class="ag-req-when">${e.tipo === "revision" ? "Revisión de partida" : "Sesión de equipo"}${e.formato ? " · " + esc(FORMATO[e.formato] || "") : ""} · ${esc(haceCuanto(e.recibido))}</span>
         <b>${esc(e.equipo || e.nombre)}</b>
         <span class="ag-req-meta">${e.equipo ? esc(e.nombre) + " · " : ""}Discord: ${esc(e.discord || "—")}</span>
       </button>`).join("") + lista.map((e) => `
@@ -380,8 +485,33 @@
     $$(".ag-req[data-eq]", box).forEach((b) => b.addEventListener("click", () => abrirEquipo(equipos.find((x) => x.id === b.dataset.eq))));
   }
 
+  /** Revisión de partida en vídeo (OP.GG + partida): no lleva hora, se quita de la lista al entregarla. */
+  function abrirRevision(e) {
+    const enlace = (u) => (/^https?:\/\//i.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>` : esc(u || ""));
+    modal("Revisión de partida · " + e.nombre, `
+      <p class="ag-when">Recibida ${esc(fLarga(new Date(e.recibido)))}${e.idioma === "en" ? " · en inglés" : ""}</p>
+      <dl class="ag-kvs">
+        ${fila("Discord", e.discord)}
+        ${fila("Correo", e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : "", true)}
+        ${fila("OP.GG", enlace(e.opgg || e.riot), true)}
+        ${fila("Partida", e.partida ? enlace(e.partida) : "Te la pasa por Discord", true)}
+        ${fila("Rol", e.rol)}
+        ${fila("En qué fijarse", e.objetivo)}
+      </dl>
+      <p class="ag-muted ag-small" style="margin:0 0 4px">No le llega ningún correo automático: escríbele para el pago (9,99 €, Bizum o PayPal).</p>
+      <div class="ag-mact">
+        <button type="button" class="btn btn-ghost" data-close>Cerrar</button>
+        <button type="button" class="btn btn-primary" id="eQuitar">Hecha, quitar de la lista</button>
+      </div>`);
+    $("#eQuitar").addEventListener("click", (ev) => {
+      if (!confirm(`¿Quitar la revisión de ${e.nombre}? No se le avisa.`)) return;
+      accion(ev.currentTarget, { a: "quitar", id: e.id }, "Quitada de la lista.");
+    });
+  }
+
   function abrirEquipo(e) {
     if (!e) return;
+    if (e.tipo === "revision") return abrirRevision(e);
     modal("Sesión de equipo · " + (e.equipo || e.nombre), `
       <p class="ag-when">Recibida ${esc(fLarga(new Date(e.recibido)))}${e.idioma === "en" ? " · en inglés" : ""}</p>
       <dl class="ag-kvs">
@@ -470,7 +600,7 @@
   function rangoHoras() {
     const c = st.datos.config;
     let min = 24 * 60, max = 0;
-    Object.values(c.semana).forEach((tr) => tr.forEach(([a, b]) => { min = Math.min(min, hmToMin(a)); max = Math.max(max, hmToMin(b)); }));
+    Object.values(R.horarioDe(c, st.lunes).semana).forEach((tr) => tr.forEach(([a, b]) => { min = Math.min(min, hmToMin(a)); max = Math.max(max, hmToMin(b)); }));
     st.datos.eventos.forEach((e) => {
       if (e.diaEntero) return;
       const a = R.partes(new Date(e.inicio), Z), b = R.partes(new Date(e.fin), Z);
@@ -508,7 +638,7 @@
   }
 
   function pintarRejilla() {
-    const c = st.datos.config;
+    const c = st.datos.config, hor = R.horarioDe(c, st.lunes);
     const [hMin, hMax] = rangoHoras();
     const px = HORA_PX / 60;
     const alto = (hMax - hMin) * px;
@@ -532,7 +662,7 @@
       const bloq = c.bloqueos.includes(f);
       const notas = (st.datos.eventos || []).filter((e) => e.diaEntero && fechaDe(e) === f);
       const nAsk = notas.filter((e) => e.estado === "consulta").length, nWait = notas.filter((e) => e.estado === "espera").length;
-      const peticion = !bloq && !(c.semana[R.dowDeFecha(f)] || []).length && (c.bajoPeticion || []).includes(R.dowDeFecha(f));
+      const peticion = !bloq && !(hor.semana[R.dowDeFecha(f)] || []).length && (hor.bajoPeticion || []).includes(R.dowDeFecha(f));
       html += `<div class="ag-dh${f === hoy ? " today" : ""}${bloq ? " blocked" : ""}"><small>${DIAS[i].slice(0, 3)}</small><b>${Number(f.slice(8))}</b>${bloq ? "<em>libre</em>" : peticion ? "<em class=\"pet\">bajo petición</em>" : ""}${nAsk || nWait ? `<span class="ag-badges">${nAsk ? `<i class="b-ask" title="Consultas">${nAsk} consulta${nAsk > 1 ? "s" : ""}</i>` : ""}${nWait ? `<i class="b-wait" title="Lista de espera">${nWait} en espera</i>` : ""}</span>` : ""}</div>`;
     });
     html += `<div class="ag-hours" style="height:${alto}px">`;
@@ -545,7 +675,7 @@
       html += `<div class="ag-col${f === hoy ? " today" : ""}" data-f="${f}" style="height:${alto}px">`;
       for (let m = hMin; m < hMax; m += 60) html += `<i class="ag-line" style="top:${(m - hMin) * px}px"></i>`;
       if (!bloq) {
-        (c.semana[dow] || []).forEach(([a, b]) => {
+        (hor.semana[dow] || []).forEach(([a, b]) => {
           const top = (hmToMin(a) - hMin) * px, h = (hmToMin(b) - hmToMin(a)) * px;
           html += `<div class="ag-avail" style="top:${top}px;height:${h}px"></div>`;
         });
@@ -609,12 +739,15 @@
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" || e.target.closest("[data-close]")) cerrarModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal").hidden) cerrarModal(); });
 
-  async function accion(btn, datos, ok) {
+  async function accion(btn, datos, ok, despues) {
     const txt = btn.textContent;
     btn.disabled = true;
     btn.textContent = "Un momento…";
     try {
       const r = await api(datos);
+      if (despues) {
+        try { await despues(r); } catch (e) { toast("Hecho, pero no se ha guardado el pago: " + e.message, true, 7000); }
+      }
       cerrarModal();
       const msg = typeof ok === "function" ? ok(r) : ok;
       toast(msg, false, msg.length > 60 ? 9000 : 3200);
@@ -672,11 +805,11 @@
     }
 
     if (e.estado === "pendiente") {
-      const ip = P.datos ? infoPago(e) : null;
-      const num = ip && ip.estado === "cuadra" && ip.de > 1 && e.tipo !== "equipo" ? ` (sesión ${ip.k}/${ip.de})` : null;
-      const sug = `${e.tipo === "equipo" ? "Coaching equipo · " : "Coaching · "}${e.nombre || ""}${num || SUFIJO[e.tipo] || ""}`;
+      const equipo = e.tipo === "equipo";
+      const base = `${equipo ? "Coaching equipo · " : "Coaching · "}${e.nombre || ""}`;
+      const sug = base + (SUFIJO[e.tipo] || "").replace(" (sesión ?/?)", "");
       modal("Solicitud de " + (e.nombre || "alumno"), `
-        <p class="ag-when">${esc(cuando)}</p>${ip ? `<p class="ag-pay-hint ${ip.estado}">Excel: ${esc(ip.texto)}</p>` : ""}${ip && ip.ultima ? `<p class="ag-pay-fin">Última sesión de su pack: buen momento para ofrecerle otro.</p>` : ""}${datos}${descripcion}
+        <p class="ag-when">${esc(cuando)}</p>${equipo ? "" : bloquePack(e, "solicitud")}${datos}${descripcion}
         <label class="ag-f"><span>Título en el calendario</span><input id="mTitulo" value="${esc(sug)}"></label>
         <label class="ag-f"><span>Mensaje para el alumno <em>(opcional, va en el correo)</em></span><textarea id="mNota" rows="2"></textarea></label>
         ${e.email ? `<label class="ag-check"><input type="checkbox" id="mAvisar" checked> Avisarle por correo</label>` : ""}
@@ -687,10 +820,22 @@
           <button type="button" class="btn btn-primary" id="mSi">Aprobar</button>
         </div>
         <p class="ag-muted ag-small">Si le cambias la hora antes de aprobar, el correo de confirmación ya lleva la nueva.</p>`);
+      // El número de sesión y el cobro elegidos rehacen el título (mientras no lo toques a mano).
+      let tituloAMano = false;
+      $("#mTitulo").addEventListener("input", () => { tituloAMano = true; });
+      const pk = equipo ? null : enlazarPack(e, {
+        titulo: () => base,
+        alCambiar: (t) => { if (!tituloAMano) $("#mTitulo").value = t; }
+      });
       $("#mMover").addEventListener("click", () => abrirMover(e));
       $("#mEditar").addEventListener("click", () => abrirEditar(e));
       const avisar = () => ($("#mAvisar") ? $("#mAvisar").checked : false);
-      $("#mSi").addEventListener("click", (ev) => accion(ev.currentTarget, { a: "aprobar", id: e.id, titulo: $("#mTitulo").value.trim(), nota: $("#mNota").value.trim(), avisar: avisar() }, "Aprobada y apuntada en COACHING GRX."));
+      $("#mSi").addEventListener("click", (ev) => {
+        const pago = pk ? pk.valores().pago : "";
+        accion(ev.currentTarget, { a: "aprobar", id: e.id, titulo: $("#mTitulo").value.trim(), nota: $("#mNota").value.trim(), avisar: avisar() },
+          "Aprobada y apuntada en COACHING GRX." + (pago ? (pago === "no" ? " Marcada sin pagar." : " Marcada como pagada.") : ""),
+          pago !== (e.pagado || "") ? () => api({ a: "pagado", id: e.id, pagado: pago }) : null);
+      });
       $("#mNo").addEventListener("click", (ev) => {
         if (!confirm(`¿Rechazar la solicitud de ${e.nombre || "este alumno"}? Se borra del calendario.`)) return;
         accion(ev.currentTarget, { a: "rechazar", id: e.id, nota: $("#mNota").value.trim(), avisar: avisar() }, (r) => "Solicitud rechazada." + avisoEspera(r));
@@ -699,7 +844,7 @@
     }
 
     modal(e.titulo.replace(/^✓ /, ""), `
-      <p class="ag-when">${esc(cuando)}</p>${bloquePago(e)}${datos}${descripcion}
+      <p class="ag-when">${esc(cuando)}</p>${estadoPagoHtml(e)}${bloquePack(e, "sesion")}${datos}${descripcion}
       ${e.email ? `<label class="ag-f"><span>Mensaje si la cancelas <em>(opcional)</em></span><textarea id="mNota" rows="2"></textarea></label>
       <label class="ag-check"><input type="checkbox" id="mAvisar" checked> Avisarle por correo si la cancelo</label>` : ""}
       <div class="ag-mact">
@@ -709,7 +854,7 @@
         <button type="button" class="btn btn-primary" data-close>Cerrar</button>
       </div>
       <p class="ag-muted ag-small">Nombre, título, Discord o correo mal puestos: «Editar datos». La descripción, en Google Calendar.</p>`);
-    enlazarPago(e);
+    enlazarPack(e, { titulo: () => e.titulo.replace(/^✓ /, "") });
     $("#mMover").addEventListener("click", () => abrirMover(e));
     $("#mEditar").addEventListener("click", () => abrirEditar(e));
     $("#mCancel").addEventListener("click", (ev) => {
@@ -785,6 +930,7 @@
         </div>
         <label class="ag-f"><span>Alumno</span><input name="nombre" required maxlength="40" placeholder="Nick" value="${esc(pre.nombre || "")}"></label>
         <p class="ag-pay-hint" id="aPack" hidden></p>
+        <label class="ag-f"><span>Pago</span><select name="pago">${opcionesPago(null, pre.nombre, "")}</select></label>
         <div class="ag-row2">
           <label class="ag-f"><span>Sesión nº <em>(opcional)</em></span><input name="n" type="number" min="1" max="20" inputmode="numeric"></label>
           <label class="ag-f"><span>de</span><select name="de"><option value="">—</option><option>3</option><option>5</option></select></label>
@@ -816,15 +962,19 @@
     ["fecha", "hora", "dur"].forEach((n) => f[n].addEventListener("change", choque));
     choque();
     // Con el Excel: al poner el nick, propone qué sesión de su pack es.
-    let auto = false;
+    let auto = false, pagoAuto = false; // número y cobro puestos por el Excel, no por ti
     const numerar = () => {
       const nombre = f.nombre.value.trim();
       $("#aPack").hidden = true;
-      if (!P.datos || !nombre || !f.fecha.value || !f.hora.value || (f.n.value && !auto)) return;
+      // El cobro propuesto era del nick anterior: se quita antes de buscar el de este.
+      f.pago.innerHTML = opcionesPago(null, nombre, pagoAuto ? "" : f.pago.value);
+      pagoAuto = false;
+      if (auto) { f.n.value = ""; f.de.value = ""; auto = false; }
+      if (!P.datos || !nombre || !f.fecha.value || !f.hora.value || f.n.value) return;
       const nueva = { id: "__nueva", titulo: "Coaching · " + nombre, nombre, discord: f.discord.value.trim(), estado: "confirmada",
                       inicio: R.enZona(f.fecha.value, f.hora.value, Z).toISOString() };
       const r = P.cuadrar(todasLasSesiones().concat(nueva)).porSesion.get("__nueva");
-      if (!r || r.estado === "nada") { if (auto) { f.n.value = ""; f.de.value = ""; } return; }
+      if (!r || r.estado === "nada") return;
       $("#aPack").hidden = false;
       $("#aPack").className = "ag-pay-hint " + r.estado;
       $("#aPack").textContent = "Excel: " + r.texto;
@@ -833,7 +983,23 @@
         f.de.value = [...f.de.options].some((o) => o.value === String(r.de)) ? String(r.de) : "";
         auto = true;
       }
+      if (r.estado === "cuadra" && r.marca && !f.pago.value) {
+        f.pago.innerHTML = opcionesPago(null, nombre, r.marca);
+        pagoAuto = true;
+      }
     };
+    // Elegir un cobro del Excel pone su pack y la sesión que toca, aunque el nick no coincida.
+    f.pago.addEventListener("change", () => {
+      pagoAuto = false;
+      const b = bolsaDe(f.pago.value);
+      if (!b) return;
+      if (b.de > 1) {
+        f.n.value = Math.min(b.usadas + 1, b.de);
+        if (![...f.de.options].some((o) => o.value === String(b.de))) f.de.insertAdjacentHTML("beforeend", `<option>${b.de}</option>`);
+        f.de.value = String(b.de);
+      } else { f.n.value = ""; f.de.value = ""; }
+      auto = false;
+    });
     ["nombre", "fecha", "hora", "discord"].forEach((n) => f[n].addEventListener("change", numerar));
     f.n.addEventListener("input", () => { auto = false; });
     numerar();
@@ -849,7 +1015,8 @@
         nombre: f.nombre.value.trim(), discord: f.discord.value.trim(), email: f.email.value.trim(),
         riot: f.riot.value.trim(), servidor: f.servidor.value, notas: f.notas.value.trim(),
         quitar: pre.quitar && f.quitarla && f.quitarla.checked ? pre.quitar : ""
-      }, "Apuntado en COACHING GRX.");
+      }, "Apuntado en COACHING GRX." + (f.pago.value ? (f.pago.value === "no" ? " Marcada sin pagar." : " Marcada como pagada.") : ""),
+      f.pago.value ? (r) => api({ a: "pagado", id: r.id, pagado: f.pago.value }) : null);
     });
   }
   $("#bAsignar").addEventListener("click", () => abrirAsignar(st.diaMovil));
@@ -861,18 +1028,29 @@
     try { cals = (await api({ a: "calendarios" })).calendarios || []; } catch (e) {}
 
     const tramoHtml = (a, b) => `<span class="ag-tramo"><input type="time" value="${a}" step="900"><i>–</i><input type="time" value="${b}" step="900"><button type="button" class="ag-mini" data-del title="Quitar">×</button></span>`;
-    const filas = DIAS.map((d, i) => {
-      const tr = c.semana[i + 1] || [];
+    // Horario normal (todas las semanas) y semanas con horario propio. «cual» = lo que se ve en la rejilla.
+    const hoy = R.partes(new Date(), Z).fecha;
+    const normal = { semana: c.semana, bajoPeticion: c.bajoPeticion || [] };
+    const semanas = c.semanas || {};
+    const lunesHoy = R.lunesDe(hoy);
+    const opciones = [...new Set([...Array(Math.max(4, Math.ceil(c.diasVista / 7) + 1))].map((_, k) => R.sumarDias(lunesHoy, 7 * k))
+      .concat(st.lunes, Object.keys(semanas)))].filter((l) => l >= lunesHoy).sort();
+    let cual = st.lunes >= lunesHoy ? st.lunes : "normal";
+    const nombreSemana = (l) => `${fFecha(l)} – ${fFecha(R.sumarDias(l, 6))}`;
+    const filasDe = (h) => DIAS.map((d, i) => {
+      const tr = h.semana[i + 1] || [];
       return `<div class="ag-hrow" data-dow="${i + 1}">
         <label class="ag-hday"><input type="checkbox" ${tr.length ? "checked" : ""}><b>${d}</b></label>
-        <div class="ag-tramos">${tr.map(([a, b]) => tramoHtml(a, b)).join("")}<span class="ag-off"><em>No disponible</em><label class="ag-bp" title="Los alumnos pueden consultar ese día y te llega el aviso"><input type="checkbox" ${(c.bajoPeticion || []).includes(i + 1) ? "checked" : ""}> Bajo petición</label></span></div>
+        <div class="ag-tramos">${tr.map(([a, b]) => tramoHtml(a, b)).join("")}<span class="ag-off"><em>No disponible</em><label class="ag-bp" title="Los alumnos pueden consultar ese día y te llega el aviso"><input type="checkbox" ${(h.bajoPeticion || []).includes(i + 1) ? "checked" : ""}> Bajo petición</label></span></div>
         <button type="button" class="ag-mini" data-add title="Añadir tramo">+</button>
       </div>`;
     }).join("");
 
     modal("Tu horario", `
       <p class="ag-muted">Horas de España en las que aceptas coachings. Lo que ya tengas en tus calendarios se descuenta solo.</p>
-      <div class="ag-hgrid" id="hGrid">${filas}</div>
+      <label class="ag-f"><span>¿Qué semana cambias?</span><select id="hSem"></select></label>
+      <p class="ag-small ag-hsem" id="hInfo"></p>
+      <div class="ag-hgrid" id="hGrid"></div>
       <div class="ag-row3 ag-opts">
         <label class="ag-f"><span>Duración de la sesión</span><select id="oDur">${[60, 75, 90, 105, 120].map((v) => `<option value="${v}"${v === c.duracion ? " selected" : ""}>${v} min</option>`).join("")}</select></label>
         <label class="ag-f"><span>Ofrecer horas cada</span><select id="oPaso">${[15, 30, 60].map((v) => `<option value="${v}"${v === c.paso ? " selected" : ""}>${v} min</option>`).join("")}</select></label>
@@ -896,7 +1074,7 @@
       if (on && !n) row.querySelector(".ag-off").insertAdjacentHTML("beforebegin", tramoHtml("16:00", "22:00"));
       row.classList.toggle("off", !on);
     };
-    $$(".ag-hrow").forEach((row) => {
+    const enlazarFilas = () => $$(".ag-hrow").forEach((row) => {
       sync(row);
       row.querySelector(".ag-hday input").addEventListener("change", () => sync(row));
       row.addEventListener("click", (e) => {
@@ -915,8 +1093,50 @@
       });
     });
 
+    /** Lo que hay ahora en la rejilla, o null si algún tramo está mal. */
+    const leerRejilla = () => {
+      const h = { semana: {}, bajoPeticion: [] };
+      let mal = false;
+      $$(".ag-hrow").forEach((row) => {
+        const on = row.querySelector(".ag-hday input").checked, dow = Number(row.dataset.dow);
+        h.semana[dow] = on ? [...row.querySelectorAll(".ag-tramo")].map((t) => {
+          const [a, b] = [...t.querySelectorAll("input")].map((i) => i.value);
+          if (!a || !b || a >= b) mal = true;
+          return [a, b];
+        }) : [];
+        if (!on && row.querySelector(".ag-bp input").checked) h.bajoPeticion.push(dow);
+      });
+      return mal ? null : h;
+    };
+    const huella = (h) => JSON.stringify([1, 2, 3, 4, 5, 6, 7].map((d) => [h.semana[d] || [], !(h.semana[d] || []).length && (h.bajoPeticion || []).includes(d)]));
+    /** Pasa la rejilla a «normal» o a su semana (si es igual que el normal, esa semana no lleva horario propio). */
+    const recoger = () => {
+      const h = leerRejilla();
+      if (!h) { toast("Hay un tramo con la hora de fin antes que la de inicio.", true); return false; }
+      if (cual === "normal") Object.assign(normal, h);
+      else if (huella(h) === huella(normal)) delete semanas[cual];
+      else semanas[cual] = h;
+      return true;
+    };
+    const pintarSemana = () => {
+      $("#hSem").innerHTML = `<option value="normal">Horario normal (todas las semanas)</option>` + opciones.map((l) =>
+        `<option value="${l}">Solo ${nombreSemana(l)}${l === lunesHoy ? " (esta semana)" : ""}${semanas[l] ? " · horario propio" : ""}</option>`).join("");
+      $("#hSem").value = cual;
+      $("#hInfo").innerHTML = cual === "normal" ? "Vale para todas las semanas que no tengan horario propio."
+        : "Lo que cambies aquí <b>solo afecta a esta semana</b>." + (semanas[cual] ? ` <button type="button" class="ag-link" id="hReset">Volver al horario normal</button>` : "");
+      $("#hGrid").innerHTML = filasDe(cual === "normal" ? normal : semanas[cual] || normal);
+      enlazarFilas();
+      if ($("#hReset")) $("#hReset").addEventListener("click", () => { delete semanas[cual]; pintarSemana(); });
+    };
+    pintarSemana();
+    $("#hSem").addEventListener("change", (ev) => {
+      const nueva = ev.target.value;
+      if (recoger()) cual = nueva;
+      else { ev.target.value = cual; return; }
+      pintarSemana();
+    });
+
     let bloqueos = c.bloqueos.slice().sort();
-    const hoy = R.partes(new Date(), Z).fecha;
     const pintarBloq = () => {
       $("#bList").innerHTML = bloqueos.filter((f) => f >= hoy).map((f) => `<span class="ag-chip">${DIAS[R.dowDeFecha(f) - 1].slice(0, 3)} ${fFecha(f)}<button type="button" data-f="${f}" aria-label="Quitar">×</button></span>`).join("") || `<span class="ag-muted ag-small">Ninguno.</span>`;
       $$("#bList button").forEach((b) => b.addEventListener("click", () => { bloqueos = bloqueos.filter((x) => x !== b.dataset.f); pintarBloq(); }));
@@ -928,25 +1148,18 @@
     });
 
     $("#hSave").addEventListener("click", (ev) => {
-      const semana = {};
-      let mal = false;
-      $$(".ag-hrow").forEach((row) => {
-        const on = row.querySelector(".ag-hday input").checked;
-        semana[row.dataset.dow] = on ? [...row.querySelectorAll(".ag-tramo")].map((t) => {
-          const [a, b] = [...t.querySelectorAll("input")].map((i) => i.value);
-          if (!a || !b || a >= b) mal = true;
-          return [a, b];
-        }) : [];
-      });
-      if (mal) return toast("Hay un tramo con la hora de fin antes que la de inicio.", true);
+      if (!recoger()) return;
       const ocupado = cals.length ? [...$$(".ag-cals input:checked")].map((i) => i.value) : c.ocupado;
       const config = {
         duracion: Number($("#oDur").value), paso: Number($("#oPaso").value), margen: Number($("#oMargen").value),
         antelacionHoras: Number($("#oAnt").value), diasVista: Number($("#oVista").value),
-        semana, bloqueos: bloqueos.filter((f) => f >= hoy), ocupado,
-        bajoPeticion: [...$$(".ag-hrow")].filter((row) => !row.querySelector(".ag-hday input").checked && row.querySelector(".ag-bp input").checked).map((row) => Number(row.dataset.dow))
+        semana: normal.semana, bajoPeticion: normal.bajoPeticion, semanas,
+        bloqueos: bloqueos.filter((f) => f >= hoy), ocupado
       };
-      accion(ev.currentTarget, { a: "config", config }, "Horario guardado.");
+      // Un script sin actualizar ignora «semanas»: se avisa en vez de dar por guardado lo que no lo está.
+      accion(ev.currentTarget, { a: "config", config }, (r) => Object.keys(semanas).length && !(r.config && r.config.semanas)
+        ? "OJO: el horario por semanas NO se ha guardado. Falta actualizar el script de Google (LEEME.md)."
+        : cual === "normal" ? "Horario normal guardado." : semanas[cual] ? `Horario guardado solo para ${nombreSemana(cual)}.` : `Guardado: ${nombreSemana(cual)} sigue el horario normal.`);
     });
   }
   $("#bHorario").addEventListener("click", () => { if (st.datos) abrirHorario(); });

@@ -319,11 +319,22 @@
 .ag-payrow.left:hover { filter: none; }
 .ag-payrow.left em { color: #6fd39b; }
 .ag-form .ag-pay-hint { margin: -6px 0 12px; }
-.ag-pay-fin { margin: 0; padding: 8px 10px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; color: #24080e; background: var(--gold-bright); }
-.ag-pay-tit { margin: 0; font-size: 0.85rem; color: var(--muted); }
-.ag-pay-tit b { color: var(--text); }
-.ag-modal .ag-pay-fin { margin-bottom: 12px; }
-.ag-pay .ag-pay-fin { margin-bottom: 0; }
 .ag-orphans summary { cursor: pointer; font-size: 0.85rem; color: #ff8a96; font-weight: 700; }
 .ag-orphans[open] summary { margin-bottom: 6px; }
 .ag-orphans .ag-small { margin: 0 0 8px; }
+
+/* ---------- pack y pago (ficha) ---------- */
+.ag-pack { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--panel-deep); border: 1px solid rgb(var(--gold-rgb) / 0.45); }
+.ag-pack-h { margin: 0 0 8px; font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-bright); font-weight: 800; }
+.ag-pack .ag-f { margin-bottom: 8px; }
+.ag-pack select { width: 100%; }
+.ag-pack-row { align-items: end; }
+.ag-pack-q { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; }
+.ag-pack-q span { font-size: 0.78rem; color: var(--muted); }
+.ag-pack-q b { font-family: var(--font-display); font-weight: 900; font-size: 1.25rem; color: var(--gold-bright); }
+.ag-pack-fin { margin: 0 0 8px; font-size: 0.82rem; color: var(--gold-bright); font-weight: 700; }
+
+/* ---------- horario por semanas ---------- */
+.ag-hsem { margin: 6px 0 0; color: var(--muted); }
+.ag-hsem b { color: var(--gold-bright); }
+#hSem { width: 100%; }
