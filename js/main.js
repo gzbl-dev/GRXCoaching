@@ -2,22 +2,6 @@
 const yearEl = document.getElementById("year");
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-// Mobile nav toggle
-const navToggle = document.getElementById("navToggle");
-const nav = document.getElementById("nav");
-
-navToggle.addEventListener("click", () => {
-  const isOpen = nav.classList.toggle("is-open");
-  navToggle.setAttribute("aria-expanded", String(isOpen));
-});
-
-nav.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    nav.classList.remove("is-open");
-    navToggle.setAttribute("aria-expanded", "false");
-  });
-});
-
 // Desplegable de herramientas (pizarra y scouting)
 const toolsBtn = document.getElementById("toolsBtn");
 const toolsPanel = document.getElementById("toolsPanel");
@@ -25,12 +9,10 @@ if (toolsBtn && toolsPanel) {
   const setTools = (open) => {
     toolsPanel.hidden = !open;
     toolsBtn.setAttribute("aria-expanded", String(open));
-    if (open && nav) { nav.classList.remove("is-open"); navToggle.setAttribute("aria-expanded", "false"); }
   };
   toolsBtn.addEventListener("click", (e) => { e.stopPropagation(); setTools(toolsPanel.hidden); });
   document.addEventListener("click", (e) => { if (!toolsPanel.hidden && !e.target.closest("#toolsMenu")) setTools(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !toolsPanel.hidden) { setTools(false); toolsBtn.focus(); } });
-  navToggle.addEventListener("click", () => setTools(false));
 }
 
 // Back to top (logo/brand link) — anchoring to the sticky header itself doesn't
@@ -48,26 +30,6 @@ document.querySelectorAll('a[href="#top"]').forEach((link) => {
   });
 });
 
-// Scroll progress bar
-const scrollProgress = document.getElementById("scrollProgress");
-let progressTicking = false;
-
-function updateScrollProgress() {
-  const scrollTop = window.scrollY;
-  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-  const ratio = docHeight > 0 ? scrollTop / docHeight : 0;
-  scrollProgress.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
-  progressTicking = false;
-}
-
-window.addEventListener("scroll", () => {
-  if (!progressTicking) {
-    requestAnimationFrame(updateScrollProgress);
-    progressTicking = true;
-  }
-});
-updateScrollProgress();
-
 // Active nav link while scrolling
 // Todo lo que sigue es decorativo. Si IntersectionObserver falla o no existe,
 // degradamos en vez de reventar: lo importante (packs, carrusel, contacto) va detras.
@@ -79,235 +41,14 @@ const navLinks = document.querySelectorAll(".nav a");
 const activeSectionObserver = hasObserver && new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        const id = entry.target.getAttribute("id");
-        navLinks.forEach((link) => {
-          link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
-        });
-      }
+      const link = [...navLinks].find((a) => a.getAttribute("href") === `#${entry.target.id}`);
+      if (entry.isIntersecting) navLinks.forEach((a) => a.classList.toggle("active", a === link));
+      else if (link) link.classList.remove("active");
     });
   },
   { rootMargin: "-45% 0px -50% 0px" }
 );
 if (activeSectionObserver) sections.forEach((section) => activeSectionObserver.observe(section));
-
-// Reveal-on-scroll
-const revealEls = document.querySelectorAll(".reveal");
-if (reducedMotion.matches || !hasObserver) {
-  // Sin animacion de entrada: mostramos todo de una, nada de esperar al scroll.
-  revealEls.forEach((el) => el.classList.add("is-visible"));
-}
-const revealObserver = hasObserver && new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  },
-  { threshold: 0.15 }
-);
-if (revealObserver) revealEls.forEach((el) => revealObserver.observe(el));
-
-// Reviews carousel — slides one card at a time, adapting to how many fit on screen
-const reviewsTrack = document.getElementById("reviewsTrack");
-if (reviewsTrack) {
-  const cards = Array.from(reviewsTrack.children);
-  const wrapEl = reviewsTrack.parentElement;
-  const prevBtn = document.getElementById("carouselPrev");
-  const nextBtn = document.getElementById("carouselNext");
-  const dotsWrap = document.getElementById("carouselDots");
-  let current = 0;
-  let maxIndex = 0;
-
-  function visibleCount() {
-    return parseInt(getComputedStyle(wrapEl).getPropertyValue("--cards-visible"), 10) || 1;
-  }
-
-  function stepPx() {
-    const trackGap = parseFloat(getComputedStyle(reviewsTrack).gap) || 0;
-    // El ancho calculado ignora el scale() de las tarjetas apagadas (.is-out), el rect no.
-    // (offsetWidth tambien lo ignora, pero redondea y el error se acumula al avanzar.)
-    return parseFloat(getComputedStyle(cards[0]).width) + trackGap;
-  }
-
-  function rebuildDots() {
-    dotsWrap.innerHTML = "";
-    for (let i = 0; i <= maxIndex; i++) {
-      const dot = document.createElement("button");
-      dot.type = "button";
-      const label = (window.GRX && window.GRX.t)
-        ? window.GRX.t("reviews.dot", { n: i + 1 })
-        : `Ir al grupo ${i + 1}`;
-      dot.setAttribute("aria-label", label);
-      dot.addEventListener("click", () => goTo(i));
-      dotsWrap.appendChild(dot);
-    }
-  }
-
-  function render() {
-    reviewsTrack.style.transform = `translateX(-${current * stepPx()}px)`;
-    Array.from(dotsWrap.children).forEach((dot, i) => dot.classList.toggle("active", i === current));
-    const shown = visibleCount();
-    cards.forEach((card, i) => card.classList.toggle("is-out", i < current || i >= current + shown));
-  }
-
-  function goTo(index) {
-    current = (index + maxIndex + 1) % (maxIndex + 1);
-    render();
-    restartAutoplay();
-  }
-
-  // Autoplay: avanza solo, pero se para cuando el usuario esta mirando o tocando el
-  // carrusel, cuando no esta en pantalla o la pestaña esta oculta, y nunca arranca
-  // si el sistema pide movimiento reducido.
-  const AUTOPLAY_MS = 5500;
-  const carouselEl = wrapEl.closest(".reviews-carousel") || wrapEl;
-  const autoplayAllowed = !reducedMotion.matches;
-  let autoTimer = null, autoStartedAt = 0, autoRemaining = AUTOPLAY_MS;
-  let hovering = false, focusedByKeyboard = false, touching = false, inView = false;
-
-  dotsWrap.style.setProperty("--autoplay-ms", `${AUTOPLAY_MS}ms`);
-  dotsWrap.classList.toggle("is-autoplay", autoplayAllowed);
-
-  function shouldRun() {
-    return autoplayAllowed && maxIndex > 0 && inView && !document.hidden
-      && !hovering && !focusedByKeyboard && !touching;
-  }
-
-  function stopTimer() {
-    if (!autoTimer) return;
-    clearTimeout(autoTimer);
-    autoTimer = null;
-    autoRemaining = Math.max(0, autoRemaining - (Date.now() - autoStartedAt));
-  }
-
-  function updateAutoplay() {
-    const run = shouldRun();
-    dotsWrap.classList.toggle("is-paused", !run);
-    if (run && !autoTimer) {
-      autoStartedAt = Date.now();
-      autoTimer = setTimeout(() => {
-        autoTimer = null;
-        goTo(current + 1);
-      }, autoRemaining);
-    } else if (!run) {
-      stopTimer();
-    }
-  }
-
-  function restartAutoplay() {
-    if (!autoplayAllowed) return;
-    clearTimeout(autoTimer);
-    autoTimer = null;
-    autoRemaining = AUTOPLAY_MS;
-    // Reinicia la barrita del punto activo aunque el indice no cambie
-    const active = dotsWrap.querySelector("button.active");
-    if (active) {
-      active.classList.remove("active");
-      void active.offsetWidth;
-      active.classList.add("active");
-    }
-    updateAutoplay();
-  }
-
-  carouselEl.addEventListener("mouseenter", () => { hovering = true; updateAutoplay(); });
-  carouselEl.addEventListener("mouseleave", () => { hovering = false; updateAutoplay(); });
-  carouselEl.addEventListener("focusin", (e) => {
-    // Solo pausamos con foco de teclado: tras un clic en una flecha el boton se queda
-    // con el foco y no queremos que el carrusel se quede parado para siempre.
-    let kb = true;
-    try { kb = e.target.matches(":focus-visible"); } catch (err) {}
-    focusedByKeyboard = kb;
-    updateAutoplay();
-  });
-  carouselEl.addEventListener("focusout", (e) => {
-    if (!carouselEl.contains(e.relatedTarget)) { focusedByKeyboard = false; updateAutoplay(); }
-  });
-  wrapEl.addEventListener("touchstart", () => { touching = true; updateAutoplay(); }, { passive: true });
-  wrapEl.addEventListener("touchend", () => { touching = false; updateAutoplay(); });
-  wrapEl.addEventListener("touchcancel", () => { touching = false; updateAutoplay(); });
-  document.addEventListener("visibilitychange", updateAutoplay);
-
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => {
-      inView = entries[0].isIntersecting;
-      updateAutoplay();
-    }, { threshold: 0.35 }).observe(carouselEl);
-  } else {
-    inView = true;
-  }
-
-  function recalc() {
-    const newMaxIndex = Math.max(0, cards.length - visibleCount());
-    const changed = newMaxIndex !== maxIndex;
-    if (changed) {
-      maxIndex = newMaxIndex;
-      current = Math.min(current, maxIndex);
-      rebuildDots();
-    }
-    const hideNav = maxIndex === 0;
-    prevBtn.classList.toggle("is-hidden", hideNav);
-    nextBtn.classList.toggle("is-hidden", hideNav);
-    dotsWrap.classList.toggle("is-hidden", hideNav);
-    render();
-    if (changed) restartAutoplay(); else updateAutoplay();
-  }
-
-  prevBtn.addEventListener("click", () => goTo(current - 1));
-  nextBtn.addEventListener("click", () => goTo(current + 1));
-
-  // Flechas de teclado cuando el carrusel tiene el foco
-  wrapEl.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") { e.preventDefault(); goTo(current - 1); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); goTo(current + 1); }
-  });
-
-  // Arrastrar / deslizar. La mayoria del trafico llega de Discord y X, o sea movil,
-  // donde el gesto natural es deslizar la tarjeta, no buscar la flechita.
-  let dragX = 0, dragY = 0, dragging = false, decided = false, horizontal = false;
-
-  function dragStart(x, y) { dragX = x; dragY = y; dragging = true; decided = false; horizontal = false; }
-
-  function dragMove(x, y, e) {
-    if (!dragging) return;
-    const dx = x - dragX;
-    const dy = y - dragY;
-    if (!decided && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-      decided = true;
-      horizontal = Math.abs(dx) > Math.abs(dy);
-    }
-    // Si el gesto es horizontal, es nuestro: cortamos el scroll vertical de la pagina.
-    if (decided && horizontal && e.cancelable) e.preventDefault();
-  }
-
-  function dragEnd(x) {
-    if (!dragging) return;
-    const dx = x - dragX;
-    dragging = false;
-    if (horizontal && Math.abs(dx) > 45) goTo(dx < 0 ? current + 1 : current - 1);
-  }
-
-  wrapEl.addEventListener("touchstart", (e) => dragStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-  wrapEl.addEventListener("touchmove", (e) => dragMove(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
-  wrapEl.addEventListener("touchend", (e) => dragEnd(e.changedTouches[0].clientX));
-  wrapEl.addEventListener("touchcancel", () => { dragging = false; });
-
-  wrapEl.addEventListener("mousedown", (e) => { dragStart(e.clientX, e.clientY); });
-  window.addEventListener("mousemove", (e) => dragMove(e.clientX, e.clientY, e));
-  window.addEventListener("mouseup", (e) => dragEnd(e.clientX));
-  wrapEl.addEventListener("dragstart", (e) => e.preventDefault());
-
-  let resizeTimer;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(recalc, 120);
-  });
-  window.addEventListener("grx:langchange", () => { rebuildDots(); render(); restartAutoplay(); });
-
-  recalc();
-}
 
 // FAQ: se despliega con animacion y solo queda abierta una pregunta a la vez
 const faqItems = document.querySelectorAll(".faq-item");
@@ -400,21 +141,18 @@ document.querySelectorAll(".clips").forEach((wrap) => {
   update();
 });
 
-// Slider de coachings completos: un vídeo a la vez, flechas, puntos, swipe y filtro por rol.
-// Los filtros salen de los data-role de cada <article class="vslide">: si mañana hay uno de top, aparece su botón.
+// Coachings completos: un vídeo a la vista y la lista al lado, con filtro por rol.
+// Todo sale de los <article class="vslide">: si mañana hay uno de top, aparecen su botón y su fila.
+// #coaching-graves (o cualquier id de vídeo) abre ese coaching: lo usan las lamas de la portada.
 document.querySelectorAll("[data-vslider]").forEach((root) => {
   const ROLES = ["top", "jungla", "mid", "adc", "support"];
-  const tr = (key, vars) => (typeof t === "function" ? t(key, vars) : key);
-  const stage = root.querySelector(".vslider-stage");
+  const tr = (key) => (typeof t === "function" ? t(key) : key);
   const slides = [...root.querySelectorAll(".vslide")];
   const filtersEl = root.querySelector(".vslider-filters");
-  const dotsEl = root.querySelector(".vslider-dots");
-  const countEl = root.querySelector(".vslider-count");
-  const arrows = root.querySelectorAll(".vslider-arrow");
+  const listEl = root.querySelector(".vslider-lista");
   const present = ROLES.filter((r) => slides.some((s) => s.dataset.role === r));
   let role = "all";
-  let list = slides;
-  let index = 0;
+  let current = null;
 
   // Si se oculta un vídeo que estaba sonando, vuelve a su miniatura
   const stopVideo = (slide) => {
@@ -422,87 +160,151 @@ document.querySelectorAll("[data-vslider]").forEach((root) => {
     if (box && box._thumb) { box.replaceChildren(...box._thumb); box.classList.remove("is-playing"); }
   };
 
-  const renderFilters = () => {
-    filtersEl.hidden = present.length < 2;
-    filtersEl.replaceChildren(...["all", ...present].map((r) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "vslider-filter";
-      b.dataset.role = r;
-      const n = r === "all" ? slides.length : slides.filter((s) => s.dataset.role === r).length;
-      b.innerHTML = `${tr("content.role." + r)} <span class="vslider-filter-n">${n}</span>`;
-      b.setAttribute("aria-pressed", String(r === role));
-      b.addEventListener("click", () => setRole(r));
-      return b;
-    }));
+  const mark = () => {
+    filtersEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === role)));
+    listEl.querySelectorAll("button").forEach((b, i) => {
+      b.hidden = role !== "all" && slides[i].dataset.role !== role;
+      b.setAttribute("aria-pressed", String(slides[i] === current));
+    });
   };
 
-  const renderDots = () => {
-    dotsEl.replaceChildren(...list.map((_, i) => {
-      const d = document.createElement("button");
-      d.type = "button";
-      d.className = "vslider-dot";
-      d.setAttribute("aria-label", tr("content.videos.go", { n: i + 1 }));
-      d.addEventListener("click", () => show(i));
-      return d;
-    }));
-    dotsEl.hidden = list.length < 2;
-  };
-
-  function show(i, dir) {
-    const prev = list[index];
-    index = Math.max(0, Math.min(list.length - 1, i));
-    const cur = list[index];
+  function show(slide) {
+    const back = slides.indexOf(slide) < slides.indexOf(current);
+    const changed = current && slide !== current;
+    current = slide;
     slides.forEach((s) => {
-      const on = s === cur;
+      const on = s === slide;
       if (!on) stopVideo(s);
       s.classList.toggle("is-active", on);
       s.toggleAttribute("inert", !on);
-      s.setAttribute("aria-hidden", String(!on));
     });
-    if (cur && cur !== prev && !reducedMotion.matches) {
-      cur.style.setProperty("--vslide-from", `${(dir || 1) * 24}px`);
-      cur.classList.remove("is-entering"); void cur.offsetWidth; cur.classList.add("is-entering");
+    if (changed && !reducedMotion.matches) {
+      slide.style.setProperty("--vslide-from", back ? "-24px" : "24px");
+      slide.classList.remove("is-entering"); void slide.offsetWidth; slide.classList.add("is-entering");
     }
-    countEl.textContent = list.length > 1 ? `${index + 1} / ${list.length}` : "";
-    root.querySelector(".vslider-nav").classList.toggle("is-hidden", list.length < 2);
-    arrows.forEach((b) => { b.disabled = b.dataset.dir === "-1" ? index <= 0 : index >= list.length - 1; });
-    [...dotsEl.children].forEach((d, k) => d.setAttribute("aria-current", String(k === index)));
+    mark();
   }
 
   function setRole(r) {
     role = r;
-    list = r === "all" ? slides : slides.filter((s) => s.dataset.role === r);
-    index = 0;
-    filtersEl.querySelectorAll(".vslider-filter").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === r)));
-    renderDots();
-    show(0);
+    show(r === "all" || current.dataset.role === r ? current : slides.find((s) => s.dataset.role === r));
   }
 
-  arrows.forEach((b) => b.addEventListener("click", () => show(index + Number(b.dataset.dir), Number(b.dataset.dir))));
+  const button = (cls, html, onClick) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.innerHTML = html;
+    b.addEventListener("click", onClick);
+    return b;
+  };
 
-  root.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea")) return;
-    if (e.key === "ArrowLeft") { show(index - 1, -1); }
-    else if (e.key === "ArrowRight") { show(index + 1, 1); }
-  });
+  // Se vuelve a pintar al cambiar de idioma
+  function paint() {
+    filtersEl.hidden = present.length < 2;
+    filtersEl.replaceChildren(...["all", ...present].map((r) => {
+      const n = r === "all" ? slides.length : slides.filter((s) => s.dataset.role === r).length;
+      const b = button("vslider-filter", `${tr("content.role." + r)} <span class="vslider-filter-n">${n}</span>`, () => setRole(r));
+      b.dataset.role = r;
+      return b;
+    }));
+    listEl.replaceChildren(...slides.map((s) => {
+      const box = s.querySelector(".yt-lite");
+      const nodes = box._thumb && box.classList.contains("is-playing") ? box._thumb : [...box.children];
+      const img = nodes.find((n) => n.tagName === "IMG"), time = nodes.find((n) => n.className === "yt-lite-duration");
+      const b = button("vslider-item", `<img alt="" width="640" height="360" loading="lazy" decoding="async"><span><b></b><span></span></span>`, () => show(s));
+      b.querySelector("img").src = img.getAttribute("srcset").split(" ")[0];
+      b.querySelector("b").textContent = s.querySelector("h3").textContent;
+      b.querySelector("span > span").textContent = `${tr("content.role." + s.dataset.role)}, ${time.textContent}`;
+      return b;
+    }));
+    mark();
+  }
 
-  // Swipe en móvil (solo horizontal; el scroll vertical sigue funcionando)
-  let x0 = null, y0 = null;
-  stage.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-  stage.addEventListener("touchend", (e) => {
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    x0 = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { const d = dx < 0 ? 1 : -1; show(index + d, d); }
-  }, { passive: true });
-
-  window.addEventListener("grx:langchange", () => {
-    renderFilters();
-    [...dotsEl.children].forEach((d, i) => d.setAttribute("aria-label", tr("content.videos.go", { n: i + 1 })));
-  });
+  const fromHash = () => {
+    const slide = slides.find((s) => "#" + s.id === window.location.hash);
+    if (!slide) return;
+    role = "all";
+    show(slide);
+    root.scrollIntoView({ block: "center", behavior: "auto" });
+  };
 
   root.classList.add("is-ready");
-  renderFilters();
-  setRole("all");
+  show(slides[0]);
+  paint();
+  fromHash();
+  window.addEventListener("hashchange", fromHash);
+  document.addEventListener("click", (e) => { // pulsar dos veces la misma lama no cambia la dirección
+    const a = e.target.closest && e.target.closest('a[href^="#coaching-"]');
+    if (a && a.hash === window.location.hash) { e.preventDefault(); fromHash(); }
+  });
+  window.addEventListener("grx:langchange", paint);
+});
+
+// Brillo que sigue al ratón en las tarjetas, e inclinación de los clips
+document.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch" || !e.target.closest) return;
+  const el = e.target.closest(".foco, .incl");
+  if (!el) return;
+  const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  el.style.setProperty("--x", x + "px");
+  el.style.setProperty("--y", y + "px");
+  if (!reducedMotion.matches && el.classList.contains("incl")) {
+    el.style.setProperty("--ry", (x / r.width - 0.5) * 16 + "deg");
+    el.style.setProperty("--rx", (0.5 - y / r.height) * 10 + "deg");
+  }
+}, { passive: true });
+document.querySelectorAll(".incl").forEach((el) => el.addEventListener("pointerleave", () => {
+  el.style.removeProperty("--rx");
+  el.style.removeProperty("--ry");
+}));
+
+// Lo que se desliza de lado (reviews en móvil, tabla de precios) también se mueve con el teclado
+const sideways = document.querySelectorAll(".jrev, .jrev-more, .precios-tabla");
+const markSideways = () => sideways.forEach((el) => {
+  if (el.scrollWidth > el.clientWidth + 1) el.tabIndex = 0;
+  else el.removeAttribute("tabindex");
+});
+markSideways();
+window.addEventListener("resize", markSideways);
+
+// Cinta de campeones: se duplica para que gire sin saltos. Sin movimiento, se queda quieta.
+if (!reducedMotion.matches) document.querySelectorAll(".cinta").forEach((c) => {
+  const row = c.firstElementChild;
+  row.append(...[...row.children].map((n) => n.cloneNode()));
+  c.classList.add("gira");
+});
+
+// Ascuas de la portada. Se paran cuando no se ven.
+document.querySelectorAll(".ascuas").forEach((cv) => {
+  const g = cv.getContext && cv.getContext("2d");
+  if (!g || reducedMotion.matches || !hasObserver) return;
+  const P = [];
+  let w = 0, h = 0, id = 0, visible = false;
+  const measure = () => {
+    const k = Math.min(window.devicePixelRatio || 1, 2);
+    w = cv.clientWidth; h = cv.clientHeight;
+    cv.width = w * k; cv.height = h * k;
+    g.setTransform(k, 0, 0, k, 0, 0);
+  };
+  const born = (p) => Object.assign(p, {
+    x: w * (0.3 + Math.random() * 0.75), y: h + 10,
+    vx: -Math.random() * 0.5 - 0.1, vy: -Math.random() * 0.8 - 0.3,
+    r: Math.random() * 1.7 + 0.5, v: 1, q: 0.0012 + Math.random() * 0.0022
+  });
+  measure();
+  window.addEventListener("resize", measure);
+  for (let i = 0; i < 46; i++) { const p = born({}); p.y = Math.random() * h; p.v = Math.random(); P.push(p); }
+  const step = () => {
+    g.clearRect(0, 0, w, h);
+    for (const p of P) {
+      p.x += p.vx + Math.sin(p.y / 40) * 0.25; p.y += p.vy; p.v -= p.q;
+      if (p.v <= 0) born(p);
+      g.globalAlpha = Math.min(1, p.v * 1.4) * 0.85;
+      g.fillStyle = p.r > 1.5 ? "#dcb46a" : "#e0705f";
+      g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill();
+    }
+    id = visible ? requestAnimationFrame(step) : 0;
+  };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !id) step(); }).observe(cv);
 });

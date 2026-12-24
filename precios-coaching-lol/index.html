@@ -25,9 +25,8 @@
 <meta name="twitter:creator" content="@gromix_lol">
 <meta name="twitter:image" content="https://grx.coach/assets/og-image.jpg?v=4">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../assets/fuentes/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/jungla.css">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=3">
@@ -69,22 +68,19 @@
     </div>
 
     <nav class="nav" id="nav">
-      <a href="#comparar">Comparar</a>
-      <a href="#que-incluye">Qué incluye</a>
-      <a href="#packs">Packs</a>
-      <a href="#faq">FAQ</a>
+      <a href="#comparar"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M243.14,131.54l-32-80h0a12,12,0,0,0-13.73-7.25L140,57V40a12,12,0,0,0-24,0V62.37L53.4,76.29a12,12,0,0,0-8.54,7.25h0l0,0v0l-32,79.92A12,12,0,0,0,12,168c0,12.13,6.2,22.43,17.45,29A55,55,0,0,0,56,204a55,55,0,0,0,26.55-7C93.8,190.43,100,180.13,100,168a12,12,0,0,0-.86-4.46L72.38,96.65,116,87V204H104a12,12,0,0,0,0,24h48a12,12,0,0,0,0-24H140V81.63l40.42-9-23.56,58.9A12,12,0,0,0,156,136c0,12.13,6.2,22.43,17.45,29a53.78,53.78,0,0,0,53.1,0C237.8,158.43,244,148.13,244,136A12,12,0,0,0,243.14,131.54ZM56,180c-3.71,0-18-1.87-19.81-10.18L56,120.31l19.81,49.51C74,178.13,59.71,180,56,180Zm144-32c-3.71,0-18-1.87-19.81-10.18L200,88.31l19.81,49.51C218,146.13,203.71,148,200,148Z"/></svg><span>Comparar</span></a>
+      <a href="#que-incluye"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H128a12,12,0,0,1,0-24h88A12,12,0,0,1,228,128ZM128,76h88a12,12,0,0,0,0-24H128a12,12,0,0,0,0,24Zm88,104H128a12,12,0,0,0,0,24h88a12,12,0,0,0,0-24ZM79.51,39.51,56,63l-7.51-7.52a12,12,0,0,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,127l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,191l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Z"/></svg><span>Qué incluye</span></a>
+      <a href="#packs"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M246.15,133.18,146.83,33.86A19.85,19.85,0,0,0,132.69,28H40A12,12,0,0,0,28,40v92.69a19.85,19.85,0,0,0,5.86,14.14l99.32,99.32a20,20,0,0,0,28.28,0l84.69-84.69A20,20,0,0,0,246.15,133.18Zm-98.83,93.17L52,131V52h79l95.32,95.32ZM104,88A16,16,0,1,1,88,72,16,16,0,0,1,104,88Z"/></svg><span>Packs</span></a>
+      <a href="#faq"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M144,180a16,16,0,1,1-16-16A16,16,0,0,1,144,180Zm92-52A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128ZM128,64c-24.26,0-44,17.94-44,40v4a12,12,0,0,0,24,0v-4c0-8.82,9-16,20-16s20,7.18,20,16-9,16-20,16a12,12,0,0,0-12,12v8a12,12,0,0,0,23.73,2.56C158.31,137.88,172,122.37,172,104,172,81.94,152.26,64,128,64Z"/></svg><span>FAQ</span></a>
     </nav>
 
     <a href="#packs" class="btn btn-primary btn-nav">Reserva tu sesión</a>
-
-    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
   </div>
 </header>
 
 <main>
   <section class="jh">
+    <canvas class="ascuas" aria-hidden="true"></canvas>
     <div class="container jh-inner">
       <div class="jh-text">
         <p class="eyebrow">Precios · Coaching de League of Legends</p>
@@ -96,27 +92,12 @@
         </div>
       </div>
 
-      <div class="jh-visual">
-        <div class="jh-stage">
-          <svg class="jh-route" viewBox="0 0 100 100" aria-hidden="true">
-            <path pathLength="1" d="M8 96 C 2 82, 2 70, 4 58 S 6 40, 12 32 S 28 8, 44 4 S 80 2, 96 10"/>
-            <circle cx="8" cy="96" r="1.3"/>
-            <circle cx="4" cy="58" r="1.3"/>
-            <circle cx="12" cy="32" r="1.3"/>
-            <circle cx="44" cy="4" r="1.3"/>
-            <circle cx="96" cy="10" r="1.3"/>
-          </svg>
-          <div class="jh-frame" aria-hidden="true"></div>
-          <figure class="jh-photo">
-            <img src="../assets/hero-portrait.webp" width="480" height="480" alt="Gonzalo “GRX”, coach de League of Legends" fetchpriority="high" decoding="async">
-          </figure>
-          <div class="jh-badge jh-badge-a">
-            <div class="jh-badge-inner"><small>Peak SoloQ EUW</small><strong>Grandmaster</strong></div>
-          </div>
-          <div class="jh-badge jh-badge-b">
-            <div class="jh-badge-inner"><small>Head coach</small><strong>Oxygen Gaming</strong></div>
-          </div>
-        </div>
+      <div class="lamas">
+        <a href="../#por-que-yo" class="lama-grx" style="--i:0"><img src="../assets/arte/grx.webp" width="900" height="1002" alt="Gonzalo “GRX”, coach de League of Legends" fetchpriority="high" decoding="async"><span class="lama-pie"><span><b>Grandmaster</b><small>Peak SoloQ EUW</small></span><span><b>Oxygen Gaming</b><small>Head coach</small></span></span></a>
+        <a href="../#coaching-graves" style="--i:1"><img src="../assets/arte/Graves.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Graves</b><small>Ver el coaching</small></span></a>
+        <a href="../#coaching-ekko" style="--i:2"><img src="../assets/arte/Ekko.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Ekko</b><small>Ver el coaching</small></span></a>
+        <a href="../#coaching-belveth" style="--i:3"><img src="../assets/arte/Belveth.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Bel'Veth</b><small>Ver el coaching</small></span></a>
+        <a href="../#coaching-locke" style="--i:4"><img src="../assets/arte/Locke.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Locke</b><small>Ver el coaching</small></span></a>
       </div>
     </div>
   </section>
@@ -143,7 +124,7 @@
     </div>
   </section>
 
-  <section id="comparar" class="section reveal">
+  <section id="comparar" class="section">
     <div class="container">
       <div class="jhead">
         <h2>Qué opción te conviene</h2>
@@ -154,7 +135,7 @@
         <table>
           <thead><tr><th scope="col">Opción</th><th scope="col">Precio</th><th scope="col">Por sesión</th><th scope="col">Duración</th><th scope="col">Es para ti si…</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Revisión en vídeo</th><td><strong>9,99€</strong></td><td>—</td><td>Sin llamada</td><td>No puedes cuadrar una hora o prefieres verlo a tu ritmo</td></tr>
+            <tr><th scope="row">Revisión en vídeo</th><td><strong>9,99€</strong></td><td>Una partida</td><td>Sin llamada</td><td>No puedes cuadrar una hora o prefieres verlo a tu ritmo</td></tr>
             <tr><th scope="row">Sesión individual</th><td><strong>15€</strong></td><td>15€</td><td>60-90 min</td><td>Quieres probar o resolver dudas puntuales</td></tr>
             <tr><th scope="row">Pack 3 sesiones</th><td><strong>40€</strong></td><td>13,3€</td><td>3 × 60-90 min</td><td>Quieres corregir errores y comprobar que los aplicas</td></tr>
             <tr><th scope="row">Pack 5 sesiones</th><td><strong>60€</strong></td><td>12€</td><td>5 × 60-90 min</td><td>Buscas un cambio de fondo, con continuidad</td></tr>
@@ -164,7 +145,7 @@
     </div>
   </section>
 
-  <section id="que-incluye" class="section section-alt reveal">
+  <section id="que-incluye" class="section">
     <div class="container">
       <div class="jhead">
         <h2>Qué incluye una sesión</h2>
@@ -172,18 +153,15 @@
       </div>
 
       <ol class="topics">
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">01</span>
+        <li class="topic foco">
           <h3>Tus partidas, no teoría</h3>
           <p>Revisamos replays o VODs tuyos y paramos en cada decisión que importa.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">02</span>
+        <li class="topic foco">
           <h3>Todos los roles</h3>
           <p>La jungla es mi especialidad, pero como head coach trabajo cada semana con los cinco roles.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">03</span>
+        <li class="topic foco">
           <h3>Seguimiento en los packs</h3>
           <p>Entre sesiones comprobamos si estás aplicando lo trabajado y ajustamos el plan.</p>
         </li>
@@ -192,10 +170,9 @@
   </section>
 
   <!-- PACKS -->
-  <section id="packs" class="section reveal">
+  <section id="packs" class="section">
     <div class="container">
       <div class="jhead center">
-        <p class="section-eyebrow center">Packs</p>
         <h2>Elige cuántas sesiones quieres</h2>
         <p>Sesiones individuales o en equipo, de 60 a 90 minutos por Discord y sobre tus propias partidas. Eliges el pack y un hueco libre en mi agenda.</p>
       </div>
@@ -203,7 +180,7 @@
       <p class="huecos-libres" id="huecosLibres" hidden></p>
 
       <div class="pricing-grid">
-        <div class="price-card price-card-team price-card-rev">
+        <div class="price-card price-card-team price-card-rev foco">
           <div class="team-head">
             <h3>Revisión de tu partida</h3>
             <p class="price"><span class="amount">9,99€</span></p>
@@ -222,7 +199,7 @@
           </div>
         </div>
 
-        <div class="price-card">
+        <div class="price-card foco">
           <h3>Sesión individual</h3>
           <p class="price"><span class="amount">15€</span><span class="per">/ sesión</span></p>
           <p class="price-note">Una sola sesión, sin pack</p>
@@ -249,7 +226,7 @@
           <a href="../reservar/?tipo=pack3" class="btn btn-primary">Reservar</a>
         </div>
 
-        <div class="price-card">
+        <div class="price-card foco">
           <h3>Pack 5 sesiones</h3>
           <p class="price"><span class="amount">60€</span><span class="per">/ pack</span></p>
           <p class="price-note">12€ por sesión · ahorras 15€</p>
@@ -269,7 +246,7 @@
 
 
   <!-- FAQ -->
-  <section id="faq" class="section reveal">
+  <section id="faq" class="section">
     <div class="container container-narrow">
       <h2 class="center">Dudas frecuentes</h2>
       <div class="faq-list">
@@ -302,9 +279,9 @@
   </section>
 
   <!-- CTA FINAL / CONTACTO -->
-  <section id="contacto" class="section reveal">
+  <section id="contacto" class="section">
     <div class="container">
-      <div class="jcta">
+      <div class="jcta foco">
         <div>
           <h2>¿Revisamos tu próxima partida?</h2>
           <p>Escríbeme por privado a <strong>gromixlol</strong> en Discord, al correo <a href="mailto:gzlbernal@gmail.com" class="link-inline">gzlbernal@gmail.com</a> o por <a href="https://x.com/gromix_lol" target="_blank" rel="noopener" class="link-inline">X ↗</a>, y cuadramos tu primera sesión.</p>

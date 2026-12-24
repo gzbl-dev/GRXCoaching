@@ -25,9 +25,8 @@
 <meta name="twitter:creator" content="@gromix_lol">
 <meta name="twitter:image" content="https://grx.coach/assets/og-image.jpg?v=4">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../assets/fuentes/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/jungla.css">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=3">
@@ -71,24 +70,21 @@
     </div>
 
     <nav class="nav" id="nav">
-      <a href="#que-trabajamos">Qué trabajamos</a>
-      <a href="#por-que-yo">Sobre mí</a>
-      <a href="#reviews">Reviews</a>
-      <a href="#packs">Packs</a>
-      <a href="#faq">FAQ</a>
+      <a href="#que-trabajamos"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H128a12,12,0,0,1,0-24h88A12,12,0,0,1,228,128ZM128,76h88a12,12,0,0,0,0-24H128a12,12,0,0,0,0,24Zm88,104H128a12,12,0,0,0,0,24h88a12,12,0,0,0,0-24ZM79.51,39.51,56,63l-7.51-7.52a12,12,0,0,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,127l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,191l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Z"/></svg><span>Qué trabajamos</span></a>
+      <a href="#por-que-yo"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M234.38,210a123.36,123.36,0,0,0-60.78-53.23,76,76,0,1,0-91.2,0A123.36,123.36,0,0,0,21.62,210a12,12,0,1,0,20.77,12c18.12-31.32,50.12-50,85.61-50s67.49,18.69,85.61,50a12,12,0,0,0,20.77-12ZM76,96a52,52,0,1,1,52,52A52.06,52.06,0,0,1,76,96Z"/></svg><span>Sobre mí</span></a>
+      <a href="#reviews"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M243,96a20.33,20.33,0,0,0-17.74-14l-56.59-4.57L146.83,24.62a20.36,20.36,0,0,0-37.66,0L87.35,77.44,30.76,82A20.45,20.45,0,0,0,19.1,117.88l43.18,37.24-13.2,55.7A20.37,20.37,0,0,0,79.57,233L128,203.19,176.43,233a20.39,20.39,0,0,0,30.49-22.15l-13.2-55.7,43.18-37.24A20.43,20.43,0,0,0,243,96ZM172.53,141.7a12,12,0,0,0-3.84,11.86L181.58,208l-47.29-29.08a12,12,0,0,0-12.58,0L74.42,208l12.89-54.4a12,12,0,0,0-3.84-11.86L41.2,105.24l55.4-4.47a12,12,0,0,0,10.13-7.38L128,41.89l21.27,51.5a12,12,0,0,0,10.13,7.38l55.4,4.47Z"/></svg><span>Reviews</span></a>
+      <a href="#packs"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M246.15,133.18,146.83,33.86A19.85,19.85,0,0,0,132.69,28H40A12,12,0,0,0,28,40v92.69a19.85,19.85,0,0,0,5.86,14.14l99.32,99.32a20,20,0,0,0,28.28,0l84.69-84.69A20,20,0,0,0,246.15,133.18Zm-98.83,93.17L52,131V52h79l95.32,95.32ZM104,88A16,16,0,1,1,88,72,16,16,0,0,1,104,88Z"/></svg><span>Packs</span></a>
+      <a href="#faq"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M144,180a16,16,0,1,1-16-16A16,16,0,0,1,144,180Zm92-52A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128ZM128,64c-24.26,0-44,17.94-44,40v4a12,12,0,0,0,24,0v-4c0-8.82,9-16,20-16s20,7.18,20,16-9,16-20,16a12,12,0,0,0-12,12v8a12,12,0,0,0,23.73,2.56C158.31,137.88,172,122.37,172,104,172,81.94,152.26,64,128,64Z"/></svg><span>FAQ</span></a>
     </nav>
 
     <a href="#packs" class="btn btn-primary btn-nav">Reserva tu sesión</a>
-
-    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
   </div>
 </header>
 
 <main>
   <!-- HERO -->
   <section class="jh">
+    <canvas class="ascuas" aria-hidden="true"></canvas>
     <div class="container jh-inner">
       <div class="jh-text">
         <p class="eyebrow">Coaching de jungla · League of Legends</p>
@@ -100,27 +96,10 @@
         </div>
       </div>
 
-      <div class="jh-visual">
-        <div class="jh-stage">
-          <svg class="jh-route" viewBox="0 0 100 100" aria-hidden="true">
-            <path pathLength="1" d="M8 96 C 2 82, 2 70, 4 58 S 6 40, 12 32 S 28 8, 44 4 S 80 2, 96 10"/>
-            <circle cx="8" cy="96" r="1.3"/>
-            <circle cx="4" cy="58" r="1.3"/>
-            <circle cx="12" cy="32" r="1.3"/>
-            <circle cx="44" cy="4" r="1.3"/>
-            <circle cx="96" cy="10" r="1.3"/>
-          </svg>
-          <div class="jh-frame" aria-hidden="true"></div>
-          <figure class="jh-photo">
-            <img src="../assets/hero-portrait.webp" width="480" height="480" alt="Gonzalo “GRX”, coach de jungla de League of Legends" fetchpriority="high" decoding="async">
-          </figure>
-          <div class="jh-badge jh-badge-a">
-            <div class="jh-badge-inner"><small>Peak SoloQ EUW</small><strong>Grandmaster</strong></div>
-          </div>
-          <div class="jh-badge jh-badge-b">
-            <div class="jh-badge-inner"><small>Head coach</small><strong>Oxygen Gaming</strong></div>
-          </div>
-        </div>
+      <div class="lamas">
+        <a href="#por-que-yo" class="lama-grx" style="--i:0"><img src="../assets/arte/grx.webp" width="900" height="1002" alt="Gonzalo “GRX”, coach de jungla de League of Legends" fetchpriority="high" decoding="async"><span class="lama-pie"><span><b>Grandmaster</b><small>Peak SoloQ EUW</small></span><span><b>Oxygen Gaming</b><small>Head coach</small></span></span></a>
+        <a href="#video" style="--i:1"><img src="../assets/arte/Graves.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Graves</b><small>Ver el coaching</small></span></a>
+        <a href="../#coaching-belveth" style="--i:2"><img src="../assets/arte/Belveth.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Bel'Veth</b><small>Ver el coaching</small></span></a>
       </div>
     </div>
   </section>
@@ -148,42 +127,41 @@
   </section>
 
   <!-- QUÉ TRABAJAMOS + mapa jugable -->
-  <section id="que-trabajamos" class="section reveal">
+  <section id="que-trabajamos" class="section">
     <div class="container">
       <div class="jhead">
-        <p class="section-eyebrow">Qué trabajamos</p>
         <h2>Lo que se ve en una sesión de jungla</h2>
         <p>Todo sale de tus propias partidas: las revisamos juntos y paramos en cada decisión que importa.</p>
       </div>
 
-      <ol class="topics">
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">01</span>
+      <ol class="topics topics-bento">
+        <li class="topic foco">
+          <span class="topic-arte" aria-hidden="true"><img src="../assets/arte/LeeSin.webp" alt="" loading="lazy" decoding="async"></span>
           <h3>Pathing y clear inicial</h3>
           <p>Por dónde empezar según tu campeón, el del rival y tus líneas, y qué hacer cuando el plan se rompe.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">02</span>
+        <li class="topic foco">
+          <span class="topic-fichas" aria-hidden="true"><img class="rol" src="../assets/arte/rol-top.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img class="rol" src="../assets/arte/rol-mid.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img class="rol" src="../assets/arte/rol-adc.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img class="rol" src="../assets/arte/rol-support.webp" width="48" height="48" alt="" loading="lazy" decoding="async"></span>
           <h3>Ganks y lectura de líneas</h3>
           <p>Qué línea tiene prioridad, cuándo un gank tiene sentido y cuándo es mejor no ir.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">03</span>
+        <li class="topic foco">
+          <span class="topic-fichas" aria-hidden="true"><img src="../assets/rift/raptors.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img src="../assets/rift/wolves.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img src="../assets/rift/krugs.webp" width="48" height="48" alt="" loading="lazy" decoding="async"></span>
           <h3>Tracking del jungla rival</h3>
           <p>Saber dónde está el otro jungla para contragankear, invadir o cambiar de lado a tiempo.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">04</span>
+        <li class="topic foco">
+          <span class="topic-fichas" aria-hidden="true"><img src="../assets/rift/dragon.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img src="../assets/rift/baron.webp" width="48" height="48" alt="" loading="lazy" decoding="async"></span>
           <h3>Control de objetivos</h3>
           <p>Preparar dragones y Barón con tiempo: visión, prioridad de línea y cuándo vale más cederlos.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">05</span>
+        <li class="topic foco">
+          <span class="topic-fichas" aria-hidden="true"><img src="../assets/rift/red.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img src="../assets/rift/blue.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img src="../assets/rift/gromp.webp" width="48" height="48" alt="" loading="lazy" decoding="async"></span>
           <h3>Cuándo pelear y cuándo farmear</h3>
           <p>Leer tus ventanas de poder y las del rival para no tirar oro ni tiempo en jugadas sin salida.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">06</span>
+        <li class="topic foco">
+          <span class="topic-arte" aria-hidden="true"><img src="../assets/arte/Viego.webp" alt="" loading="lazy" decoding="async"></span>
           <h3>Shotcalling como jungla</h3>
           <p>Dirigir la partida: decidir el siguiente movimiento del equipo en lugar de ir siempre detrás.</p>
         </li>
@@ -231,7 +209,7 @@
   </section>
 
   <!-- ¿ES PARA TI? -->
-  <section class="section section-alt reveal">
+  <section class="section">
     <div class="container">
       <div class="jhead">
         <h2>Si te pasa esto, la sesión es para ti</h2>
@@ -240,68 +218,74 @@
 
       <div class="fixes">
         <article class="fix">
-          <p class="fix-problem">Farmeas bien pero llegas tarde a todas las peleas.</p>
+          <p class="fix-problem"><span>Farmeas bien pero llegas tarde a todas las peleas.</span></p>
           <p class="fix-solution">Planificamos tu ruta para que estés donde va a pasar lo siguiente.</p>
         </article>
         <article class="fix">
-          <p class="fix-problem">Tus ganks no salen o no sabes a qué línea ir.</p>
+          <p class="fix-problem"><span>Tus ganks no salen o no sabes a qué línea ir.</span></p>
           <p class="fix-solution">Aprendes a leer qué línea tiene prioridad y cuándo un gank tiene sentido.</p>
         </article>
         <article class="fix">
-          <p class="fix-problem">El jungla rival siempre va un paso por delante.</p>
+          <p class="fix-problem"><span>El jungla rival siempre va un paso por delante.</span></p>
           <p class="fix-solution">Trackeamos su ruta desde el minuto 1 para que te adelantes tú.</p>
         </article>
         <article class="fix">
-          <p class="fix-problem">Ganas el early y aun así pierdes la partida.</p>
+          <p class="fix-problem"><span>Ganas el early y aun así pierdes la partida.</span></p>
           <p class="fix-solution">Convertimos tu ventaja en objetivos y en un plan claro para cerrar.</p>
         </article>
       </div>
-      <p class="fixes-note"><strong>Da igual tu rango.</strong> Y si juegas otra posición, también te coacheo: <a href="../" class="link-inline">coaching de LoL para todos los roles</a>.</p>
     </div>
   </section>
 
+  <div class="banda">
+    <div class="cinta" aria-hidden="true"><div><img src="../assets/lol/champ/Graves.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Ahri.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Aatrox.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Jinx.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Thresh.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/LeeSin.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Locke.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Camille.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Kaisa.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Nautilus.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Viego.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Ekko.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Garen.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Ezreal.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Lulu.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Belveth.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Yone.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Jax.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Caitlyn.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Leona.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Khazix.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Orianna.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Darius.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="../assets/lol/champ/Ashe.webp" width="64" height="64" alt="" loading="lazy" decoding="async"></div></div>
+    <p class="fixes-note"><strong>Da igual tu rango.</strong> Y si juegas otra posición, también te coacheo: <a href="../" class="link-inline">coaching de LoL para todos los roles</a>.</p>
+  </div>
+
   <!-- POR QUÉ YO -->
-  <section id="por-que-yo" class="section reveal">
-    <div class="container whyme">
-      <figure class="whyme-photo">
+  <section id="por-que-yo" class="section">
+    <div class="container">
+      <div class="whyme sube">
+        <figure class="whyme-photo">
         <img src="../assets/trayectoria-banner.webp" width="1240" height="930" loading="lazy" decoding="async" alt="GRX con UCAM University celebrando un título en el escenario">
       </figure>
-      <div>
-        <h2>Te enseño lo que uso cada día en competitivo</h2>
-        <p>No es teoría de vídeo: es cómo juego y cómo preparo a mi equipo cada semana.</p>
-        <ul class="whyme-list">
+        <div class="whyme-txt">
+          <h2>Te enseño lo que uso cada día en competitivo</h2>
+          <p>No es teoría de vídeo: es cómo juego y cómo preparo a mi equipo cada semana.</p>
+        </div>
+      </div>
+      <ul class="whyme-list">
           <li><span class="whyme-year">2022</span><p>UCAM Esports Academy<span>Mis primeros pasos en competitivo como jungla</span></p></li>
           <li><span class="whyme-year">2023</span><p>Superliga con UCAM Esports<span>La liga profesional española</span></p></li>
           <li><span class="whyme-year">Hoy</span><p>Head coach de Oxygen Gaming<span>Circuito Tormenta, y tricampeón de la Liga Universitaria</span></p></li>
         </ul>
-        <a href="../#por-que-yo" class="link-inline">Ver mi trayectoria completa →</a>
-      </div>
+      <a href="../#por-que-yo" class="link-inline">Ver mi trayectoria completa →</a>
     </div>
   </section>
 
   <!-- REVIEWS -->
-  <section id="reviews" class="section section-alt reveal">
+  <section id="reviews" class="section">
     <div class="container">
       <div class="jhead">
         <h2>Junglas que ya han subido</h2>
       </div>
 
       <div class="jrev">
-        <article class="jrev-card jrev-featured">
+        <article class="jrev-card jrev-featured foco">
           <blockquote>Después de 3 sesiones entiendo cómo y por qué tomar decisiones en la jungla. Pasé de jugar totalmente pasivo a castigar al jungla enemigo en cada error.</blockquote>
           <div class="jrev-who">
             <img src="../assets/review-kymist.webp" alt="" loading="lazy" decoding="async">
             <div><p class="jrev-name">Kymist</p><p class="jrev-result">Platino → Diamante</p></div>
           </div>
         </article>
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote>Con unas pocas recomendaciones de builds y algo de micro, por fin soy competente con Qiyana en mi elo y me veo en lobbies más altos.</blockquote>
           <div class="jrev-who">
             <img src="../assets/review-solet.webp" alt="" loading="lazy" decoding="async">
             <div><p class="jrev-name">Solet</p><p class="jrev-result">+604 LP en 30 días</p></div>
           </div>
         </article>
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote>Me ha resuelto muchos problemas que tenía para subir en Master. Se mira tus partidas y analiza cada error para que no lo vuelvas a cometer.</blockquote>
           <div class="jrev-who">
             <img src="../assets/review-tempest.webp" alt="" loading="lazy" decoding="async">
@@ -314,7 +298,7 @@
   </section>
 
   <!-- VÍDEO -->
-  <section id="video" class="section reveal">
+  <section id="video" class="section">
     <div class="container">
       <div class="jhead">
         <h2>Así es un coaching de jungla, sin cortes</h2>
@@ -349,10 +333,9 @@
   </section>
 
   <!-- PACKS -->
-  <section id="packs" class="section section-alt reveal">
+  <section id="packs" class="section">
     <div class="container">
       <div class="jhead center">
-        <p class="section-eyebrow center">Packs</p>
         <h2>Elige cuántas sesiones quieres</h2>
         <p>Sesiones individuales o en equipo, de 60 a 90 minutos por Discord y sobre tus propias partidas. Eliges el pack y un hueco libre en mi agenda.</p>
       </div>
@@ -360,7 +343,7 @@
       <p class="huecos-libres" id="huecosLibres" hidden></p>
 
       <div class="pricing-grid">
-        <div class="price-card price-card-team price-card-rev">
+        <div class="price-card price-card-team price-card-rev foco">
           <div class="team-head">
             <h3>Revisión de tu partida</h3>
             <p class="price"><span class="amount">9,99€</span></p>
@@ -379,7 +362,7 @@
           </div>
         </div>
 
-        <div class="price-card">
+        <div class="price-card foco">
           <h3>Sesión individual</h3>
           <p class="price"><span class="amount">15€</span><span class="per">/ sesión</span></p>
           <p class="price-note">Una sola sesión, sin pack</p>
@@ -406,7 +389,7 @@
           <a href="../reservar/?tipo=pack3" class="btn btn-primary">Reservar</a>
         </div>
 
-        <div class="price-card">
+        <div class="price-card foco">
           <h3>Pack 5 sesiones</h3>
           <p class="price"><span class="amount">60€</span><span class="per">/ pack</span></p>
           <p class="price-note">12€ por sesión · ahorras 15€</p>
@@ -425,7 +408,7 @@
   </section>
 
   <!-- CÓMO FUNCIONA -->
-  <section id="proceso" class="section reveal">
+  <section id="proceso" class="section">
     <div class="container">
       <div class="jhead center">
         <h2>De reservar a tu primera sesión</h2>
@@ -433,17 +416,17 @@
       </div>
 
       <ol class="steps">
-        <li class="step">
+        <li class="step foco">
           <span class="step-num">1</span>
           <h3>Elige tu hora</h3>
           <p>Escoge tu pack y un hueco libre en mi agenda. Cuéntame tu elo, tus campeones de jungla y qué crees que te está frenando.</p>
         </li>
-        <li class="step">
+        <li class="step foco">
           <span class="step-num">2</span>
           <h3>Únete al Discord</h3>
           <p>Ahí te confirmo la sesión y resolvemos cualquier duda. ¿Prefieres hablarlo antes de reservar? Escríbeme a gromixlol.</p>
         </li>
-        <li class="step">
+        <li class="step foco">
           <span class="step-num">3</span>
           <h3>Sesión individual</h3>
           <p>De 60 a 90 minutos compartiendo pantalla: tus rutas, tus ganks y cómo decidiría en tu lugar un jungla de alto elo.</p>
@@ -456,7 +439,7 @@
   </section>
 
   <!-- FAQ -->
-  <section id="faq" class="section section-alt reveal">
+  <section id="faq" class="section">
     <div class="container container-narrow">
       <h2 class="center">Dudas sobre el coaching de jungla</h2>
 
@@ -498,9 +481,9 @@
   </section>
 
   <!-- CTA FINAL / CONTACTO -->
-  <section id="contacto" class="section reveal">
+  <section id="contacto" class="section">
     <div class="container">
-      <div class="jcta">
+      <div class="jcta foco">
         <div>
           <h2>¿Revisamos tu próxima partida?</h2>
           <p>Escríbeme por privado a <strong>gromixlol</strong> en Discord, al correo <a href="mailto:gzlbernal@gmail.com" class="link-inline">gzlbernal@gmail.com</a> o por <a href="https://x.com/gromix_lol" target="_blank" rel="noopener" class="link-inline">X ↗</a>, y cuadramos tu primera sesión.</p>

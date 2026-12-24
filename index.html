@@ -28,9 +28,8 @@
 <meta name="twitter:creator" content="@gromix_lol">
 <meta name="twitter:image" content="https://grx.coach/assets/og-image.jpg?v=4">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fuentes/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/jungla.css">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3">
@@ -130,12 +129,12 @@
     </div>
 
     <nav class="nav" id="nav">
-      <a href="#que-trabajamos" data-i18n="nav.work">Qué trabajamos</a>
-      <a href="#por-que-yo" data-i18n="nav.about">Sobre mí</a>
-      <a href="#reviews">Reviews</a>
-      <a href="#contenido" data-i18n="nav.content">Contenido</a>
-      <a href="#packs">Packs</a>
-      <a href="#faq">FAQ</a>
+      <a href="#que-trabajamos" class="solo-ancho"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H128a12,12,0,0,1,0-24h88A12,12,0,0,1,228,128ZM128,76h88a12,12,0,0,0,0-24H128a12,12,0,0,0,0,24Zm88,104H128a12,12,0,0,0,0,24h88a12,12,0,0,0,0-24ZM79.51,39.51,56,63l-7.51-7.52a12,12,0,0,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,127l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,191l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Z"/></svg><span data-i18n="nav.work">Qué trabajamos</span></a>
+      <a href="#por-que-yo"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M234.38,210a123.36,123.36,0,0,0-60.78-53.23,76,76,0,1,0-91.2,0A123.36,123.36,0,0,0,21.62,210a12,12,0,1,0,20.77,12c18.12-31.32,50.12-50,85.61-50s67.49,18.69,85.61,50a12,12,0,0,0,20.77-12ZM76,96a52,52,0,1,1,52,52A52.06,52.06,0,0,1,76,96Z"/></svg><span data-i18n="nav.about">Sobre mí</span></a>
+      <a href="#reviews"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M243,96a20.33,20.33,0,0,0-17.74-14l-56.59-4.57L146.83,24.62a20.36,20.36,0,0,0-37.66,0L87.35,77.44,30.76,82A20.45,20.45,0,0,0,19.1,117.88l43.18,37.24-13.2,55.7A20.37,20.37,0,0,0,79.57,233L128,203.19,176.43,233a20.39,20.39,0,0,0,30.49-22.15l-13.2-55.7,43.18-37.24A20.43,20.43,0,0,0,243,96ZM172.53,141.7a12,12,0,0,0-3.84,11.86L181.58,208l-47.29-29.08a12,12,0,0,0-12.58,0L74.42,208l12.89-54.4a12,12,0,0,0-3.84-11.86L41.2,105.24l55.4-4.47a12,12,0,0,0,10.13-7.38L128,41.89l21.27,51.5a12,12,0,0,0,10.13,7.38l55.4,4.47Z"/></svg><span>Reviews</span></a>
+      <a href="#contenido"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M176,128a12,12,0,0,1-5.17,9.87l-52,36A12,12,0,0,1,100,164V92a12,12,0,0,1,18.83-9.87l52,36A12,12,0,0,1,176,128Zm60,0A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Z"/></svg><span data-i18n="nav.content">Contenido</span></a>
+      <a href="#packs"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M246.15,133.18,146.83,33.86A19.85,19.85,0,0,0,132.69,28H40A12,12,0,0,0,28,40v92.69a19.85,19.85,0,0,0,5.86,14.14l99.32,99.32a20,20,0,0,0,28.28,0l84.69-84.69A20,20,0,0,0,246.15,133.18Zm-98.83,93.17L52,131V52h79l95.32,95.32ZM104,88A16,16,0,1,1,88,72,16,16,0,0,1,104,88Z"/></svg><span>Packs</span></a>
+      <a href="#faq"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M144,180a16,16,0,1,1-16-16A16,16,0,0,1,144,180Zm92-52A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128ZM128,64c-24.26,0-44,17.94-44,40v4a12,12,0,0,0,24,0v-4c0-8.82,9-16,20-16s20,7.18,20,16-9,16-20,16a12,12,0,0,0-12,12v8a12,12,0,0,0,23.73,2.56C158.31,137.88,172,122.37,172,104,172,81.94,152.26,64,128,64Z"/></svg><span>FAQ</span></a>
     </nav>
 
     <a href="#packs" class="btn btn-primary btn-nav" data-i18n="cta.book">Reserva tu sesión</a>
@@ -144,48 +143,30 @@
       <button type="button" class="lang-btn" data-set-lang="es" aria-pressed="true">ES</button>
       <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
     </div>
-
-    <button class="nav-toggle" id="navToggle" data-i18n="nav.open" data-i18n-attr="aria-label" aria-label="Abrir menú" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
   </div>
 </header>
 
 <main>
   <!-- HERO -->
   <section class="jh">
+    <canvas class="ascuas" aria-hidden="true"></canvas>
     <div class="container jh-inner">
       <div class="jh-text">
         <p class="eyebrow" data-i18n="hero.eyebrow">Coaching individual de League of Legends</p>
         <h1 data-i18n="hero.title" data-i18n-html>Coaching de LoL para todos los roles, con un <span class="accent">Grandmaster</span></h1>
-        <p class="jh-lead" data-i18n="hero.lead" data-i18n-html>Soy Gonzalo <strong>“GRX”</strong>, <strong>head coach de Oxygen Gaming</strong> en el Circuito Tormenta y jugador asiduo de alto nivel. Coacheo desde mi propia experiencia jugando SoloQ cada día, aplicando lo aprendido en la escena competitiva, no hace falta un manual ni aprender la teoría completa. Me adapto a cualquier situación.</p>
+        <p class="jh-lead" data-i18n="hero.lead" data-i18n-html>Soy Gonzalo <strong>“GRX”</strong>, <strong>head coach de Oxygen Gaming</strong> en el Circuito Tormenta y jugador asiduo de alto nivel.</p>
         <div class="hero-actions">
           <a href="#packs" class="btn btn-primary" data-i18n="cta.book">Reserva tu sesión</a>
           <a href="#contenido" class="btn btn-ghost" data-i18n="hero.watch">Ver un coaching completo</a>
         </div>
       </div>
 
-      <div class="jh-visual">
-        <div class="jh-stage">
-          <svg class="jh-route" viewBox="0 0 100 100" aria-hidden="true">
-            <path pathLength="1" d="M8 96 C 2 82, 2 70, 4 58 S 6 40, 12 32 S 28 8, 44 4 S 80 2, 96 10"/>
-            <circle cx="8" cy="96" r="1.3"/>
-            <circle cx="4" cy="58" r="1.3"/>
-            <circle cx="12" cy="32" r="1.3"/>
-            <circle cx="44" cy="4" r="1.3"/>
-            <circle cx="96" cy="10" r="1.3"/>
-          </svg>
-          <div class="jh-frame" aria-hidden="true"></div>
-          <figure class="jh-photo">
-            <img src="assets/hero-portrait.webp" width="480" height="480" alt="Gonzalo “GRX”, coach de League of Legends" fetchpriority="high" decoding="async" data-i18n="hero.photoAlt" data-i18n-attr="alt">
-          </figure>
-          <div class="jh-badge jh-badge-a">
-            <div class="jh-badge-inner"><small>Peak SoloQ EUW</small><strong>Grandmaster</strong></div>
-          </div>
-          <div class="jh-badge jh-badge-b">
-            <div class="jh-badge-inner"><small>Head coach</small><strong>Oxygen Gaming</strong></div>
-          </div>
-        </div>
+      <div class="lamas">
+        <a href="#por-que-yo" class="lama-grx" style="--i:0"><img src="assets/arte/grx.webp" width="900" height="1002" alt="Gonzalo “GRX”, coach de League of Legends" fetchpriority="high" decoding="async" data-i18n="hero.photoAlt" data-i18n-attr="alt"><span class="lama-pie"><span><b>Grandmaster</b><small>Peak SoloQ EUW</small></span><span><b>Oxygen Gaming</b><small>Head coach</small></span></span></a>
+        <a href="#coaching-graves" style="--i:1"><img src="assets/arte/Graves.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Graves</b><small data-i18n="hero.blade">Ver el coaching</small></span></a>
+        <a href="#coaching-ekko" style="--i:2"><img src="assets/arte/Ekko.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Ekko</b><small data-i18n="hero.blade">Ver el coaching</small></span></a>
+        <a href="#coaching-belveth" style="--i:3"><img src="assets/arte/Belveth.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Bel'Veth</b><small data-i18n="hero.blade">Ver el coaching</small></span></a>
+        <a href="#coaching-locke" style="--i:4"><img src="assets/arte/Locke.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Locke</b><small data-i18n="hero.blade">Ver el coaching</small></span></a>
       </div>
     </div>
   </section>
@@ -213,42 +194,41 @@
   </section>
 
   <!-- QUÉ TRABAJAMOS + mapa jugable -->
-  <section id="que-trabajamos" class="section reveal">
+  <section id="que-trabajamos" class="section">
     <div class="container">
       <div class="jhead">
-        <p class="section-eyebrow" data-i18n="work.eyebrow">Qué trabajamos</p>
         <h2 data-i18n="work.title">Lo que se ve en una sesión</h2>
         <p data-i18n="work.lead">Todo sale de tus propias partidas: las revisamos juntos y paramos en cada decisión que importa, juegues el rol que juegues.</p>
       </div>
 
-      <ol class="topics">
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">01</span>
+      <ol class="topics topics-bento">
+        <li class="topic foco">
+          <span class="topic-arte" aria-hidden="true"><img src="assets/arte/Viego.webp" alt="" loading="lazy" decoding="async"></span>
           <h3 data-i18n="work.t1.title">Toma de decisiones</h3>
           <p data-i18n="work.t1.body">Qué hacer en cada momento de la partida y por qué, en lugar de jugar con el piloto automático.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">02</span>
+        <li class="topic foco">
+          <span class="topic-fichas" aria-hidden="true"><img src="assets/lol/champ/Ekko.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><span>VS</span><img src="assets/lol/champ/Yone.webp" width="48" height="48" alt="" loading="lazy" decoding="async"></span>
           <h3 data-i18n="work.t2.title">Fase de líneas y matchups</h3>
           <p data-i18n="work.t2.body">Cómo jugar tu enfrentamiento: intercambios, gestión de oleadas y cuándo puedes salir de línea.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">03</span>
+        <li class="topic foco">
+          <span class="topic-fichas" aria-hidden="true"><img src="assets/rift/scuttle.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img src="assets/rift/blue.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img src="assets/rift/red.webp" width="48" height="48" alt="" loading="lazy" decoding="async"></span>
           <h3 data-i18n="work.t3.title">Lectura de mapa y macro</h3>
           <p data-i18n="work.t3.body">Mirar el minimapa con intención: dónde está el peligro, dónde está tu oportunidad y hacia dónde mover la partida.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">04</span>
+        <li class="topic foco">
+          <span class="topic-fichas" aria-hidden="true"><img src="assets/rift/dragon.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img src="assets/rift/baron.webp" width="48" height="48" alt="" loading="lazy" decoding="async"></span>
           <h3 data-i18n="work.t4.title">Control de objetivos</h3>
           <p data-i18n="work.t4.body">Preparar dragones, Barón y torres con tiempo: visión, prioridad de línea y cuándo vale más cederlos.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">05</span>
+        <li class="topic foco">
+          <span class="topic-fichas" aria-hidden="true"><img class="rol" src="assets/arte/rol-top.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img class="rol" src="assets/arte/rol-jungla.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img class="rol" src="assets/arte/rol-mid.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img class="rol" src="assets/arte/rol-adc.webp" width="48" height="48" alt="" loading="lazy" decoding="async"><img class="rol" src="assets/arte/rol-support.webp" width="48" height="48" alt="" loading="lazy" decoding="async"></span>
           <h3 data-i18n="work.t5.title">Peleas y posicionamiento</h3>
           <p data-i18n="work.t5.body">Tu papel en cada pelea según tu campeón y tu composición, y desde dónde tienes que jugarla.</p>
         </li>
-        <li class="topic">
-          <span class="topic-num" aria-hidden="true">06</span>
+        <li class="topic foco">
+          <span class="topic-arte" aria-hidden="true"><img src="assets/arte/LeeSin.webp" alt="" loading="lazy" decoding="async"></span>
           <h3 data-i18n="work.t6.title">Jungla, a fondo</h3>
           <p data-i18n="work.t6.body" data-i18n-html>Es mi especialidad: pathing, ganks, tracking y shotcalling. <a href="coaching-jungla/" class="link-inline">Coaching de jungla →</a></p>
         </li>
@@ -296,7 +276,7 @@
   </section>
 
   <!-- ¿ES PARA TI? -->
-  <section class="section section-alt reveal">
+  <section class="section">
     <div class="container">
       <div class="jhead">
         <h2 data-i18n="fit.title">Si te pasa esto, la sesión es para ti</h2>
@@ -305,70 +285,77 @@
 
       <div class="fixes">
         <article class="fix">
-          <p class="fix-problem" data-i18n="fit.p1">Ganas tu línea pero no sabes qué hacer después.</p>
+          <p class="fix-problem"><span data-i18n="fit.p1">Ganas tu línea pero no sabes qué hacer después.</span></p>
           <p class="fix-solution" data-i18n="fit.s1">Aprendes a convertir tu ventaja en presión sobre el mapa y en objetivos.</p>
         </article>
         <article class="fix">
-          <p class="fix-problem" data-i18n="fit.p2">Mueres a jugadas que podías haber visto venir.</p>
+          <p class="fix-problem"><span data-i18n="fit.p2">Mueres a jugadas que podías haber visto venir.</span></p>
           <p class="fix-solution" data-i18n="fit.s2">Trabajamos tu lectura de mapa para saber cuándo jugar agresivo y cuándo seguro.</p>
         </article>
         <article class="fix">
-          <p class="fix-problem" data-i18n="fit.p3">En las peleas no sabes dónde colocarte.</p>
+          <p class="fix-problem"><span data-i18n="fit.p3">En las peleas no sabes dónde colocarte.</span></p>
           <p class="fix-solution" data-i18n="fit.s3">Definimos tu papel en cada pelea según tu campeón y tu composición.</p>
         </article>
         <article class="fix">
-          <p class="fix-problem" data-i18n="fit.p4">Ganas el early y aun así pierdes la partida.</p>
+          <p class="fix-problem"><span data-i18n="fit.p4">Ganas el early y aun así pierdes la partida.</span></p>
           <p class="fix-solution" data-i18n="fit.s4">Convertimos tu ventaja en un plan claro para cerrar.</p>
         </article>
       </div>
-      <p class="fixes-note" data-i18n="fit.note" data-i18n-html><strong>Da igual tu rango y tu rol.</strong> Si eres jungla, mira también el <a href="coaching-jungla/" class="link-inline">coaching de jungla</a>.</p>
     </div>
   </section>
 
+  <div class="banda">
+    <div class="cinta" aria-hidden="true"><div><img src="assets/lol/champ/Graves.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Ahri.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Aatrox.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Jinx.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Thresh.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/LeeSin.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Locke.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Camille.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Kaisa.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Nautilus.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Viego.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Ekko.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Garen.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Ezreal.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Lulu.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Belveth.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Yone.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Jax.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Caitlyn.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Leona.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Khazix.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Orianna.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Darius.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><img src="assets/lol/champ/Ashe.webp" width="64" height="64" alt="" loading="lazy" decoding="async"></div></div>
+    <p class="fixes-note" data-i18n="fit.note" data-i18n-html><strong>Da igual tu rango y tu rol.</strong> Si eres jungla, mira también el <a href="coaching-jungla/" class="link-inline">coaching de jungla</a>.</p>
+  </div>
+
   <!-- POR QUÉ YO -->
-  <section id="por-que-yo" class="section reveal">
-    <div class="container whyme">
-      <figure class="whyme-photo">
+  <section id="por-que-yo" class="section">
+    <div class="container">
+      <div class="whyme sube">
+        <figure class="whyme-photo">
         <img src="assets/trayectoria-banner.webp" width="1240" height="930" loading="lazy" decoding="async" alt="GRX con UCAM University celebrando un título en el escenario" data-i18n="why.photoAlt" data-i18n-attr="alt">
       </figure>
-      <div>
-        <h2 data-i18n="why.title">Te enseño lo que uso cada día en competitivo</h2>
-        <p data-i18n="why.lead">En SoloQ he llegado a Grandmaster (top 500 de Europa, peak 1350 LP) y a Challenger en Flex. Como head coach trabajo cada semana con los cinco roles: draft, preparación de rivales y revisión de partidas.</p>
-        <ul class="whyme-list">
+        <div class="whyme-txt">
+          <h2 data-i18n="why.title">Te enseño lo que uso cada día en competitivo</h2>
+          <p data-i18n="why.lead">En SoloQ he llegado a Grandmaster (top 500 de Europa, peak 1350 LP) y a Challenger en Flex. Como head coach trabajo cada semana con los cinco roles: draft, preparación de rivales y revisión de partidas.</p>
+          <p data-i18n="why.how">Coacheo desde mi propia experiencia jugando SoloQ cada día, aplicando lo aprendido en la escena competitiva, no hace falta un manual ni aprender la teoría completa. Me adapto a cualquier situación.</p>
+        </div>
+      </div>
+      <ul class="whyme-list">
           <li><span class="whyme-year">2022</span><p data-i18n="why.y2022" data-i18n-html>UCAM Esports Academy<span>Debut en competitivo como jungla</span></p></li>
           <li><span class="whyme-year">2023</span><p data-i18n="why.y2023" data-i18n-html>Superliga con UCAM Esports<span>Suplente en el primer equipo, en la máxima categoría nacional</span></p></li>
           <li><span class="whyme-year">2024</span><p data-i18n="why.y2024" data-i18n-html>Bicampeón de la Liga Universitaria<span>Con UCAM University</span></p></li>
           <li><span class="whyme-year">2026</span><p data-i18n="why.y2026" data-i18n-html>Tricampeón universitario y top 3 en el Circuito Tormenta<span>Y empiezo a compaginarlo con el coaching individual</span></p></li>
           <li><span class="whyme-year" data-i18n="why.today">Hoy</span><p data-i18n="why.now" data-i18n-html>Head coach de Oxygen Gaming<span>Número 1 del Circuito Tormenta · <a href="https://x.com/GamingOxygen/status/2118726121470447859" target="_blank" rel="noopener" class="link-inline">ver el anuncio ↗</a></span></p></li>
         </ul>
-        <a href="https://lol.fandom.com/wiki/GRX" target="_blank" rel="noopener" class="link-inline" data-i18n="why.leaguepedia">Mi Leaguepedia ↗</a>
-      </div>
+      <a href="https://lol.fandom.com/wiki/GRX" target="_blank" rel="noopener" class="link-inline" data-i18n="why.leaguepedia">Mi Leaguepedia ↗</a>
     </div>
   </section>
 
   <!-- REVIEWS -->
-  <section id="reviews" class="section section-alt reveal">
+  <section id="reviews" class="section">
     <div class="container">
       <div class="jhead">
         <h2 data-i18n="reviews.title">Lo que dicen mis alumnos</h2>
       </div>
 
       <div class="jrev">
-        <article class="jrev-card jrev-featured">
+        <article class="jrev-card jrev-featured foco">
           <blockquote data-i18n="reviews.kymist">Después de 3 sesiones entiendo cómo y por qué tomar decisiones en la jungla. Revisamos varias partidas en cada sesión y pasé de jugar totalmente pasivo a castigar al jungla enemigo en cada error.</blockquote>
           <div class="jrev-who">
             <img src="assets/review-kymist.webp" alt="" loading="lazy" decoding="async">
             <div><p class="jrev-name">Kymist</p><p class="jrev-result" data-i18n="reviews.role.kymist">Platino → Diamante</p></div>
           </div>
         </article>
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote data-i18n="reviews.sora">Entré pensando que necesitaba mejorar mecánicas y acabé entendiendo que el problema era cómo tomaba decisiones. Gonzalo te explica el porqué de cada jugada y, sobre todo, te enseña a pensar por tu cuenta.</blockquote>
           <div class="jrev-who">
             <img src="assets/review-sora.webp" alt="" loading="lazy" decoding="async">
             <div><p class="jrev-name">Sora</p><p class="jrev-result">Pro</p></div>
           </div>
         </article>
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote data-i18n="reviews.solet">Con unas pocas recomendaciones de builds y algo de micro, por fin soy competente con Qiyana en mi elo y me veo en lobbies más altos.</blockquote>
           <div class="jrev-who">
             <img src="assets/review-solet.webp" alt="" loading="lazy" decoding="async">
@@ -378,35 +365,35 @@
       </div>
 
       <div class="jrev-more">
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote data-i18n="reviews.tempest">Me ha resuelto muchos problemas que tenía para subir en Master. Se mira tus partidas y analiza cada error para que no lo vuelvas a cometer.</blockquote>
           <div class="jrev-who">
             <img src="assets/review-tempest.webp" alt="" loading="lazy" decoding="async">
             <div><p class="jrev-name">Tempest</p><p class="jrev-result">Master</p></div>
           </div>
         </article>
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote data-i18n="reviews.quevedo">Gonzalo me ha ayudado muchísimo a corregir mis errores de macro y a no tiltearme en mis partidas. Te explica el control de objetivos y la toma de decisiones de una forma súper clara.</blockquote>
           <div class="jrev-who">
             <img src="assets/review-quevedo.webp" alt="" loading="lazy" decoding="async">
             <div><p class="jrev-name">Quevedo</p><p class="jrev-result">Streamer</p></div>
           </div>
         </article>
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote data-i18n="reviews.simpy">Conozco a Gonzalo de la escena competitiva, sus sesiones van directas al grano, sin teoría vacía. Si de verdad quieres entender cómo se juega este rol a un nivel decente, GRX es el coach indicado.</blockquote>
           <div class="jrev-who">
             <img src="assets/review-simpy.webp" alt="" loading="lazy" decoding="async">
             <div><p class="jrev-name">Simpy</p><p class="jrev-result">Pro</p></div>
           </div>
         </article>
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote data-i18n="reviews.sagiri">Te analiza a fondo tus partidas, se prepara las sesiones y te dice con claridad en qué deberías mejorar. Vale mucho la pena.</blockquote>
           <div class="jrev-who">
             <img src="assets/review-sagiri.webp" alt="" loading="lazy" decoding="async">
             <div><p class="jrev-name">sagiri</p><p class="jrev-result" data-i18n="reviews.role.student">Alumno</p></div>
           </div>
         </article>
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote data-i18n="reviews.polak">Mejor de lo que me esperaba. Te da una visión del juego diferente a lo que los coach normales te dicen. Es realista y aplicable a las partidas.</blockquote>
           <div class="jrev-who">
             <img src="assets/review-polak09.webp" alt="" loading="lazy" decoding="async">
@@ -418,7 +405,7 @@
   </section>
 
   <!-- CONTENIDO GRATUITO -->
-  <section id="contenido" class="section reveal">
+  <section id="contenido" class="section">
     <div class="container">
       <div class="jhead">
         <h2 data-i18n="content.title">Mira una sesión completa, sin cortes</h2>
@@ -426,18 +413,13 @@
       </div>
 
       <!-- Slider de coachings completos (el más nuevo primero). Para añadir uno: copia un <article class="vslide">
-           y ponle data-role (top, jungla, mid, adc o support). Los filtros por rol salen solos. -->
+           y ponle data-role (top, jungla, mid, adc o support). Los filtros y la lista de al lado salen solos.
+           El id (coaching-locke) sirve para enlazarlo: #coaching-locke abre ese vídeo. -->
       <div class="vslider" data-vslider>
-        <div class="vslider-bar">
-          <div class="vslider-filters" role="group" aria-label="Filtrar por rol" data-i18n="content.filter" data-i18n-attr="aria-label"></div>
-          <div class="vslider-nav">
-            <button type="button" class="carousel-arrow vslider-arrow" data-dir="-1" aria-label="Vídeo anterior" data-i18n="content.videos.prev" data-i18n-attr="aria-label">‹</button>
-            <span class="vslider-count" aria-live="polite"></span>
-            <button type="button" class="carousel-arrow vslider-arrow" data-dir="1" aria-label="Siguiente vídeo" data-i18n="content.videos.next" data-i18n-attr="aria-label">›</button>
-          </div>
-        </div>
+        <div class="vslider-filters" role="group" aria-label="Filtrar por rol" data-i18n="content.filter" data-i18n-attr="aria-label"></div>
+        <div class="vslider-dos">
         <div class="vslider-stage">
-      <article class="video-feature vslide" data-role="mid">
+      <article class="video-feature vslide" id="coaching-locke" data-role="mid">
         <div class="yt-lite" data-yt-id="GkhkizD7Lww">
           <img src="assets/video-locke-coaching.webp" srcset="assets/video-locke-coaching-640.webp 640w, assets/video-locke-coaching.webp 1280w" sizes="(max-width: 900px) 100vw, 640px" width="1280" height="720" loading="lazy" decoding="async" alt="Miniatura: coaching de mid con Locke, runas y builds" data-i18n="content.v4.thumbAlt" data-i18n-attr="alt">
           <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -461,7 +443,7 @@
           </div>
         </div>
       </article>
-      <article class="video-feature vslide" data-role="mid">
+      <article class="video-feature vslide" id="coaching-ekko" data-role="mid">
         <div class="yt-lite" data-yt-id="laAaEoVrtds">
           <img src="assets/video-mid-coaching.webp" srcset="assets/video-mid-coaching-640.webp 640w, assets/video-mid-coaching.webp 1280w" sizes="(max-width: 900px) 100vw, 640px" width="1280" height="720" loading="lazy" decoding="async" alt="Miniatura: coaching de mid con Ekko, ventanas con asesinos" data-i18n="content.v3.thumbAlt" data-i18n-attr="alt">
           <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -486,7 +468,7 @@
         </div>
       </article>
 
-      <article class="video-feature vslide" data-role="jungla">
+      <article class="video-feature vslide" id="coaching-belveth" data-role="jungla">
         <div class="yt-lite" data-yt-id="8sR-mg5mt28">
           <img src="assets/video-belveth-coaching.webp" srcset="assets/video-belveth-coaching-640.webp 640w, assets/video-belveth-coaching.webp 1280w" sizes="(max-width: 900px) 100vw, 640px" width="1280" height="720" loading="lazy" decoding="async" alt="Miniatura: coaching a un jungla con Bel'Veth" data-i18n="content.v2.thumbAlt" data-i18n-attr="alt">
           <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -510,7 +492,7 @@
         </div>
       </article>
 
-      <article class="video-feature vslide" data-role="jungla">
+      <article class="video-feature vslide" id="coaching-graves" data-role="jungla">
         <div class="yt-lite" data-yt-id="8huiJKIhYx8">
           <img src="assets/video-graves-coaching.webp" srcset="assets/video-graves-coaching-640.webp 640w, assets/video-graves-coaching.webp 1280w" sizes="(max-width: 900px) 100vw, 640px" width="1280" height="720" loading="lazy" decoding="async" alt="Miniatura: coaching a un jungla Master con Graves" data-i18n="content.v1.thumbAlt" data-i18n-attr="alt">
           <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -535,7 +517,8 @@
         </div>
       </article>
         </div>
-        <div class="vslider-dots"></div>
+        <div class="vslider-lista"></div>
+        </div>
       </div>
 
       <div class="clips">
@@ -550,7 +533,7 @@
           </div>
         </div>
         <div class="clips-track" role="list" tabindex="0" aria-label="Clips" >
-          <article class="clip-card" role="listitem">
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="BExV0EuMB00">
               <img src="assets/clips/BExV0EuMB00.webp" width="360" height="640" loading="lazy" decoding="async" alt="No soy ese tipo de coach" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -558,8 +541,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/BExV0EuMB00" target="_blank" rel="noopener" lang="es">No soy ese tipo de coach</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="oYRiqZnnD1Y">
               <img src="assets/clips/oYRiqZnnD1Y.webp" width="360" height="640" loading="lazy" decoding="async" alt="Deja de copiar runas y builds sin entenderlas" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -567,8 +550,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/oYRiqZnnD1Y" target="_blank" rel="noopener" lang="es">Deja de copiar runas y builds sin entenderlas</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="qgK2xmXPvxg">
               <img src="assets/clips/qgK2xmXPvxg.webp" width="360" height="640" loading="lazy" decoding="async" alt="Te roban un campamento: ¿cómo usas tu tempo?" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -576,8 +559,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/qgK2xmXPvxg" target="_blank" rel="noopener" lang="es">Te roban un campamento: ¿cómo usas tu tempo?</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="s09xDMjyiok">
               <img src="assets/clips/s09xDMjyiok.webp" width="360" height="640" loading="lazy" decoding="async" alt="Desaparecer de mid ya es presión" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -585,8 +568,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/s09xDMjyiok" target="_blank" rel="noopener" lang="es">Desaparecer de mid ya es presión</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="2wtqEZF9qkA">
               <img src="assets/clips/2wtqEZF9qkA.webp" width="360" height="640" loading="lazy" decoding="async" alt="«La que me iba a caer»: Ander aplicando la recuperación de tempo" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -594,8 +577,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/2wtqEZF9qkA" target="_blank" rel="noopener" lang="es">«La que me iba a caer»: Ander aplicando la recuperación de tempo</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="39pggE3kbbs">
               <img src="assets/clips/39pggE3kbbs.webp" width="360" height="640" loading="lazy" decoding="async" alt="LA IMPORTANCIA DE SCOUTEAR: Th3Antonio sabía dónde empezaba… y no le salió 👀" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -603,8 +586,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/39pggE3kbbs" target="_blank" rel="noopener" lang="es">LA IMPORTANCIA DE SCOUTEAR: Th3Antonio sabía dónde empezaba… y no le salió 👀</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="ji6IBiBYr2g">
               <img src="assets/clips/ji6IBiBYr2g.webp" width="360" height="640" loading="lazy" decoding="async" alt="Skipea el BUFFO, no el crab (y activa este ajuste)" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -612,8 +595,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/ji6IBiBYr2g" target="_blank" rel="noopener" lang="es">Skipea el BUFFO, no el crab (y activa este ajuste)</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="dnrizH0Pv3U">
               <img src="assets/clips/dnrizH0Pv3U.webp" width="360" height="640" loading="lazy" decoding="async" alt="Coacheando al EQUIPO DE WERLYB en el ElmiilloR Invitational" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -621,8 +604,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/dnrizH0Pv3U" target="_blank" rel="noopener" lang="es">Coacheando al EQUIPO DE WERLYB en el ElmiilloR Invitational</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="W6d6l6J_ygM">
               <img src="assets/clips/W6d6l6J_ygM.webp" width="360" height="640" loading="lazy" decoding="async" alt="Coacheando a AMPETER en ElmiilloR Invitational: ¿ADC sin oleada? ¡Haz esto!" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -630,8 +613,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/W6d6l6J_ygM" target="_blank" rel="noopener" lang="es">Coacheando a AMPETER en ElmiilloR Invitational: ¿ADC sin oleada? ¡Haz esto!</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="UMhZIJCO76c">
               <img src="assets/clips/UMhZIJCO76c.webp" width="360" height="640" loading="lazy" decoding="async" alt="El truco de Jayce que casi nadie sabe! Coacheando al equipo de Werlyb en Elmillor Invitational Cup" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -639,8 +622,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/UMhZIJCO76c" target="_blank" rel="noopener" lang="es">El truco de Jayce que casi nadie sabe! Coacheando al equipo de Werlyb en Elmillor Invitational Cup</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="vKRC7ZxP_yA">
               <img src="assets/clips/vKRC7ZxP_yA.webp" width="360" height="640" loading="lazy" decoding="async" alt="&quot;Me va a ganar con la build de Chernobyl&quot; 😂 Sylas Heartsteel vs Challenger" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -648,8 +631,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/vKRC7ZxP_yA" target="_blank" rel="noopener" lang="es">"Me va a ganar con la build de Chernobyl" 😂 Sylas Heartsteel vs Challenger</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="S5_iFJrfaJY">
               <img src="assets/clips/S5_iFJrfaJY.webp" width="360" height="640" loading="lazy" decoding="async" alt="Deja de hacer full clears: 3 camps + gank" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -657,8 +640,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/S5_iFJrfaJY" target="_blank" rel="noopener" lang="es">Deja de hacer full clears: 3 camps + gank</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="tLHLb4ePWQ8">
               <img src="assets/clips/tLHLb4ePWQ8.webp" width="360" height="640" loading="lazy" decoding="async" alt="Deja de hacer full clears contra Zyra! Haz esto..." lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -666,8 +649,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/tLHLb4ePWQ8" target="_blank" rel="noopener" lang="es">Deja de hacer full clears contra Zyra! Haz esto...</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="Aw1DO4Q5zxw">
               <img src="assets/clips/Aw1DO4Q5zxw.webp" width="360" height="640" loading="lazy" decoding="async" alt="¿El jungla enemigo empieza RAPTORS? Así serán tuyos" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -675,8 +658,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/Aw1DO4Q5zxw" target="_blank" rel="noopener" lang="es">¿El jungla enemigo empieza RAPTORS? Así serán tuyos</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="pZAm91GdDWI">
               <img src="assets/clips/pZAm91GdDWI.webp" width="360" height="640" loading="lazy" decoding="async" alt="¿VOIDS O TUS CAMPS? Así pierdes games que ibas ganando" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -684,8 +667,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/pZAm91GdDWI" target="_blank" rel="noopener" lang="es">¿VOIDS O TUS CAMPS? Así pierdes games que ibas ganando</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="vBxPmyn4Opg">
               <img src="assets/clips/vBxPmyn4Opg.webp" width="360" height="640" loading="lazy" decoding="async" alt="¿DRAKE o CAMPS? El error que te cuesta oro como jungla 🐉" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -693,8 +676,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/vBxPmyn4Opg" target="_blank" rel="noopener" lang="es">¿DRAKE o CAMPS? El error que te cuesta oro como jungla 🐉</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="0BmkEDpuNB4">
               <img src="assets/clips/0BmkEDpuNB4.webp" width="360" height="640" loading="lazy" decoding="async" alt="La window de invade que vas a usar TODAS las partidas 👀" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -702,8 +685,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/0BmkEDpuNB4" target="_blank" rel="noopener" lang="es">La window de invade que vas a usar TODAS las partidas 👀</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="zdhoR51ALxs">
               <img src="assets/clips/zdhoR51ALxs.webp" width="360" height="640" loading="lazy" decoding="async" alt="¿ROBAR sus RAPTORS o CICLAR tus camps? 🧐" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -711,8 +694,8 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/zdhoR51ALxs" target="_blank" rel="noopener" lang="es">¿ROBAR sus RAPTORS o CICLAR tus camps? 🧐</a>
-          </article>
-          <article class="clip-card" role="listitem">
+          </div>
+          <div class="clip-card incl" role="listitem">
             <div class="yt-lite yt-lite-vertical" data-yt-id="wbYZzz8UKGY">
               <img src="assets/clips/wbYZzz8UKGY.webp" width="360" height="640" loading="lazy" decoding="async" alt="Si eres JUNGLA CARRY, la partida la DIRIGES TÚ 😈" lang="es">
               <button type="button" class="yt-lite-play" aria-label="Reproducir vídeo" data-i18n="content.play" data-i18n-attr="aria-label">
@@ -720,7 +703,7 @@
           </button>
             </div>
             <a class="clip-title" href="https://www.youtube.com/shorts/wbYZzz8UKGY" target="_blank" rel="noopener" lang="es">Si eres JUNGLA CARRY, la partida la DIRIGES TÚ 😈</a>
-          </article>
+          </div>
         </div>
         <div class="clips-follow">
           <span data-i18n="content.follow">Más clips en</span>
@@ -736,10 +719,9 @@
   </section>
 
   <!-- PACKS -->
-  <section id="packs" class="section section-alt reveal">
+  <section id="packs" class="section">
     <div class="container">
       <div class="jhead center">
-        <p class="section-eyebrow center">Packs</p>
         <h2 data-i18n="packs.title">Elige cuántas sesiones quieres</h2>
         <p data-i18n="packs.lead">Sesiones individuales o en equipo, de 60 a 90 minutos por Discord y sobre tus propias partidas.</p>
       </div>
@@ -747,7 +729,7 @@
       <p class="huecos-libres" id="huecosLibres" hidden></p>
 
       <div class="pricing-grid">
-        <div class="price-card price-card-team price-card-rev">
+        <div class="price-card price-card-team price-card-rev foco">
           <div class="team-head">
             <h3 data-i18n="packs.rev.title">Revisión de tu partida</h3>
             <p class="price"><span class="amount">9,99€</span></p>
@@ -766,7 +748,7 @@
           </div>
         </div>
 
-        <div class="price-card">
+        <div class="price-card foco">
           <h3 data-i18n="packs.single.title">Sesión individual</h3>
           <p class="price"><span class="amount">15€</span><span class="per" data-i18n="packs.perSession">/ sesión</span></p>
           <p class="price-note" data-i18n="packs.single.note">Una sola sesión, sin pack</p>
@@ -795,7 +777,7 @@
           <a href="reservar/?tipo=pack3" class="btn btn-primary" data-i18n="packs.book">Reservar</a>
         </div>
 
-        <div class="price-card">
+        <div class="price-card foco">
           <h3 data-i18n="packs.5.title">Pack 5 sesiones</h3>
           <p class="price"><span class="amount">60€</span><span class="per" data-i18n="packs.perPack">/ pack</span></p>
           <p class="price-note" data-i18n="packs.5.note">12€ por sesión · ahorras 15€</p>
@@ -815,38 +797,38 @@
   </section>
 
   <!-- CÓMO FUNCIONA -->
-  <section id="proceso" class="section reveal">
-    <div class="container">
-      <div class="jhead center">
+  <section id="proceso" class="section">
+    <div class="container proceso">
+      <div class="proceso-t">
         <h2 data-i18n="process.title">De reservar a tu primera sesión</h2>
         <p data-i18n="process.lead">Sin intermediarios ni esperas. Tres pasos y estamos dentro.</p>
+        <p class="steps-cta"><a href="#packs" class="btn btn-primary" data-i18n="process.cta">Elige tu hora</a></p>
       </div>
-
+      <div>
       <ol class="steps">
-        <li class="step">
+        <li class="step foco">
           <span class="step-num">1</span>
           <h3 data-i18n="process.s1.title">Elige tu hora</h3>
           <p data-i18n="process.s1.body">Escoge tu pack y un hueco libre en mi agenda. Cuéntame tu elo y qué crees que te está frenando.</p>
         </li>
-        <li class="step">
+        <li class="step foco">
           <span class="step-num">2</span>
           <h3 data-i18n="process.s2.title">Únete al Discord</h3>
           <p data-i18n="process.s2.body">Ahí te confirmo la sesión y resolvemos cualquier duda. ¿Prefieres hablarlo antes de reservar? Escríbeme a gromixlol.</p>
         </li>
-        <li class="step">
+        <li class="step foco">
           <span class="step-num">3</span>
           <h3 data-i18n="process.s3.title">Sesión individual</h3>
           <p data-i18n="process.s3.body">De 60 a 90 minutos compartiendo pantalla: tus errores y cómo decidiría en tu lugar un jugador competitivo.</p>
         </li>
       </ol>
-
-      <p class="steps-note center" data-i18n="process.bring" data-i18n-html><strong>Qué traer:</strong> una partida reciente (replay o tu perfil de op.gg) y ganas de que te señalen lo que estás haciendo mal.</p>
-      <p class="center steps-cta"><a href="#packs" class="btn btn-primary" data-i18n="process.cta">Elige tu hora</a></p>
+      <p class="steps-note" data-i18n="process.bring" data-i18n-html><strong>Qué traer:</strong> una partida reciente (replay o tu perfil de op.gg) y ganas de que te señalen lo que estás haciendo mal.</p>
+      </div>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section id="faq" class="section section-alt reveal">
+  <section id="faq" class="section">
     <div class="container container-narrow">
       <h2 class="center" data-i18n="faq.title">Dudas antes de reservar</h2>
 
@@ -888,9 +870,9 @@
   </section>
 
   <!-- CTA FINAL / CONTACTO -->
-  <section id="contacto" class="section reveal">
+  <section id="contacto" class="section">
     <div class="container">
-      <div class="jcta">
+      <div class="jcta foco">
         <div>
           <h2 data-i18n="contact.title">¿Revisamos tu próxima partida?</h2>
           <p data-i18n="contact.lead" data-i18n-html>Escríbeme por privado a <strong>gromixlol</strong> en Discord, al correo <a href="mailto:gzlbernal@gmail.com" class="link-inline">gzlbernal@gmail.com</a> o por <a href="https://x.com/gromix_lol" target="_blank" rel="noopener" class="link-inline">X ↗</a>, y cuadramos tu primera sesión.</p>

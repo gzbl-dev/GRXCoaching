@@ -25,9 +25,8 @@
 <meta name="twitter:creator" content="@gromix_lol">
 <meta name="twitter:image" content="https://grx.coach/assets/og-image.jpg?v=4">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../assets/fuentes/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/jungla.css">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=3">
@@ -69,23 +68,20 @@
     </div>
 
     <nav class="nav" id="nav">
-      <a href="#como-funciona">Cómo funciona</a>
-      <a href="#video">Ejemplo</a>
-      <a href="#reviews">Reviews</a>
-      <a href="#packs">Precio</a>
-      <a href="#faq">FAQ</a>
+      <a href="#como-funciona"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H128a12,12,0,0,1,0-24h88A12,12,0,0,1,228,128ZM128,76h88a12,12,0,0,0,0-24H128a12,12,0,0,0,0,24Zm88,104H128a12,12,0,0,0,0,24h88a12,12,0,0,0,0-24ZM79.51,39.51,56,63l-7.51-7.52a12,12,0,0,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,127l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,191l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Z"/></svg><span>Cómo funciona</span></a>
+      <a href="#video"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M176,128a12,12,0,0,1-5.17,9.87l-52,36A12,12,0,0,1,100,164V92a12,12,0,0,1,18.83-9.87l52,36A12,12,0,0,1,176,128Zm60,0A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Z"/></svg><span>Ejemplo</span></a>
+      <a href="#reviews"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M243,96a20.33,20.33,0,0,0-17.74-14l-56.59-4.57L146.83,24.62a20.36,20.36,0,0,0-37.66,0L87.35,77.44,30.76,82A20.45,20.45,0,0,0,19.1,117.88l43.18,37.24-13.2,55.7A20.37,20.37,0,0,0,79.57,233L128,203.19,176.43,233a20.39,20.39,0,0,0,30.49-22.15l-13.2-55.7,43.18-37.24A20.43,20.43,0,0,0,243,96ZM172.53,141.7a12,12,0,0,0-3.84,11.86L181.58,208l-47.29-29.08a12,12,0,0,0-12.58,0L74.42,208l12.89-54.4a12,12,0,0,0-3.84-11.86L41.2,105.24l55.4-4.47a12,12,0,0,0,10.13-7.38L128,41.89l21.27,51.5a12,12,0,0,0,10.13,7.38l55.4,4.47Z"/></svg><span>Reviews</span></a>
+      <a href="#packs"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M246.15,133.18,146.83,33.86A19.85,19.85,0,0,0,132.69,28H40A12,12,0,0,0,28,40v92.69a19.85,19.85,0,0,0,5.86,14.14l99.32,99.32a20,20,0,0,0,28.28,0l84.69-84.69A20,20,0,0,0,246.15,133.18Zm-98.83,93.17L52,131V52h79l95.32,95.32ZM104,88A16,16,0,1,1,88,72,16,16,0,0,1,104,88Z"/></svg><span>Precio</span></a>
+      <a href="#faq"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M144,180a16,16,0,1,1-16-16A16,16,0,0,1,144,180Zm92-52A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128ZM128,64c-24.26,0-44,17.94-44,40v4a12,12,0,0,0,24,0v-4c0-8.82,9-16,20-16s20,7.18,20,16-9,16-20,16a12,12,0,0,0-12,12v8a12,12,0,0,0,23.73,2.56C158.31,137.88,172,122.37,172,104,172,81.94,152.26,64,128,64Z"/></svg><span>FAQ</span></a>
     </nav>
 
     <a href="#packs" class="btn btn-primary btn-nav">Reserva tu sesión</a>
-
-    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
   </div>
 </header>
 
 <main>
   <section class="jh">
+    <canvas class="ascuas" aria-hidden="true"></canvas>
     <div class="container jh-inner">
       <div class="jh-text">
         <p class="eyebrow">VOD review · League of Legends</p>
@@ -97,27 +93,12 @@
         </div>
       </div>
 
-      <div class="jh-visual">
-        <div class="jh-stage">
-          <svg class="jh-route" viewBox="0 0 100 100" aria-hidden="true">
-            <path pathLength="1" d="M8 96 C 2 82, 2 70, 4 58 S 6 40, 12 32 S 28 8, 44 4 S 80 2, 96 10"/>
-            <circle cx="8" cy="96" r="1.3"/>
-            <circle cx="4" cy="58" r="1.3"/>
-            <circle cx="12" cy="32" r="1.3"/>
-            <circle cx="44" cy="4" r="1.3"/>
-            <circle cx="96" cy="10" r="1.3"/>
-          </svg>
-          <div class="jh-frame" aria-hidden="true"></div>
-          <figure class="jh-photo">
-            <img src="../assets/hero-portrait.webp" width="480" height="480" alt="Gonzalo “GRX”, coach de League of Legends" fetchpriority="high" decoding="async">
-          </figure>
-          <div class="jh-badge jh-badge-a">
-            <div class="jh-badge-inner"><small>Peak SoloQ EUW</small><strong>Grandmaster</strong></div>
-          </div>
-          <div class="jh-badge jh-badge-b">
-            <div class="jh-badge-inner"><small>Head coach</small><strong>Oxygen Gaming</strong></div>
-          </div>
-        </div>
+      <div class="lamas">
+        <a href="../#por-que-yo" class="lama-grx" style="--i:0"><img src="../assets/arte/grx.webp" width="900" height="1002" alt="Gonzalo “GRX”, coach de League of Legends" fetchpriority="high" decoding="async"><span class="lama-pie"><span><b>Grandmaster</b><small>Peak SoloQ EUW</small></span><span><b>Oxygen Gaming</b><small>Head coach</small></span></span></a>
+        <a href="#video" style="--i:1"><img src="../assets/arte/Graves.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Graves</b><small>Ver el coaching</small></span></a>
+        <a href="../#coaching-ekko" style="--i:2"><img src="../assets/arte/Ekko.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Ekko</b><small>Ver el coaching</small></span></a>
+        <a href="../#coaching-belveth" style="--i:3"><img src="../assets/arte/Belveth.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Bel'Veth</b><small>Ver el coaching</small></span></a>
+        <a href="../#coaching-locke" style="--i:4"><img src="../assets/arte/Locke.webp" width="1120" height="630" alt="" decoding="async"><span class="lama-pie"><b>Locke</b><small>Ver el coaching</small></span></a>
       </div>
     </div>
   </section>
@@ -144,7 +125,7 @@
     </div>
   </section>
 
-  <section id="como-funciona" class="section reveal">
+  <section id="como-funciona" class="section">
     <div class="container">
       <div class="jhead">
         <h2>Cómo funciona</h2>
@@ -152,17 +133,17 @@
       </div>
 
       <ol class="steps">
-        <li class="step">
+        <li class="step foco">
           <span class="step-num">1</span>
           <h3>Me pasas la partida</h3>
           <p>Un enlace a tu partida grabada desde tu POV (YouTube en oculto, Drive, Twitch…) o la replay por Discord, y tu OP.GG.</p>
         </li>
-        <li class="step">
+        <li class="step foco">
           <span class="step-num">2</span>
           <h3>La analizo</h3>
           <p>Repaso tu OP.GG y reviso la partida al detalle, parando en las decisiones que importan.</p>
         </li>
-        <li class="step">
+        <li class="step foco">
           <span class="step-num">3</span>
           <h3>Recibes el vídeo</h3>
           <p>En menos de 48 horas, por correo o por Discord. Lo ves cuando quieras y las veces que quieras.</p>
@@ -171,7 +152,7 @@
     </div>
   </section>
 
-  <section id="video" class="section section-alt reveal">
+  <section id="video" class="section">
     <div class="container">
       <div class="jhead">
         <h2>Así analizo una partida</h2>
@@ -205,7 +186,7 @@
     </div>
   </section>
 
-  <section id="reviews" class="section reveal">
+  <section id="reviews" class="section">
     <div class="container">
       <div class="jhead">
         <h2>Lo que dicen mis alumnos</h2>
@@ -213,21 +194,21 @@
       </div>
 
       <div class="jrev">
-        <article class="jrev-card jrev-featured">
+        <article class="jrev-card jrev-featured foco">
           <blockquote>Después de 3 sesiones entiendo cómo y por qué tomar decisiones en la jungla. Pasé de jugar totalmente pasivo a castigar al jungla enemigo en cada error.</blockquote>
           <div class="jrev-who">
             <img src="../assets/review-kymist.webp" alt="" loading="lazy" decoding="async">
             <div><p class="jrev-name">Kymist</p><p class="jrev-result">Platino → Diamante</p></div>
           </div>
         </article>
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote>Con unas pocas recomendaciones de builds y algo de micro, por fin soy competente con Qiyana en mi elo y me veo en lobbies más altos.</blockquote>
           <div class="jrev-who">
             <img src="../assets/review-solet.webp" alt="" loading="lazy" decoding="async">
             <div><p class="jrev-name">Solet</p><p class="jrev-result">+604 LP en 30 días</p></div>
           </div>
         </article>
-        <article class="jrev-card">
+        <article class="jrev-card foco">
           <blockquote>Me ha resuelto muchos problemas que tenía para subir en Master. Se mira tus partidas y analiza cada error para que no lo vuelvas a cometer.</blockquote>
           <div class="jrev-who">
             <img src="../assets/review-tempest.webp" alt="" loading="lazy" decoding="async">
@@ -239,7 +220,7 @@
   </section>
 
   <!-- PRECIO -->
-  <section id="packs" class="section section-alt reveal">
+  <section id="packs" class="section">
     <div class="container">
       <div class="jhead center">
         <h2>Pide tu VOD review</h2>
@@ -247,7 +228,7 @@
       </div>
 
       <div class="pricing-grid">
-        <div class="price-card price-card-team price-card-rev">
+        <div class="price-card price-card-team price-card-rev foco">
           <div class="team-head">
             <h3>Revisión de tu partida</h3>
             <p class="price"><span class="amount">9,99€</span></p>
@@ -272,7 +253,7 @@
 
 
   <!-- FAQ -->
-  <section id="faq" class="section reveal">
+  <section id="faq" class="section">
     <div class="container container-narrow">
       <h2 class="center">Dudas frecuentes</h2>
       <div class="faq-list">
@@ -309,9 +290,9 @@
   </section>
 
   <!-- CTA FINAL / CONTACTO -->
-  <section id="contacto" class="section reveal">
+  <section id="contacto" class="section">
     <div class="container">
-      <div class="jcta">
+      <div class="jcta foco">
         <div>
           <h2>¿Revisamos tu próxima partida?</h2>
           <p>Escríbeme por privado a <strong>gromixlol</strong> en Discord, al correo <a href="mailto:gzlbernal@gmail.com" class="link-inline">gzlbernal@gmail.com</a> o por <a href="https://x.com/gromix_lol" target="_blank" rel="noopener" class="link-inline">X ↗</a>, y cuadramos tu primera sesión.</p>

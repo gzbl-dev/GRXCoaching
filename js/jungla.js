@@ -5,31 +5,6 @@
     && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasObserver = typeof IntersectionObserver === "function";
 
-  // ---------- Inclinación 3D de la foto del hero (solo ratón) ----------
-  const hero = document.querySelector(".jh");
-  const stage = document.querySelector(".jh-stage");
-  const finePointer = typeof window.matchMedia === "function"
-    && window.matchMedia("(pointer: fine)").matches;
-
-  if (hero && stage && finePointer && !reduced) {
-    let frame = null;
-    hero.addEventListener("pointermove", (e) => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        const r = hero.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        stage.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
-        stage.style.setProperty("--rx", (y * -8).toFixed(2) + "deg");
-        frame = null;
-      });
-    });
-    hero.addEventListener("pointerleave", () => {
-      stage.style.setProperty("--ry", "0deg");
-      stage.style.setProperty("--rx", "0deg");
-    });
-  }
-
   // ---------- Cifras que cuentan al entrar en pantalla ----------
   const counters = document.querySelectorAll(".count[data-to]");
   if (counters.length && hasObserver && !reduced) {
