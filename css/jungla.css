@@ -354,9 +354,12 @@
 .more-link { margin: 28px 0 0; }
 
 /* ---------- Cierre ---------- */
-.jcta { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; padding: 52px 48px; border: 1px solid var(--gold); border-radius: 20px; background: radial-gradient(90% 160% at 100% 0, rgb(var(--gold-rgb) / 0.55), transparent 60%), var(--panel); }
+.jcta { display: grid; align-items: center; min-height: 350px; margin-top: 40px; padding: 48px 500px 48px 48px; border: 1px solid var(--gold); border-radius: 20px; background: radial-gradient(90% 160% at 100% 0, rgb(var(--gold-rgb) / 0.55), transparent 60%), var(--panel); }
 .jcta h2 { margin-bottom: 10px; }
-.jcta p { margin: 0; max-width: 52ch; color: #d3c5be; }
+.jcta p { margin: 0 0 26px; max-width: 46ch; color: #d3c5be; }
+/* GRX asoma por arriba y señala hacia el texto; por abajo lo corta el propio recuadro */
+.jcta-foto { position: absolute; right: 40px; bottom: 0; width: 430px; height: calc(100% + 64px); overflow: hidden; pointer-events: none; }
+.jcta-foto img { display: block; width: 100%; height: auto; }
 
 /* ---------- Pantallas pequeñas ---------- */
 @media (max-width: 1000px) {
@@ -374,7 +377,8 @@
   .topics-bento .topic:last-child { display: flex; flex-direction: column; justify-content: flex-end; min-height: 280px; }
   .topics-bento .topic:first-child, .topics-bento .topic:last-child:nth-child(even) { grid-column: 1 / -1; }
   .jstats-inner { grid-template-columns: repeat(2, 1fr); }
-  .jcta { grid-template-columns: minmax(0, 1fr); padding: 32px; }
+  .jcta { margin-top: 0; padding: 32px 32px 0; }
+  .jcta-foto { position: relative; right: auto; justify-self: end; width: min(100%, 360px); height: auto; aspect-ratio: 1 / 0.95; margin-top: -72px; }
 }
 @media (max-width: 760px) {
   .fix { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
@@ -399,7 +403,8 @@
   .lama-pie b { font-size: 0.98rem; }
   .cinta img { width: 52px; height: 52px; border-radius: 10px; }
   .whyme-txt { padding: 0 20px 24px; }
-  .jcta { padding: 28px 22px; }
+  .jcta { padding: 28px 22px 0; }
+  .jcta-foto { margin-top: 12px; }
   .jcta .btn { width: 100%; }
   .rift-svg { --ms: 1.6; }
   .rift-hud { top: 8px; right: 8px; padding: 3px 9px 3px 4px; font-size: 0.72rem; }
