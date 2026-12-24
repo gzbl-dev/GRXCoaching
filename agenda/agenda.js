@@ -791,7 +791,7 @@
     if (e.estado === "sinconfirmar") {
       modal("Sin confirmar · " + (e.nombre || "alumno"), `
         <p class="ag-when">${esc(cuando)}</p>
-        <p class="ag-muted">Ha reservado desde la web, pero aún no ha confirmado su correo con el código.${e.caduca ? ` Si no lo hace antes de las <b>${esc(hm(new Date(e.caduca)))}</b>, se borra sola y el hueco vuelve a quedar libre.` : ""} Cuando confirme, te llega el aviso y pasa a «Solicitudes».</p>
+        <p class="ag-muted">Ha reservado desde la web, pero aún no ha confirmado su correo con el código.${e.caduca ? ` Si no lo hace antes de las <b>${esc(hm(new Date(e.caduca)))}</b>, el hueco vuelve a quedar libre.` : ""} Cuando confirme, te llega el aviso y pasa a «Solicitudes».</p>
         ${datos}
         <div class="ag-mact">
           <button type="button" class="btn btn-ghost ag-danger" id="mQuitar">Quitar ya</button>

@@ -28,10 +28,10 @@
       vDemo: "Modo demo: el código es {c}.",
       errCodigo: "Ese código no es correcto. Revísalo en el correo.", errIntentos: "Demasiados intentos. Pulsa «Reenviar correo» y prueba otra vez.",
       errReenvios: "Ya te lo he enviado varias veces. Si no te llega, escríbeme por Discord.",
-      errCaducada: "Se ha pasado el tiempo y el hueco se ha liberado. Vuelve a elegir hora.",
+      errCaducada: "Vuelve a elegir hora. Si el correo te llega tarde, pulsa su botón: si nadie ha cogido la hora, sigue siendo tuya.",
       errSaturado: "Ahora mismo hay muchas reservas a medio hacer. Prueba en unos minutos o escríbeme por Discord.",
       linkTitle: "Confirmando tu reserva…", linkBody: "Un momento.",
-      linkExpTitle: "Este enlace ha caducado", linkExpBody: "Pasaron más de 30 minutos y el hueco se liberó. Vuelve a elegir hora: es un momento.",
+      linkExpTitle: "Este enlace ha caducado", linkExpBody: "Ha pasado el tiempo y el hueco se liberó, o hiciste otra reserva después. Vuelve a elegir hora: es un momento.",
       linkErrBody: "No he podido confirmarla. Recarga la página o escríbeme por Discord.", retryBtn: "Elegir otra hora",
       dayAsk: "Bajo petición", dayAskBody: "Este día hago coaching solo bajo petición. Dime qué franja te viene bien y te confirmo por Discord si tengo hueco.",
       franjaQ: "¿Qué franja te viene mejor?", franjas: { manana: "Mañana", tarde: "Tarde", igual: "Me da igual" },
@@ -97,10 +97,10 @@
       vDemo: "Demo mode: the code is {c}.",
       errCodigo: "That code is not right. Check it in the email.", errIntentos: "Too many attempts. Press «Resend email» and try again.",
       errReenvios: "I have already sent it several times. If it does not arrive, message me on Discord.",
-      errCaducada: "Time is up and the slot has been released. Pick a time again.",
+      errCaducada: "Pick a time again. If the email arrives late, press its button: if nobody has taken the time, it is still yours.",
       errSaturado: "There are a lot of unfinished bookings right now. Try again in a few minutes or message me on Discord.",
       linkTitle: "Confirming your booking…", linkBody: "One moment.",
-      linkExpTitle: "This link has expired", linkExpBody: "More than 30 minutes went by and the slot was released. Pick a time again: it only takes a moment.",
+      linkExpTitle: "This link has expired", linkExpBody: "Time ran out and the slot was released, or you made another booking afterwards. Pick a time again: it only takes a moment.",
       linkErrBody: "I could not confirm it. Reload the page or message me on Discord.", retryBtn: "Pick another time",
       dayAsk: "On request", dayAskBody: "On this day I only coach on request. Tell me what time of day suits you and I will confirm on Discord if I have a slot.",
       franjaQ: "What time of day suits you best?", franjas: { manana: "Morning", tarde: "Afternoon", igual: "Any time" },
@@ -474,13 +474,17 @@
     try {
       if (m === "equipo" || m === "revision") await R.post(Object.assign(datos, comun, { a: m }));
       else if (m === "hora") {
-        const r = await R.post(Object.assign(datos, comun, { a: "solicitar", inicio: st.hora.toISOString() }));
-        return pedirCodigo(r, datos.email.trim(), $("#doneWhen").textContent);
+        const g = { ref: nuevaRef(), email: datos.email.trim(), inicio: st.hora.toISOString(), tipo: st.tipo, enviado: Date.now() };
+        guardar(g);
+        const r = await R.post(Object.assign(datos, comun, { a: "solicitar", inicio: g.inicio, ref: g.ref }));
+        return pedirCodigo(r, g);
       }
       else await R.post(Object.assign(datos, comun, { a: m, fecha: st.dia, franja: st.franja }));
       pantallaFinal(m === "equipo" ? "doneTitleTeam" : m === "revision" ? "doneTitleRev" : m === "consulta" ? "doneTitleAsk" : m === "espera" ? "doneTitleWait" : "doneTitle",
         m === "equipo" ? "doneBodyTeam" : m === "revision" ? "doneBodyRev" : m === "consulta" ? "doneBodyAsk" : m === "espera" ? "doneBodyWait" : "doneBody", false);
     } catch (e) {
+      // Un fallo de red (o recargar a medio envío) no dice si llegó: se conserva para comprobarlo al volver a entrar.
+      if (!(e instanceof TypeError)) olvidar();
       irA(3, true);
       const m = String(e.message);
       if (m === "ocupado" || m === "fecha") {
@@ -497,10 +501,23 @@
   });
 
   /* ---------- confirmar el correo ---------- */
-  const v = { ref: null, caduca: 0, email: "", cuando: "", timer: null, demo: "" };
+  const v = { ref: null, caduca: 0, email: "", cuando: "", timer: null, demo: "", retomada: false };
 
-  function pedirCodigo(r, email, cuando) {
-    Object.assign(v, { ref: r.ref, caduca: Date.parse(r.caduca), email, cuando, demo: r.demoCodigo || "" });
+  // La reserva a medias se guarda en el navegador: si recarga o cierra la página, vuelve a la pantalla del código.
+  const GUARDADA = "grx-reserva" + (R.demo ? "-demo" : "");
+  const guardar = (g) => { try { localStorage.setItem(GUARDADA, JSON.stringify(g)); } catch (e) {} };
+  const olvidar = () => { try { localStorage.removeItem(GUARDADA); } catch (e) {} };
+  const guardada = () => { try { return JSON.parse(localStorage.getItem(GUARDADA)); } catch (e) { return null; } };
+  const nuevaRef = () => [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const cuandoTxt = (d) => `${fDiaLargo(d, zonaLocal)} · ${fHora(d, zonaLocal)}`;
+
+  /** r: respuesta del servidor. g: lo guardado en el navegador (ref, email, inicio, tipo…). */
+  function pedirCodigo(r, g, retomada) {
+    // «quedan» evita depender de que el reloj del alumno esté en hora.
+    const caduca = r.quedan != null ? Date.now() + r.quedan : Date.parse(r.caduca);
+    g = Object.assign({}, g, { ref: r.ref || g.ref, caduca, demo: r.demoCodigo || g.demo || "" });
+    guardar(g);
+    Object.assign(v, { ref: g.ref, caduca, email: g.email, cuando: cuandoTxt(new Date(g.inicio)), demo: g.demo, retomada: !!retomada });
     $("#code").value = "";
     codigoMsg("");
     textosCodigo();
@@ -530,7 +547,7 @@
     const quedan = Math.max(0, v.caduca - Date.now());
     const mm = Math.floor(quedan / 60000), ss = Math.floor((quedan % 60000) / 1000);
     $("#vTimer").textContent = `${mm}:${String(ss).padStart(2, "0")}`;
-    $("#vHoldBox").classList.toggle("is-low", quedan < 5 * 60000);
+    $("#vHoldBox").classList.toggle("is-low", quedan < 2 * 60000);
     if (!quedan) caducada();
   }
 
@@ -542,19 +559,27 @@
   }
 
   async function caducada() {
+    const ref = v.ref;
     clearInterval(v.timer);
     v.ref = null;
+    olvidar();
     $("#vHold").textContent = t("vHoldEnd");
     $("#vTimer").textContent = "";
     codigoMsg(t("errCaducada"));
     st.hora = null;
+    // Última comprobación: quizá la confirmó desde el correo en otro dispositivo. Además, el servidor libera ya el hueco.
+    try {
+      const r = await R.post({ a: "estado", ref });
+      if (r.estado === "pendiente" || r.estado === "confirmada") return confirmada();
+    } catch (e) {}
     await cargar();
-    setTimeout(() => { if (st.paso === 5) irA(2); }, 2200);
+    setTimeout(() => { if (st.paso === 5 && !v.ref) irA(2); }, 5000);
   }
 
   function confirmada() {
     clearInterval(v.timer);
     v.ref = null;
+    olvidar();
     $("#doneWhen").textContent = v.cuando;
     pantallaFinal("doneTitle", "doneBody", false);
     irA(4, true);
@@ -609,10 +634,41 @@
     }
   });
 
-  $("#vChange").addEventListener("click", () => {
-    if (v.ref) R.post({ a: "anular", ref: v.ref }).catch(() => {});
+  /** Suelta la reserva sin confirmar. */
+  async function soltar() {
+    const ref = v.ref;
     clearInterval(v.timer);
     v.ref = null;
+    olvidar();
+    if (ref) await R.post({ a: "anular", ref }).catch(() => {});
+  }
+
+  $("#vOther").addEventListener("click", async () => {
+    st.hora = null;
+    st.cargado = false;
+    const listo = soltar();
+    irA(2);
+    pintarHoras();
+    await listo;
+    cargar();
+  });
+
+  $("#vChange").addEventListener("click", async () => {
+    const listo = soltar();
+    if (v.retomada) {
+      // Tras recargar, el calendario se cargó con su propio hueco ocupado: hay que volver a leerlo.
+      const hora = st.hora;
+      $("#vChange").disabled = true;
+      await listo;
+      await cargar();
+      $("#vChange").disabled = false;
+      const f = R.partes(hora, zonaLocal).fecha;
+      if (!(st.porDia[f] || []).some((d) => d.getTime() === hora.getTime())) { st.hora = null; return irA(2); }
+      st.dia = f;
+      st.mes = f.slice(0, 7);
+      st.hora = hora;
+      pintarCalendario();
+    }
     irA(3);
     const c = $("#pane3 [name=email]");
     c.focus();
@@ -630,6 +686,43 @@
     }
   });
 
+  /** Si dejó una reserva a medias en este navegador, la retoma. Devuelve false si no hay ninguna viva. */
+  function retomar() {
+    const g = guardada();
+    if (!g || !g.ref || !g.inicio || (g.caduca ? g.caduca <= Date.now() : Date.now() - g.enviado > 120000)) { olvidar(); return false; }
+    st.tipo = g.tipo;
+    st.hora = new Date(g.inicio);
+    if (g.caduca) pedirCodigo({ caduca: new Date(g.caduca).toISOString() }, g, true);
+    else {
+      $("#doneWhen").textContent = cuandoTxt(st.hora);
+      pantallaFinal("savingTitle", "savingBody", true);
+      irA(4, true);
+    }
+    pintarTipos();
+    comprobarGuardada(g);
+    return true;
+  }
+
+  async function comprobarGuardada(g) {
+    // Si recargó a medio envío, el servidor puede tardar unos segundos en tenerla.
+    for (let i = 0; i < 6; i++) {
+      try {
+        const r = await R.post({ a: "estado", ref: g.ref });
+        if (g.caduca && v.ref !== g.ref) return; // mientras tanto ya la confirmó o la soltó
+        if (r.estado === "sinconfirmar") { if (!g.caduca) pedirCodigo(r, g, true); return; }
+        v.cuando = cuandoTxt(new Date(g.inicio));
+        return confirmada();
+      } catch (e) {
+        if (g.caduca) { if (String(e.message) === "caducada" && v.ref === g.ref) caducada(); return; }
+      }
+      await new Promise((ok) => setTimeout(ok, 3000));
+    }
+    olvidar();
+    st.hora = null;
+    irA(2, true);
+    pintarHoras();
+  }
+
   /** Llega desde el botón del correo: grx.coach/reservar/?c=… */
   async function confirmarEnlace(clave) {
     history.replaceState(null, "", location.pathname + (urlLang ? "?lang=" + urlLang : ""));
@@ -638,6 +731,7 @@
     irA(4, true);
     try {
       const r = await R.post({ a: "confirmar", clave });
+      olvidar();
       const d = new Date(r.inicio);
       $("#doneWhen").textContent = `${fDiaLargo(d, zonaLocal)} · ${fHora(d, zonaLocal)}`;
       pantallaFinal("doneTitle", "doneBody", false);
@@ -681,6 +775,6 @@
   aplicarIdioma();
   const clave = new URLSearchParams(location.search).get("c");
   if (clave && /^[a-f0-9]{32}$/.test(clave)) confirmarEnlace(clave);
-  else irA(st.tipo ? 2 : 1, true);
+  else if (!retomar()) irA(st.tipo ? 2 : 1, true);
   cargar();
 })();

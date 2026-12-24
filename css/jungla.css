@@ -689,3 +689,12 @@
   .jrev-more { grid-template-columns: 1fr; }
   .jrev-more > *, .jrev-more > :nth-child(n+4) { grid-column: auto; }
 }
+
+/* Tabla comparativa de /precios-coaching-lol/ */
+.precios-tabla { overflow-x: auto; border: 1px solid var(--panel-border); border-radius: var(--radius); background: var(--panel); }
+.precios-tabla table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 0.95rem; }
+.precios-tabla th, .precios-tabla td { padding: 16px 18px; text-align: left; border-bottom: 1px solid var(--panel-border); color: var(--muted); }
+.precios-tabla thead th { font-size: 0.8rem; color: var(--gold-bright); }
+.precios-tabla tbody th { color: var(--text); font-weight: 700; }
+.precios-tabla td strong { color: var(--gold-bright); font-size: 1.1rem; }
+.precios-tabla tbody tr:last-child > * { border-bottom: 0; }

@@ -50,12 +50,16 @@ Sin la Calendar API todo sigue funcionando, solo que más lento.
 - **Horario por semanas**: en «Horario» eliges si cambias el horario normal (todas las semanas) o solo una
   semana concreta. La semana con horario propio manda sobre el normal; al pasar, se borra sola.
 - Al reservar se crea «🔒 Sin confirmar · Nombre (tipo)» en gris en COACHING GRX, que bloquea el
-  hueco 30 minutos, y al alumno le llega un correo con un código de 6 cifras y un botón.
+  hueco 10 minutos (`CONFIRMAR_MIN`), y al alumno le llega un correo con un código de 6 cifras y un botón.
   Si lo confirma (código en la web o botón del correo) pasa a «⏳ Solicitud · Nombre (tipo)» en
   amarillo y te llega el aviso por correo (y Discord, si pusiste el webhook). Si no confirma,
-  `precalcular` la borra sola y a ti no te llega nada.
+  el hueco se libera y a ti no te llega nada. El botón del correo sigue valiendo 60 minutos más
+  (`RESCATE_MIN`) si nadie ha cogido la hora, por si el correo llega tarde; después `precalcular` la borra
+  (hasta entonces puede verse en gris en Google Calendar, pero no bloquea ni sale en la agenda).
+- Si el alumno recarga o cierra la página, al volver sigue en la pantalla del código. Y si reserva otra
+  hora con el mismo correo, la nueva sustituye a la que tuviera sin confirmar.
 - Contra reservas falsas: como mucho 5 reservas sin confirmar a la vez entre todos, 40 correos
-  con código al día, 3 reenvíos por reserva, 5 intentos de código y 2 solicitudes abiertas por
+  con código al día, 3 reenvíos por reserva, 5 intentos de código y 2 solicitudes pendientes por
   correo. Se cambian arriba en `Codigo.gs` (CONFIRMAR_MIN, MAX_SIN_CONFIRMAR…).
 - Al aprobarla pasa a «Coaching · Nombre (sesión 1/3)» y el alumno recibe la confirmación.
   Si la rechazas, se borra y le llega un aviso.

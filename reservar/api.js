@@ -178,11 +178,13 @@
       case "huecos":
         return Object.assign({ ok: true, zona: ZONA, duracion: s.config.duracion }, diasDemo(s));
       case "solicitar": {
+        // Una reserva nueva sustituye a la que ese correo tuviera sin confirmar.
+        s.eventos = s.eventos.filter((e) => !(e.estado === "sinconfirmar" && (e.email || "").toLowerCase() === d.email.toLowerCase()));
         if (!huecosDemo(s).includes(new Date(d.inicio).toISOString())) throw new Error("ocupado");
         if (s.eventos.filter((e) => e.estado === "sinconfirmar" && !caducadaDemo(e)).length >= 5) throw new Error("saturado");
         const ini = new Date(d.inicio);
-        // Como el script: queda «sin confirmar» 30 min y el código va por correo (aquí siempre 123456).
-        const ref = hex(16), caduca = new Date(Date.now() + 30 * 60000).toISOString();
+        // Como el script: queda «sin confirmar» 10 min y el código va por correo (aquí siempre 123456).
+        const ref = d.ref || hex(16), caduca = new Date(Date.now() + 10 * 60000).toISOString();
         s.eventos.push({
           id: uid(), cal: "coaching", coaching: true, estado: "sinconfirmar", ref, clave: hex(32), codigo: "123456", caduca,
           titulo: `🔒 Sin confirmar · ${d.nombre} (${NOMBRE_TIPO[d.tipo] || NOMBRE_TIPO.individual})`,
@@ -200,7 +202,7 @@
         if (d.a === "anular") { if (e && e.estado === "sinconfirmar") { s.eventos = s.eventos.filter((x) => x !== e); guardarDemo(s); } return { ok: true }; }
         if (!e || caducadaDemo(e)) { if (e) { s.eventos = s.eventos.filter((x) => x !== e); guardarDemo(s); } throw new Error("caducada"); }
         const res = { ok: true, estado: e.estado, nombre: e.nombre, inicio: e.inicio, tipo: e.tipo };
-        if (d.a === "estado") return res;
+        if (d.a === "estado") return Object.assign(res, { caduca: e.caduca, demoCodigo: e.codigo });
         if (e.estado !== "sinconfirmar") return Object.assign(res, { ya: true });
         if (d.a === "reenviar") return { ok: true };
         if (!d.clave && String(d.codigo) !== e.codigo) throw new Error("codigo");

@@ -4,7 +4,7 @@
  * Usa el calendario de Google como base de datos:
  *   - Al reservar se crea «🔒 Sin confirmar · Nombre» y al alumno le llega un código por correo.
  *     Si lo confirma (código o enlace) pasa a «⏳ Solicitud · Nombre» y te llega el aviso; si no,
- *     se borra sola a los CONFIRMAR_MIN minutos. Las solicitudes bloquean el hueco mientras decides.
+ *     el hueco se libera a los CONFIRMAR_MIN minutos. Las solicitudes bloquean el hueco mientras decides.
  *   - Al aprobarlas pasan a «Coaching · Nombre (sesión 1/3)», como las que ya apuntas a mano.
  *   - Los huecos libres = tu horario semanal − eventos de los calendarios marcados como "ocupado".
  *
@@ -24,8 +24,10 @@ var DISCORD = 'https://discord.gg/baMFcSazEA';
 var RECORDATORIO_HORAS = 5;  // aviso al alumno el mismo día, X horas antes (ver recordatorios())
 
 /* Confirmación por correo: al reservar, el hueco queda guardado CONFIRMAR_MIN minutos y al alumno
-   le llega un código. Si no lo confirma, se libera solo (lo borra precalcular) y a ti no te llega nada. */
-var CONFIRMAR_MIN = 30;
+   le llega un código. Si no lo confirma, se libera solo y a ti no te llega nada. Por si el correo llega tarde, el botón
+   sigue valiendo RESCATE_MIN minutos más, solo si nadie ha cogido la hora; después lo borra precalcular. */
+var CONFIRMAR_MIN = 10;
+var RESCATE_MIN = 60;
 var MAX_SIN_CONFIRMAR = 5;   // reservas sin confirmar a la vez, entre todos (frena a quien se invente correos)
 var MAX_CODIGOS_DIA = 40;    // correos con código al día (Google deja ~100 correos diarios en total)
 var MAX_REENVIOS = 3;        // veces que el alumno puede pedir que se le reenvíe el código
@@ -284,13 +286,14 @@ function datosDe_(o) {
   try { return JSON.parse(o.tags.grx_datos || '{}') || {}; } catch (x) { return {}; }
 }
 
-/** Intervalos ocupados [ini, fin] en ms entre dos fechas. */
-function ocupados_(c, desde, hasta) {
+/** Intervalos ocupados [ini, fin] en ms entre dos fechas. Con «email», sin contar lo que ese alumno tenga sin confirmar. */
+function ocupados_(c, desde, hasta, email) {
   var lista = [];
   c.ocupado.forEach(function (id) {
     leer_(id, desde, hasta).forEach(function (e) {
       if (e.diaEntero || e.rechazado) return; // notas de día entero y eventos rechazados no bloquean
       if (caducada_(e)) return;               // reserva sin confirmar que ya pasó su plazo
+      if (email && sinConfirmarDe_(e, email)) return;
       lista.push([e.ini, e.fin]);
     });
   });
@@ -353,13 +356,13 @@ function calcularDias_(c) {
 }
 
 /** Lo mismo que calcularDias_ pero solo para una fecha: lee los calendarios de ese día y no de toda la vista. */
-function diaUnico_(c, fecha) {
+function diaUnico_(c, fecha, email) {
   var ahora = Date.now();
   var hoy = Utilities.formatDate(new Date(ahora), ZONA, 'yyyy-MM-dd');
   var ultimo = Utilities.formatDate(new Date(ahora + c.diasVista * 86400 * 1000), ZONA, 'yyyy-MM-dd');
   if (!/^\d{4}-\d\d-\d\d$/.test(fecha) || fecha < hoy || fecha > ultimo) return { huecos: [], posibles: 0, peticion: false };
   var ini = Utilities.parseDate(fecha + ' 00:00', ZONA, 'yyyy-MM-dd HH:mm').getTime();
-  var ocup = ocupados_(c, new Date(Math.max(ahora, ini - 3 * 3600 * 1000)), new Date(ini + 27 * 3600 * 1000));
+  var ocup = ocupados_(c, new Date(Math.max(ahora, ini - 3 * 3600 * 1000)), new Date(ini + 27 * 3600 * 1000), email);
   return dia_(c, fecha, fecha === hoy ? 0 : 1, ocup, ahora + c.antelacionHoras * 3600 * 1000);
 }
 
@@ -430,31 +433,37 @@ function solicitar_(d) {
 
   var codigo = ('00000' + Math.floor(Math.random() * 1000000)).slice(-6);
   var clave = Utilities.getUuid().replace(/-/g, '');
-  var ref = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  // La web manda su propia ref: así, si el alumno recarga mientras se envía, puede retomar la reserva.
+  var ref = /^[a-f0-9]{16}$/.test(String(d.ref || '')) ? String(d.ref) : Utilities.getUuid().replace(/-/g, '').slice(0, 16);
   var caduca = Date.now() + CONFIRMAR_MIN * 60000;
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
     var c = config_();
-    var libres = diaUnico_(c, Utilities.formatDate(inicio, ZONA, 'yyyy-MM-dd')).huecos;
+    var libres = diaUnico_(c, Utilities.formatDate(inicio, ZONA, 'yyyy-MM-dd'), email).huecos;
     if (libres.indexOf(inicio.toISOString()) < 0) throw new Error('ocupado');
 
     var futuras = leer_(calId_(), new Date(), new Date(Date.now() + 120 * 86400 * 1000));
-    var vivas = futuras.filter(function (e) { return e.tags.grx_estado === 'sinconfirmar' && !caducada_(e); });
+    var vivas = futuras.filter(function (e) { return e.tags.grx_estado === 'sinconfirmar' && !caducada_(e) && !sinConfirmarDe_(e, email); });
     if (vivas.length >= MAX_SIN_CONFIRMAR) throw new Error('saturado');
-    // Como mucho 2 solicitudes abiertas (sin confirmar o pendientes) por correo.
+    // Como mucho 2 solicitudes pendientes por correo.
     var mias = futuras.filter(function (e) {
-      var st = e.tags.grx_estado;
-      return (st === 'pendiente' || (st === 'sinconfirmar' && !caducada_(e))) && (e.tags.grx_email || '').toLowerCase() === email.toLowerCase();
+      return e.tags.grx_estado === 'pendiente' && (e.tags.grx_email || '').toLowerCase() === email.toLowerCase();
     });
     if (mias.length >= 2) throw new Error('limite');
     if (!cupoCorreo_()) throw new Error('saturado');
+    // Si había dejado otra sin confirmar, esta la sustituye: así no acaban llegando dos.
+    futuras.forEach(function (e) {
+      if (!sinConfirmarDe_(e, email)) return;
+      var vieja = cal_().getEventById(e.id);
+      if (vieja) vieja.deleteEvent();
+    });
 
     var fin = new Date(inicio.getTime() + c.duracion * 60000);
     var opgg = enlaceOpgg_(riot, servidor);
     var desc = [
       'Reserva SIN CONFIRMAR desde grx.coach/reservar: el alumno tiene que confirmar su correo antes de las ' +
-        Utilities.formatDate(new Date(caduca), ZONA, 'HH:mm') + '. Si no, se borra sola.',
+        Utilities.formatDate(new Date(caduca), ZONA, 'HH:mm') + '. Si no, el hueco se libera.',
       'Tipo: ' + TIPOS[tipo].es,
       'Discord: ' + discord,
       'Correo: ' + email,
@@ -475,13 +484,18 @@ function solicitar_(d) {
   }
   CacheService.getScriptCache().remove('huecos');
   correoCodigo_(email, idioma, { nombre: nombre, inicio: inicio, zona: zona, codigo: codigo, clave: clave, caduca: caduca });
-  return { ok: true, ref: ref, caduca: new Date(caduca).toISOString() };
+  return { ok: true, ref: ref, caduca: new Date(caduca).toISOString(), quedan: caduca - Date.now() };
 }
 
 /* ------------------------------------------------------------------ confirmación por correo */
 
 function caducada_(e) {
   return e.tags.grx_estado === 'sinconfirmar' && Number(datosDe_(e).caduca || 0) < Date.now();
+}
+
+/** ¿Es una reserva sin confirmar (caducada o no) de este correo? */
+function sinConfirmarDe_(e, email) {
+  return e.tags.grx_estado === 'sinconfirmar' && (e.tags.grx_email || '').toLowerCase() === email.toLowerCase();
 }
 
 /** Cuenta un correo con código. false si ya se han mandado MAX_CODIGOS_DIA hoy o queda poca cuota de Google. */
@@ -539,7 +553,12 @@ function confirmar_(d) {
     if (e.tags.grx_estado !== 'sinconfirmar') return Object.assign(resumenReserva_(e), { ya: true });
     ev = cal_().getEventById(e.id);
     if (!ev) throw new Error('caducada');
-    if (caducada_(e)) { ev.deleteEvent(); cache.remove('huecos'); throw new Error('caducada'); }
+    // Fuera de plazo (el correo llegó tarde): vale si la hora sigue libre.
+    if (caducada_(e) && diaUnico_(config_(), Utilities.formatDate(new Date(e.ini), ZONA, 'yyyy-MM-dd')).huecos.indexOf(new Date(e.ini).toISOString()) < 0) {
+      ev.deleteEvent();
+      cache.remove('huecos');
+      throw new Error('caducada');
+    }
     j = datosDe_(e);
     if (!porEnlace) {
       var clv = 'int_' + j.ref, n = Number(cache.get(clv) || 0);
@@ -552,6 +571,7 @@ function confirmar_(d) {
     ev.setDescription(e.descripcion.replace(/^[^\n]*/, 'Solicitud desde grx.coach/reservar (pendiente de aprobar). Correo confirmado.'));
     delete j.codigo; delete j.caduca; delete j.envios;
     ev.setTag('grx_datos', JSON.stringify(j));
+    cache.remove('huecos');
   } finally {
     lock.releaseLock();
   }
@@ -601,15 +621,18 @@ function anular_(d) {
 function estadoReserva_(d) {
   if (!/^[a-f0-9]{16}$/.test(String(d.ref || ''))) throw new Error('caducada');
   var e = buscarReserva_('ref', String(d.ref));
-  if (!e || caducada_(e)) throw new Error('caducada');
-  return resumenReserva_(e);
+  if (!e) throw new Error('caducada');
+  if (caducada_(e)) { CacheService.getScriptCache().remove('huecos'); throw new Error('caducada'); } // que el hueco salga ya libre
+  var r = resumenReserva_(e), caduca = Number(datosDe_(e).caduca || 0);
+  if (r.estado === 'sinconfirmar') { r.caduca = new Date(caduca).toISOString(); r.quedan = caduca - Date.now(); }
+  return r;
 }
 
-/** Borra las reservas sin confirmar que ya pasaron su plazo. La llama precalcular cada 5 minutos. */
+/** Borra las reservas sin confirmar que ya pasaron su plazo y el de rescate. La llama precalcular cada 5 minutos. */
 function limpiarSinConfirmar_() {
   var ahora = Date.now(), borradas = 0;
   leer_(calId_(), new Date(ahora - 86400 * 1000), new Date(ahora + 120 * 86400 * 1000)).forEach(function (e) {
-    if (!caducada_(e)) return;
+    if (!caducada_(e) || Number(datosDe_(e).caduca || 0) + RESCATE_MIN * 60000 > ahora) return;
     try { var ev = cal_().getEventById(e.id); if (ev) { ev.deleteEvent(); borradas++; } } catch (x) {}
   });
   if (borradas) CacheService.getScriptCache().remove('huecos');
@@ -913,6 +936,7 @@ function semana_(d) {
   var vistos = {};
   entre_(todo, desde, hasta).forEach(function (e) {
     vistos[e.id] = true;
+    if (caducada_(e)) return; // ya no guarda el hueco
     eventos.push(datosEvento_(e, coachId, true));
   });
   c.ocupado.forEach(function (id) {
@@ -1159,7 +1183,7 @@ var CORREOS = {
       'Para reservar tu sesión del <b>{cuando}</b> solo falta un paso: confirmar tu correo.',
       '{codigo}',
       'Escribe este código en la web o pulsa el botón de abajo.',
-      'Te guardo el hueco hasta las <b>{limite}</b>. Si no confirmas antes, se libera para otra persona.',
+      'Te guardo el hueco hasta las <b>{limite}</b>. ¿Has visto tarde este correo? Pulsa el botón igualmente: si nadie ha cogido la hora, sigue siendo tuya.',
       'Si no has pedido esta sesión, ignora este correo.'] },
     recibida: { asunto: 'Hemos recibido tu solicitud de coaching', botones: ['discord'], parrafos: [
       'Hola {nombre}:',
@@ -1202,7 +1226,7 @@ var CORREOS = {
       'To book your session on <b>{cuando}</b> there is one step left: confirm your email.',
       '{codigo}',
       'Type this code on the website or press the button below.',
-      'I am holding the slot until <b>{limite}</b>. If you do not confirm by then, it is released for someone else.',
+      'I am holding the slot until <b>{limite}</b>. Seeing this email late? Press the button anyway: if nobody has taken the time, it is still yours.',
       'If you did not request this session, ignore this email.'] },
     recibida: { asunto: 'We got your coaching request', botones: ['discord'], parrafos: [
       'Hi {nombre},',
