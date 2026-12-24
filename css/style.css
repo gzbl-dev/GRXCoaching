@@ -826,7 +826,7 @@ main > .section:last-child { padding-bottom: 104px; }
   .price-card.featured { animation: giro 7s linear infinite; }
   @supports (animation-timeline: view()) {
     .scroll-progress { animation: barra linear; animation-timeline: scroll(root); }
-    .sube, .topic, .step, .jrev-card, .price-card:not(.featured), .vslider-item, .clip-card { animation: sube linear backwards; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    .sube, .topic, .step, .caso, .msj, .price-card:not(.featured), .vslider-item, .clip-card { animation: sube linear backwards; animation-timeline: view(); animation-range: entry 0% entry 45%; }
   }
 }
 @keyframes sube { from { opacity: 0; transform: translateY(28px); } }

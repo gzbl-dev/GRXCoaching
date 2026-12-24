@@ -259,8 +259,16 @@ document.querySelectorAll(".incl").forEach((el) => el.addEventListener("pointerl
   el.style.removeProperty("--ry");
 }));
 
+// Muro de reviews: en ordenador se ve el principio y un botón lo abre entero
+document.querySelectorAll(".muro-mas").forEach((more) => {
+  const wall = more.previousElementSibling;
+  wall.classList.add("corto");
+  more.hidden = false;
+  more.querySelector("button").addEventListener("click", () => { wall.classList.remove("corto"); more.hidden = true; });
+});
+
 // Lo que se desliza de lado (reviews en móvil, tabla de precios) también se mueve con el teclado
-const sideways = document.querySelectorAll(".jrev, .jrev-more, .precios-tabla");
+const sideways = document.querySelectorAll(".casos, .muro, .precios-tabla");
 const markSideways = () => sideways.forEach((el) => {
   if (el.scrollWidth > el.clientWidth + 1) el.tabIndex = 0;
   else el.removeAttribute("tabindex");

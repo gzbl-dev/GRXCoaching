@@ -67,8 +67,10 @@
   .topics-bento .topic:last-child { grid-column: 3; grid-row: 1 / span 3; display: flex; flex-direction: column; justify-content: flex-end; min-height: 460px; }
 }
 .topics-bento .topic:first-child { display: flex; flex-direction: column; justify-content: flex-end; min-height: 190px; }
-.topics-bento .topic:first-child p { max-width: 46ch; }
-.topics-bento .topic:first-child .topic-arte img { object-position: 50% 22%; }
+.topics-bento .topic:first-child p { max-width: 34ch; }
+/* El personaje va a la derecha para que el texto no le tape la cara */
+.topics-bento .topic:first-child .topic-arte img { left: 28%; width: 72%; object-position: 50% 4%; }
+.topics-bento .topic:first-child .topic-arte::after { background: linear-gradient(90deg, var(--panel) 34%, rgb(var(--panel-rgb) / 0.72) 48%, rgb(var(--panel-rgb) / 0.05) 74%); }
 .topics-bento .topic:last-child .topic-arte::after { background: linear-gradient(to top, rgb(var(--bg-rgb) / 0.96) 22%, rgb(var(--bg-rgb) / 0.1) 70%); }
 .topics-bento .topic:last-child .topic-arte img { object-position: 50% 20%; }
 
@@ -337,20 +339,42 @@
   .whyme-list li:not(:last-child)::after { left: 19px; right: 8px; top: 9px; bottom: auto; width: auto; height: 1px; }
 }
 
-/* ---------- Reviews ---------- */
-.jrev { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
-.jrev-card { position: relative; display: flex; flex-direction: column; padding: 26px; border: 1px solid var(--panel-border); border-radius: var(--radius); background: var(--panel); }
-.jrev-card blockquote { margin: 0 0 22px; color: var(--text); line-height: 1.6; text-wrap: pretty; }
-.jrev-featured { grid-row: span 2; justify-content: space-between; padding: 40px; border-color: var(--gold); border-radius: 20px; background: radial-gradient(90% 120% at 100% 0, rgb(var(--gold-rgb) / 0.45), transparent 60%), var(--panel); }
-.jrev-featured blockquote { font: 700 clamp(1.25rem, 2.1vw, 1.6rem)/1.4 var(--font-display); letter-spacing: -0.01em; }
-.jrev-who { display: flex; align-items: center; gap: 14px; margin-top: auto; }
-.jrev-who img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-bright); }
-.jrev-featured .jrev-who img { width: 64px; height: 64px; }
-.jrev-name { margin: 0; color: var(--text); font-weight: 700; }
-.jrev-result { margin: 0; color: var(--gold-bright); font-weight: 600; font-size: 0.92rem; }
-.jrev-more { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-top: 16px; }
-.jrev-more > * { grid-column: span 2; }
-.jrev-more > :nth-child(n+4) { grid-column: span 3; }
+/* ---------- Reviews: arriba los ascensos, debajo el muro de mensajes ---------- */
+.casos { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 16px; }
+.caso { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 28px; border: 1px solid var(--panel-border); border-radius: 20px; background: radial-gradient(75% 60% at 100% 0, rgb(var(--gold-rgb) / 0.5), transparent 75%), var(--panel); }
+.caso-emblema { display: block; width: 156px; height: auto; margin: -8px 0 12px -10px; }
+.caso-r { margin: 0 0 20px; }
+.caso-r > * { display: block; }
+.caso-r span { color: #d3c5be; font-weight: 600; }
+.caso-r b { font: 800 clamp(1.9rem, 2.7vw, 2.5rem)/1.15 var(--font-display); letter-spacing: -0.025em; color: var(--text); }
+.caso-r small { margin-top: 2px; font: 700 1.02rem var(--font-display); color: var(--gold-bright); }
+.caso blockquote { margin: 0 0 24px; color: var(--text); line-height: 1.6; text-wrap: pretty; }
+.caso .msj-q { margin-top: auto; }
+.caso-ancho .caso-emblema { position: absolute; top: 12px; right: 10px; width: 172px; margin: 0; }
+.caso-num .caso-r { margin-top: auto; }
+.caso-num .caso-r b { font-size: clamp(2.4rem, 4vw, 3.3rem); }
+.caso-num .msj-q { margin-top: 0; }
+.caso-g { display: block; width: 100%; height: auto; margin: 0 0 20px; overflow: visible; }
+.caso-g-l { fill: none; stroke: var(--gold-bright); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; vector-effect: none; }
+.caso-g-a { fill: rgb(var(--goldhi-rgb) / 0.09); }
+.caso-g circle { fill: var(--gold-bright); stroke: var(--panel); stroke-width: 2; }
+.caso-g text { fill: #d3c5be; font: 700 16px var(--font-display); }
+
+.muro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 16px; }
+.muro-col { display: grid; gap: 16px; }
+.msj { position: relative; padding: 22px; border: 1px solid var(--panel-border); border-radius: var(--radius); background: var(--panel); }
+.msj blockquote { margin: 0; color: #e6dbd5; font-size: 0.97rem; line-height: 1.6; text-wrap: pretty; }
+.msj-q { display: flex; align-items: center; gap: 12px; }
+.msj > .msj-q { margin-bottom: 14px; }
+.msj-q img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.msj-q p { margin: 0; line-height: 1.35; }
+.msj-q b { display: block; color: var(--text); font-weight: 700; }
+.msj-q span { font-size: 0.88rem; font-weight: 600; color: var(--gold-bright); }
+.muro-mas { margin: 0; text-align: center; }
+@media (min-width: 1001px) {
+  .muro.corto { max-height: 430px; overflow: hidden; mask: linear-gradient(#000 62%, transparent); }
+  .muro-mas { position: relative; margin-top: -34px; }
+}
 .more-link { margin: 28px 0 0; }
 
 /* ---------- Cierre ---------- */
@@ -373,6 +397,19 @@
   .whyme-photo { position: static; width: 100%; aspect-ratio: 16 / 9; mask: linear-gradient(to top, transparent, #000 40%); }
   .whyme-txt { max-width: 640px; margin-top: -24px; padding: 0 28px 28px; }
 }
+@media (max-width: 1000px) {
+  /* Las reviews se deslizan de lado: la página se hace mucho más corta */
+  .casos, .muro { display: flex; align-items: stretch; gap: 12px; margin-inline: -24px; padding: 2px 24px 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 24px; scrollbar-width: none; }
+  .casos::-webkit-scrollbar, .muro::-webkit-scrollbar { display: none; }
+  .muro { margin-top: 12px; }
+  .muro-col { display: contents; }
+  .muro-mas { display: none; }
+  .caso, .msj { flex: 0 0 min(84%, 340px); scroll-snap-align: start; }
+  .caso { padding: 24px; }
+  .caso-ancho .caso-emblema { width: 108px; }
+  .caso-ancho .caso-r { padding-right: 84px; }
+}
+@media (max-width: 600px) { .casos, .muro { margin-inline: -18px; padding-inline: 18px; scroll-padding-left: 18px; } }
 @media (max-width: 900px) {
   .topics-bento .topic:last-child { display: flex; flex-direction: column; justify-content: flex-end; min-height: 280px; }
   .topics-bento .topic:first-child, .topics-bento .topic:last-child:nth-child(even) { grid-column: 1 / -1; }
@@ -385,13 +422,6 @@
   .fix::before { inset: 0; width: 100%; height: 100%; clip-path: none; background: linear-gradient(90deg, #5a1826, #34121b); z-index: -2; }
   .fix p { padding: 18px 20px; }
   .fix-solution { background: var(--panel); }
-  /* Las reviews se deslizan de lado: la página se hace mucho más corta */
-  .jrev, .jrev-more { display: flex; gap: 12px; margin-inline: -24px; padding: 2px 24px 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 24px; scrollbar-width: none; }
-  .jrev-more { margin-top: 12px; }
-  .jrev::-webkit-scrollbar, .jrev-more::-webkit-scrollbar { display: none; }
-  .jrev > *, .jrev-more > * { flex: 0 0 min(84%, 330px); scroll-snap-align: start; }
-  .jrev-featured { padding: 26px; }
-  .jrev-featured blockquote { font-size: 1.15rem; }
 }
 @media (max-width: 640px) {
   .topics { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -412,9 +442,6 @@
   .rift-hint { display: none; } /* en móvil ya lo explica el texto de arriba y Graves late */
   .rift-legend { font-size: 0.8rem; }
 }
-@media (max-width: 600px) {
-  .jrev, .jrev-more { margin-inline: -18px; padding-inline: 18px; scroll-padding-left: 18px; }
-}
 
 /* ---------- Movimiento: solo si la persona no ha pedido reducirlo ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -429,12 +456,14 @@
     /* El mapa se tumba al asomar y llega plano mucho antes de poder pulsarlo entero */
     .rift-play { perspective: 1200px; }
     .rift-plane { animation: tumba linear backwards; animation-timeline: view(); animation-range: entry 0% entry 62%; }
+    .caso-g-l { animation: trazo linear both; animation-timeline: view(); animation-range: entry 40% cover 45%; }
     .whyme-photo img { animation: acerca linear both; animation-timeline: view(); animation-range: cover; }
   }
 }
 @keyframes lama { from { opacity: 0; transform: translateY(60px); } }
 @keyframes cinta { to { transform: translateX(calc(-50% - 7px)); } }
 @keyframes tumba { from { transform: rotateX(34deg) scale(0.9); } }
+@keyframes trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes acerca { from { transform: scale(1.14); } to { transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
