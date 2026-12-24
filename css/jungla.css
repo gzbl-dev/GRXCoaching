@@ -33,8 +33,13 @@
 .lamas a:focus-visible { outline-offset: -4px; }
 /* La primera lama es GRX: recorte sin fondo sobre vino */
 .lamas .lama-grx { background: radial-gradient(80% 55% at 50% 38%, #8f1d2e, #2a0c13 80%); }
-.lamas .lama-grx img { top: auto; bottom: 0; height: 88%; transform-origin: 50% 100%; }
-.lama-grx .lama-pie { display: flex; justify-content: center; gap: 6px 22px; flex-wrap: wrap; }
+.lamas .lama-grx img { top: auto; bottom: 0; left: 59%; height: 93%; transform-origin: 50% 100%; }
+.lamas .lama-grx::after { background: linear-gradient(to top, rgb(var(--bg-rgb) / 0.95) 4%, rgb(var(--bg-rgb) / 0.55) 14%, transparent 30%); }
+.lama-grx .lama-pie { display: flex; justify-content: center; gap: 4px 18px; flex-wrap: wrap; padding: 0 6px; bottom: 18px; }
+.lama-grx .lama-pie b { font-size: 0.98rem; }
+.lama-grx .lama-pie small { font-size: 0.8rem; }
+/* Donde no caben los dos rótulos en una línea, queda solo el equipo: Grandmaster ya está en el titular */
+@media (max-width: 1360px) { .lama-grx .lama-pie > span:first-child { display: none; } }
 
 /* ---------- Franja de cifras ---------- */
 .jstats { border-bottom: 1px solid var(--panel-border); background: var(--bg-alt); }
@@ -392,7 +397,6 @@
   .lamas:not(:hover, :focus-within) a:first-child, .lamas a:is(:hover, :focus-visible) { flex: 3.6; }
   .lama-pie { bottom: 16px; padding: 0 6px; }
   .lama-pie b { font-size: 0.98rem; }
-  .lama-grx .lama-pie { display: grid; gap: 6px; }
   .cinta img { width: 52px; height: 52px; border-radius: 10px; }
   .whyme-txt { padding: 0 20px 24px; }
   .jcta { padding: 28px 22px; }
