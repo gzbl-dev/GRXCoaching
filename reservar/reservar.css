@@ -388,6 +388,7 @@
 }
 @media (max-width: 560px) {
   .rs-back { display: none; }
+  .rs-body .site-header .brand { margin-right: auto; }
   .rs-steps li b { display: none; }
   .rs-steps li { padding: 6px; }
   .rs-steps li.is-on b { display: inline; }

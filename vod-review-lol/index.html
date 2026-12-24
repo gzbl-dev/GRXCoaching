@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://grx.coach/vod-review-lol/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://grx.coach/assets/og-image.jpg?v=3">
+<meta property="og:image" content="https://grx.coach/assets/og-image.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="GRX Coaching - Gonzalo &quot;GRX&quot;, head coach de Oxygen Gaming">
@@ -23,15 +23,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@gromix_lol">
 <meta name="twitter:creator" content="@gromix_lol">
-<meta name="twitter:image" content="https://grx.coach/assets/og-image.jpg?v=3">
+<meta name="twitter:image" content="https://grx.coach/assets/og-image.jpg?v=4">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/jungla.css">
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=3">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=3">
 </head>
 <body>
 
@@ -44,8 +44,10 @@
 <header class="site-header" id="top">
   <div class="container header-inner">
     <a class="brand" href="../">
-      <img class="brand-mark" src="../assets/logo-mark.svg" alt="GRX">
-      <span class="brand-name">GRX COACHING</span>
+      <picture>
+        <source media="(max-width: 560px)" srcset="../assets/logo-grx.svg" width="332" height="164">
+        <img class="brand-logo" src="../assets/logo.svg" width="332" height="204" alt="GRX Coaching">
+      </picture>
     </a>
 
     <div class="tools-menu" id="toolsMenu">
@@ -323,8 +325,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div class="brand">
-      <img class="brand-mark small" src="../assets/logo-mark.svg" alt="GRX" loading="lazy">
-      <span class="brand-name small">GRX COACHING</span>
+      <img class="brand-logo small" src="../assets/logo.svg" width="332" height="204" alt="GRX Coaching" loading="lazy">
     </div>
     <nav class="footer-links" aria-label="Más páginas">
       <a href="../">Coaching de LoL</a>
