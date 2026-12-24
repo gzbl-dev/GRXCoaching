@@ -1,0 +1,9 @@
+# Lo que está en GitHub pero no hace falta publicar en la web
+.git
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+wrangler.jsonc
+apps-script
+scouting-src

@@ -1,0 +1,10 @@
+{
+  // Publica la web en Cloudflare con cada subida a GitHub. Netlify no usa este archivo.
+  "name": "grx-coach",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": ".",
+    // Una dirección que no existe enseña 404.html
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Esta página no existe | GRX</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0708">
+<link rel="preload" href="/assets/fuentes/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<style>
+  .e404 { min-height: 100vh; min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 32px 20px; text-align: center; }
+  .e404 img { width: 150px; height: auto; margin-bottom: 14px; }
+  .e404 h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.8rem); }
+  .e404 p { margin: 0; max-width: 46ch; }
+  .e404-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<!-- Sale cuando alguien entra en una dirección que no existe, a cualquier profundidad: por eso las rutas empiezan por «/».
+     Sin este archivo, Cloudflare enseñaría la portada. -->
+
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="e404">
+  <a href="/"><img src="/assets/logo.svg" width="332" height="204" alt="GRX Coaching"></a>
+  <h1>Esta página no existe</h1>
+  <p>Puede que el enlace esté mal escrito o que la haya movido.</p>
+  <p lang="en">This page doesn't exist. The link may be wrong or the page may have moved.</p>
+  <div class="e404-btns">
+    <a class="btn btn-primary" href="/reservar/">Reservar coaching</a>
+    <a class="btn btn-ghost" href="/">Ir a la portada</a>
+  </div>
+</main>
+<script src="/js/analitica.js"></script>
+</body>
+</html>
